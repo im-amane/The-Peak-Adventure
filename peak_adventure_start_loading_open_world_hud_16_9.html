@@ -256,6 +256,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button id="btn-menu" type="button" aria-label="Game Menu (LV 2)" class="relative w-9 h-9 rounded-md bg-dark-primary text-dark-on-primary border border-dark-primary-container hover:bg-dark-primary-container flex items-center justify-center transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[19px]" aria-hidden="true">menu</span>
           </button>
+
+          <button id="btn-pause" type="button" aria-label="Pause Game" class="relative w-9 h-9 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">pause</span>
+          </button>
         </div>
       </div>
 
@@ -346,6 +350,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">swords</span>
           </button>
         </div>
+      </div>
+    </div>
+
+    <!-- FIRST-TIME PLAYER TUTORIAL HINT (Compact bottom-center, non-blocking) -->
+    <div id="tutorial-hint" hidden class="pointer-events-none absolute inset-x-0 bottom-4 z-25 flex justify-center px-4">
+      <div class="pointer-events-auto max-w-[420px] rounded-full bg-dark-surface-container-lowest/95 backdrop-blur-md border border-dark-primary/70 px-4 py-1.5 flex items-center gap-3 shadow-xl">
+        <span class="material-symbols-outlined text-[18px] text-dark-primary shrink-0" aria-hidden="true">tips_and_updates</span>
+        <span id="tutorial-hint-text" class="font-body text-[12px] text-dark-on-surface">Step 1/4: Move with Joystick or WASD keys</span>
+        <button id="btn-tutorial-skip" type="button" class="px-2.5 py-0.5 rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-primary font-mono text-[10px] shrink-0">
+          Skip
+        </button>
       </div>
     </div>
 
@@ -442,41 +457,55 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Main Row: Left Menu + Mode Select | Center Open Live Cartoon World & Hero | Right Level 1-8 Unlock Roadmap -->
       <div class="relative z-10 flex items-center justify-between gap-4 my-auto">
-        <!-- LEFT SIDEBAR: Title + Character Preview + Mode Select + PLAY & CONTINUE -->
-        <div class="pointer-events-auto w-[312px] rounded-lg bg-dark-surface-container-lowest/90 backdrop-blur-md border border-dark-primary/45 p-3.5 flex flex-col gap-2.5 shadow-2xl">
-          <div class="flex flex-col gap-0.5 border-b border-dark-outline-variant/80 pb-2">
-            <span class="font-mono text-[10px] text-dark-primary tracking-widest">SURFACE CARTOON ACTION RPG</span>
-            <h1 class="font-display text-headline-lg text-dark-on-surface tracking-wider" data-design-text-token="headline-lg">PEAK ADVENTURE</h1>
+        <!-- LEFT SIDEBAR: Title + Character Preview + XP/Currency + Mode Select + PLAY / CONTINUE / NEW GAME -->
+        <div class="pointer-events-auto w-[320px] rounded-lg bg-dark-surface-container-lowest/90 backdrop-blur-md border border-dark-primary/45 p-3.5 flex flex-col gap-2.5 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-dark-outline-variant/80 pb-2">
+            <div class="flex flex-col">
+              <span class="font-mono text-[10px] text-dark-primary tracking-widest">SURFACE CARTOON ACTION RPG</span>
+              <h1 class="font-display text-headline-lg text-dark-on-surface tracking-wider leading-tight" data-design-text-token="headline-lg">PEAK ADVENTURE</h1>
+            </div>
           </div>
 
-          <!-- Hero Character Preview Card -->
-          <div class="rounded-md bg-dark-surface-container/90 border border-dark-outline-variant p-2 flex items-center gap-2.5">
-            <div class="w-12 h-12 rounded-md overflow-hidden border border-dark-primary/60 bg-dark-surface-container-lowest shrink-0 flex items-center justify-center">
-              <svg viewBox="0 0 64 64" class="w-full h-full" aria-label="Hero preview">
-                <defs>
-                  <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#0C1322"></stop>
-                    <stop offset="100%" stop-color="#1e1b4b"></stop>
-                  </linearGradient>
-                </defs>
-                <rect width="64" height="64" fill="url(#heroBg)"></rect>
-                <polygon points="14,64 20,40 44,40 50,64" fill="#38bdf8"></polygon>
-                <polygon points="24,40 32,52 40,40" fill="#0ea5e9"></polygon>
-                <rect x="20" y="18" width="24" height="22" rx="4" fill="#fde6d8"></rect>
-                <polygon points="16,22 22,6 30,14 36,4 44,14 48,22 44,26 20,26" fill="#1e3a8a"></polygon>
-                <rect x="23" y="26" width="6" height="6" fill="#ffffff"></rect>
-                <rect x="35" y="26" width="6" height="6" fill="#ffffff"></rect>
-                <rect x="25" y="27" width="4" height="5" fill="#0ea5e9"></rect>
-                <rect x="37" y="27" width="4" height="5" fill="#0ea5e9"></rect>
-                <line x1="48" y1="12" x2="58" y2="54" stroke="#89ceff" stroke-width="3" stroke-linecap="round"></line>
-              </svg>
-            </div>
-            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
-              <div class="flex items-center justify-between">
-                <span class="font-headline text-[13px] text-dark-on-surface truncate">Kuro · Shadow Blade</span>
-                <span id="start-lv-badge" class="px-1.5 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono font-bold text-[10px]">LV 01</span>
+          <!-- Hero Character Preview Card with Live XP, Coins & Gems -->
+          <div class="rounded-md bg-dark-surface-container/90 border border-dark-outline-variant p-2 flex flex-col gap-1.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-11 h-11 rounded-md overflow-hidden border border-dark-primary/60 bg-dark-surface-container-lowest shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 64 64" class="w-full h-full" aria-label="Hero preview">
+                  <defs>
+                    <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#0C1322"></stop>
+                      <stop offset="100%" stop-color="#1e1b4b"></stop>
+                    </linearGradient>
+                  </defs>
+                  <rect width="64" height="64" fill="url(#heroBg)"></rect>
+                  <polygon points="14,64 20,40 44,40 50,64" fill="#38bdf8"></polygon>
+                  <polygon points="24,40 32,52 40,40" fill="#0ea5e9"></polygon>
+                  <rect x="20" y="18" width="24" height="22" rx="4" fill="#fde6d8"></rect>
+                  <polygon points="16,22 22,6 30,14 36,4 44,14 48,22 44,26 20,26" fill="#1e3a8a"></polygon>
+                  <rect x="23" y="26" width="6" height="6" fill="#ffffff"></rect>
+                  <rect x="35" y="26" width="6" height="6" fill="#ffffff"></rect>
+                  <rect x="25" y="27" width="4" height="5" fill="#0ea5e9"></rect>
+                  <rect x="37" y="27" width="4" height="5" fill="#0ea5e9"></rect>
+                  <line x1="48" y1="12" x2="58" y2="54" stroke="#89ceff" stroke-width="3" stroke-linecap="round"></line>
+                </svg>
               </div>
-              <span class="font-body text-[11px] text-dark-on-surface-variant">Emerald Valley · River &amp; Village</span>
+              <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-headline text-[13px] text-dark-on-surface truncate">Kuro · Shadow Blade</span>
+                  <span id="start-lv-badge" class="px-1.5 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono font-bold text-[10px] shrink-0">LV 01</span>
+                </div>
+                <div class="flex items-center gap-2 font-mono text-[10px] tabular-nums">
+                  <span id="start-coins" class="text-dark-tertiary">100 COINS</span>
+                  <span class="text-dark-outline-variant">·</span>
+                  <span id="start-gems" class="text-dark-primary">240 GEMS</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-1.5 rounded-full bg-dark-surface-container-high overflow-hidden">
+                <div id="start-xp-bar" class="h-full w-1/4 bg-dark-primary transition-all duration-state-change"></div>
+              </div>
+              <span id="start-xp-text" class="font-mono text-[10px] text-dark-on-surface-variant tabular-nums">XP 25/100</span>
             </div>
           </div>
 
@@ -503,33 +532,36 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </div>
 
-          <!-- Big PLAY + CONTINUE + MAP Buttons -->
+          <!-- Big PLAY + CONTINUE + NEW GAME Buttons -->
           <button id="btn-play" type="button" class="w-full min-h-[44px] rounded-md bg-dark-secondary-container text-dark-on-secondary-container border border-dark-secondary hover:opacity-95 shadow-lg flex items-center justify-center gap-2 transition-opacity duration-state-change">
             <span class="material-symbols-outlined text-[22px]" aria-hidden="true">play_arrow</span>
             <span id="btn-play-label" class="font-headline text-headline-md tracking-wider" data-design-text-token="headline-md">PLAY STORY</span>
           </button>
 
-          <div class="grid grid-cols-3 gap-2">
-            <button id="btn-continue" type="button" class="col-span-2 min-h-[36px] rounded-md bg-dark-primary text-dark-on-primary font-label text-[12px] font-semibold flex items-center justify-center gap-1.5 hover:bg-dark-primary-container transition-colors">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-continue" type="button" class="min-h-[36px] rounded-md bg-dark-primary text-dark-on-primary font-label text-[12px] font-semibold flex items-center justify-center gap-1.5 hover:bg-dark-primary-container transition-colors">
               <span class="material-symbols-outlined text-[17px]" aria-hidden="true">fast_forward</span>
               <span>Continue</span>
             </button>
-            <button id="btn-start-map" type="button" class="min-h-[36px] rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-[12px] flex items-center justify-center gap-1 hover:border-dark-primary">
-              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">map</span>
-              <span>Map</span>
+            <button id="btn-new-game" type="button" class="min-h-[36px] rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-[12px] flex items-center justify-center gap-1 hover:border-dark-secondary">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+              <span>New Game</span>
             </button>
           </div>
         </div>
 
-        <!-- RIGHT SIDEBAR: Levels 1-8 Unlock Roadmap Panel -->
-        <div class="pointer-events-auto w-[285px] rounded-lg bg-dark-surface-container-lowest/90 backdrop-blur-md border border-dark-tertiary/50 p-3.5 flex flex-col gap-2 shadow-2xl">
+        <!-- RIGHT SIDEBAR: 3x3 Main Menu Grid (LV 1-8 Unlocks + Settings & Help) -->
+        <div class="pointer-events-auto w-[296px] rounded-lg bg-dark-surface-container-lowest/90 backdrop-blur-md border border-dark-tertiary/50 p-3.5 flex flex-col gap-2.5 shadow-2xl">
           <div class="flex items-center justify-between border-b border-dark-outline-variant/80 pb-1.5">
-            <span class="font-headline text-[13px] text-dark-tertiary tracking-wider">UNLOCK ROADMAP (LV 1–8)</span>
+            <span class="font-headline text-[13px] text-dark-tertiary tracking-wider">MAIN MENU</span>
             <span id="roadmap-lv-pill" class="font-mono text-[11px] text-dark-primary">LV 01 / 08</span>
           </div>
-          <div id="start-unlock-roadmap" class="flex flex-col gap-1 font-body text-[12px]">
+          <div id="start-menu-grid" class="grid grid-cols-3 gap-2">
             <!-- Populated dynamically by syncUnlockSystem() -->
           </div>
+          <span class="font-body text-[11px] text-dark-on-surface-variant text-center">
+            Reach LV 08 to unlock Guild &amp; all features. Tap Help for full roadmap.
+          </span>
         </div>
       </div>
 
@@ -1104,6 +1136,157 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button type="button" id="btn-mg-reset" class="self-start mt-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm">New Round</button>
           </div>
           <div id="mg-grid" class="grid grid-cols-3 gap-gutter-xs"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEW GAME CONFIRMATION MODAL -->
+    <div id="modal-newgame-confirm" hidden class="absolute inset-0 z-50 bg-dark-surface/90 backdrop-blur-md flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[400px] rounded-lg bg-dark-surface-container border-2 border-dark-secondary p-gutter-lg flex flex-col gap-gutter-md text-center shadow-2xl">
+        <span class="material-symbols-outlined text-[36px] text-dark-secondary mx-auto" aria-hidden="true">restart_alt</span>
+        <h2 class="font-headline text-title-lg text-dark-on-surface">Start a New Game?</h2>
+        <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty">
+          This will reset your level, coins, and Chapter 1 quest progress back to Level 1.
+        </p>
+        <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+          <button type="button" data-close="modal-newgame-confirm" class="min-h-[42px] rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-lg">
+            Cancel
+          </button>
+          <button type="button" id="btn-confirm-newgame" class="min-h-[42px] rounded-md bg-dark-secondary-container text-dark-on-secondary-container border border-dark-secondary font-label text-label-lg">
+            Reset &amp; Play
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MENU MODAL -->
+    <div id="modal-pause" hidden class="absolute inset-0 z-50 bg-dark-surface/85 backdrop-blur-md flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[360px] rounded-lg bg-dark-surface-container border-2 border-dark-primary p-gutter-lg flex flex-col gap-gutter-sm shadow-2xl">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
+          <div class="flex items-center gap-2 text-dark-primary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">pause_circle</span>
+            <h2 class="font-headline text-title-lg text-dark-on-surface">Game Paused</h2>
+          </div>
+          <button type="button" id="btn-pause-close" aria-label="Resume" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <button type="button" id="btn-pause-resume" class="w-full min-h-[44px] rounded-md bg-dark-primary text-dark-on-primary font-headline text-title-md tracking-wide flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+          <span>Resume</span>
+        </button>
+        <div class="grid grid-cols-2 gap-gutter-xs">
+          <button type="button" id="btn-pause-settings" class="min-h-[40px] rounded-md bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </button>
+          <button type="button" id="btn-pause-help" class="min-h-[40px] rounded-md bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-tertiary text-dark-on-surface font-label text-label-md flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px] text-dark-tertiary" aria-hidden="true">help</span>
+            <span>Help</span>
+          </button>
+        </div>
+        <button type="button" id="btn-pause-restart" class="w-full min-h-[40px] rounded-md bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-tertiary text-dark-on-surface font-label text-label-md flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[18px] text-dark-tertiary" aria-hidden="true">replay</span>
+          <span>Restart Chapter</span>
+        </button>
+        <button type="button" id="btn-pause-exit" class="w-full min-h-[40px] rounded-md bg-dark-secondary-container/80 border border-dark-secondary text-dark-on-secondary-container font-label text-label-md flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+          <span>Exit to Main Menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- DEDICATED SETTINGS MODAL (Music, SFX, Screen Shake, Graphics Quality) -->
+    <div id="modal-settings" hidden class="absolute inset-0 z-50 bg-dark-surface/85 backdrop-blur-md flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[440px] rounded-lg bg-dark-surface-container border-2 border-dark-primary p-gutter-lg flex flex-col gap-gutter-md shadow-2xl">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
+          <div class="flex items-center gap-2 text-dark-primary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+            <h2 class="font-headline text-title-lg text-dark-on-surface">Settings &amp; Sound</h2>
+          </div>
+          <button type="button" data-close="modal-settings" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-3 flex items-center justify-between gap-3">
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-dark-on-surface">Music (BGM)</span>
+              <span class="font-body text-[12px] text-dark-on-surface-variant">Ambient synth soundtrack</span>
+            </div>
+            <button type="button" id="btn-set-bgm" class="px-3.5 py-1.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono text-label-sm">ON</button>
+          </div>
+
+          <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-3 flex items-center justify-between gap-3">
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-dark-on-surface">Sound Effects (SFX)</span>
+              <span class="font-body text-[12px] text-dark-on-surface-variant">Taps, sword hits, crystals &amp; level ups</span>
+            </div>
+            <button type="button" id="btn-set-sfx" class="px-3.5 py-1.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono text-label-sm">ON</button>
+          </div>
+
+          <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-3 flex items-center justify-between gap-3">
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-dark-on-surface">Screen Shake</span>
+              <span class="font-body text-[12px] text-dark-on-surface-variant">Combat impact &amp; boss slam shake</span>
+            </div>
+            <button type="button" id="btn-set-shake" class="px-3.5 py-1.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono text-label-sm">ON</button>
+          </div>
+
+          <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-3 flex items-center justify-between gap-3">
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-dark-on-surface">Graphics Quality</span>
+              <span id="settings-gfx-desc" class="font-body text-[12px] text-dark-on-surface-variant">Auto-adaptive for smooth 60FPS</span>
+            </div>
+            <div class="flex items-center gap-1" id="settings-gfx-buttons">
+              <button type="button" data-gfx="lite" class="px-2.5 py-1 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant">Lite</button>
+              <button type="button" data-gfx="auto" class="px-2.5 py-1 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm">Auto</button>
+              <button type="button" data-gfx="ultra" class="px-2.5 py-1 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant">Ultra</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HELP / HOW TO PLAY MODAL -->
+    <div id="modal-help" hidden class="absolute inset-0 z-50 bg-dark-surface/85 backdrop-blur-md flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[560px] rounded-lg bg-dark-surface-container border-2 border-dark-tertiary p-gutter-lg flex flex-col gap-gutter-md shadow-2xl">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
+          <div class="flex items-center gap-2 text-dark-tertiary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">help</span>
+            <h2 class="font-headline text-title-lg text-dark-on-surface">How to Play &amp; Unlock Roadmap</h2>
+          </div>
+          <button type="button" data-close="modal-help" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-3 flex flex-col gap-1.5">
+            <span class="font-mono text-[11px] text-dark-primary tracking-wider">CONTROLS &amp; CAMERA</span>
+            <p class="font-body text-[12px] text-dark-on-surface-variant leading-snug">
+              Move with the left Joystick or WASD. Drag anywhere on the world to orbit the camera 360°, pinch/scroll to zoom.
+            </p>
+            <span class="font-mono text-[11px] text-dark-tertiary tracking-wider pt-1">CHAPTER 1 GOAL</span>
+            <p class="font-body text-[12px] text-dark-on-surface-variant leading-snug">
+              Talk to Elder Hana (!), collect Fire, Water &amp; Storm Crystals, clear Shadow Waves, and defeat the Shadow Guardian.
+            </p>
+          </div>
+          <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-3 flex flex-col gap-1">
+            <span class="font-mono text-[11px] text-dark-tertiary tracking-wider">LEVEL 1–8 UNLOCK ROADMAP</span>
+            <div id="help-unlock-roadmap" class="flex flex-col gap-1 text-[11px]"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-gutter-xs border-t border-dark-outline-variant">
+          <button type="button" id="btn-replay-tutorial" class="px-4 py-2 rounded-md bg-dark-surface-container-high border border-dark-primary text-dark-primary font-label text-label-md flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tips_and_updates</span>
+            <span>Replay Tutorial</span>
+          </button>
+          <button type="button" data-close="modal-help" class="px-5 py-2 rounded-md bg-dark-primary text-dark-on-primary font-label text-label-md">
+            Close
+          </button>
         </div>
       </div>
     </div>
@@ -2026,23 +2209,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // Background World Chunk Streaming Stage (1 = Near Village, 2 = Mid Trees, 3 = Far Mountains)
       var streamStage = 1;
 
-      // Gentle Web Audio BGM during Loading & Gameplay
+      // Gentle Web Audio BGM & Code-Only SFX (Starts only after first user tap)
       var bgmEnabled = true;
+      var sfxEnabled = true;
+      var isPaused = false;
+      var tutorialDone = false;
+      var tutorialStep = 0;
       var audioCtx = null;
       var bgmTimer = null;
+      function getAudioCtx() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
       function startBgm() {
         if (!bgmEnabled || bgmTimer) return;
         try {
-          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          var ctx = getAudioCtx();
+          if (!ctx) return;
           var notes = [261.63, 329.63, 392.00, 523.25];
           var step = 0;
           bgmTimer = setInterval(function () {
-            if (!bgmEnabled || !audioCtx) return;
+            if (!bgmEnabled || !audioCtx || isPaused || document.hidden) return;
             var osc = audioCtx.createOscillator();
             var gain = audioCtx.createGain();
             osc.type = 'sine';
             osc.frequency.value = notes[step % notes.length];
-            gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.028, audioCtx.currentTime);
             gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.55);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
@@ -2055,10 +2252,77 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function stopBgm() {
         if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
       }
+      function playSfx(type) {
+        if (!sfxEnabled) return;
+        try {
+          var ctx = getAudioCtx();
+          if (!ctx) return;
+          var t = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          if (type === 'tap') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520, t);
+            osc.frequency.exponentialRampToValueAtTime(760, t + 0.06);
+            gain.gain.setValueAtTime(0.06, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(t); osc.stop(t + 0.07);
+          } else if (type === 'hit') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(190, t);
+            osc.frequency.exponentialRampToValueAtTime(70, t + 0.1);
+            gain.gain.setValueAtTime(0.08, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(t); osc.stop(t + 0.11);
+          } else if (type === 'crystal') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(660, t);
+            osc.frequency.setValueAtTime(880, t + 0.06);
+            osc.frequency.setValueAtTime(1174, t + 0.12);
+            gain.gain.setValueAtTime(0.08, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(t); osc.stop(t + 0.24);
+          } else if (type === 'levelup' || type === 'unlock') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(440, t);
+            osc.frequency.setValueAtTime(554.37, t + 0.08);
+            osc.frequency.setValueAtTime(659.25, t + 0.16);
+            osc.frequency.setValueAtTime(880, t + 0.24);
+            gain.gain.setValueAtTime(0.09, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(t); osc.stop(t + 0.38);
+          }
+        } catch (e) {}
+      }
+      function syncAudioButtons() {
+        var il = document.getElementById('icon-load-audio');
+        var is = document.getElementById('icon-start-audio');
+        var sb = document.getElementById('btn-set-bgm');
+        var ss = document.getElementById('btn-set-sfx');
+        if (il) il.textContent = bgmEnabled ? 'music_note' : 'music_off';
+        if (is) is.textContent = bgmEnabled ? 'volume_up' : 'volume_off';
+        if (sb) {
+          sb.textContent = bgmEnabled ? 'ON' : 'OFF';
+          sb.className = bgmEnabled
+            ? 'px-3.5 py-1.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono text-label-sm'
+            : 'px-3.5 py-1.5 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-mono text-label-sm';
+        }
+        if (ss) {
+          ss.textContent = sfxEnabled ? 'ON' : 'OFF';
+          ss.className = sfxEnabled
+            ? 'px-3.5 py-1.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono text-label-sm'
+            : 'px-3.5 py-1.5 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-mono text-label-sm';
+        }
+      }
       document.getElementById('btn-load-audio').addEventListener('click', function () {
         bgmEnabled = !bgmEnabled;
-        document.getElementById('icon-load-audio').textContent = bgmEnabled ? 'music_note' : 'music_off';
+        syncAudioButtons();
         if (bgmEnabled) startBgm(); else stopBgm();
+        if (typeof saveGameProgress === 'function') saveGameProgress();
       });
 
       // Mini Area-Transition Loading (Triggered when entering a new sector/level)
@@ -2190,17 +2454,69 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var roadPill = document.getElementById('roadmap-lv-pill');
         if (roadPill) roadPill.textContent = allOpen ? 'LV 08 · ALL OPEN' : 'LV ' + String(lvNow).padStart(2, '0') + ' / 08';
 
-        var roadmapEl = document.getElementById('start-unlock-roadmap');
-        if (roadmapEl) {
-          roadmapEl.innerHTML = ROADMAP_TIERS.map(function (t) {
-            var unlocked = allOpen || lvNow >= t.lv;
-            return '<div class="flex items-center justify-between px-2 py-1 rounded ' +
-              (unlocked ? 'bg-dark-surface-container border border-dark-primary/50 text-dark-on-surface' : 'bg-dark-surface-container-low/80 border border-dark-outline-variant/60 text-dark-on-surface-variant opacity-80') +
+        var sXpBar = document.getElementById('start-xp-bar');
+        var sXpTxt = document.getElementById('start-xp-text');
+        var sCoins = document.getElementById('start-coins');
+        var sGems = document.getElementById('start-gems');
+        if (typeof playerStats !== 'undefined') {
+          if (sXpBar) sXpBar.style.width = Math.min(100, Math.round((playerStats.xp / playerStats.maxXp) * 100)) + '%';
+          if (sXpTxt) sXpTxt.textContent = 'XP ' + playerStats.xp + '/' + playerStats.maxXp;
+        }
+        if (sCoins && typeof coins !== 'undefined') sCoins.textContent = coins + ' COINS';
+        if (sGems && typeof stars !== 'undefined') sGems.textContent = stars + ' GEMS';
+
+        var menuGridEl = document.getElementById('start-menu-grid');
+        if (menuGridEl) {
+          var START_MENU_ITEMS = [
+            { id: 'play', label: 'Play', icon: 'play_arrow', lv: 1 },
+            { id: 'map', label: 'Map', icon: 'map', lv: 3 },
+            { id: 'bag', label: 'Bag', icon: 'backpack', lv: 4 },
+            { id: 'skills', label: 'Skills', icon: 'auto_awesome', lv: 5 },
+            { id: 'pet', label: 'Pet', icon: 'pets', lv: 6 },
+            { id: 'shop', label: 'Shop', icon: 'storefront', lv: 7 },
+            { id: 'guild', label: 'Guild', icon: 'castle', lv: 8 },
+            { id: 'settings', label: 'Settings', icon: 'settings', lv: 0 },
+            { id: 'help', label: 'Help', icon: 'help', lv: 0 }
+          ];
+          menuGridEl.innerHTML = START_MENU_ITEMS.map(function (it) {
+            var unlocked = it.lv === 0 || allOpen || lvNow >= it.lv;
+            return '<button type="button" data-start-menu="' + it.id + '" data-req-lv="' + it.lv + '" class="relative p-2 rounded-md border flex flex-col items-center justify-center gap-1 transition-colors ' +
+              (unlocked
+                ? 'bg-dark-surface-container-high border-dark-primary/50 hover:border-dark-primary text-dark-on-surface'
+                : 'bg-dark-surface-container-low/80 border-dark-outline-variant/60 text-dark-on-surface-variant opacity-65') +
               '">' +
-              '<div class="flex items-center gap-1.5 min-w-0">' +
-                '<span class="material-symbols-outlined text-[14px] ' + (unlocked ? 'text-dark-primary' : 'text-dark-tertiary') + '" aria-hidden="true">' + (unlocked ? t.icon : 'lock') + '</span>' +
-                '<span class="truncate text-[11px]">' + t.title + '</span>' +
-              '</div>' +
+              '<span class="material-symbols-outlined text-[20px] ' + (unlocked ? (it.lv === 0 ? 'text-dark-on-surface-variant' : 'text-dark-primary') : 'text-dark-tertiary') + '" aria-hidden="true">' + it.icon + '</span>' +
+              '<span class="font-label text-[11px] leading-none">' + it.label + '</span>' +
+              (!unlocked ? '<span class="pointer-events-none absolute -top-1.5 -right-1 px-1 py-0.5 rounded-sm bg-dark-surface-container-lowest border border-dark-tertiary text-dark-tertiary font-mono font-bold text-[8px] leading-none flex items-center gap-0.5"><span class="material-symbols-outlined text-[9px]" aria-hidden="true">lock</span>LV ' + it.lv + '</span>' : '') +
+            '</button>';
+          }).join('');
+          menuGridEl.querySelectorAll('button[data-start-menu]').forEach(function (b) {
+            b.addEventListener('click', function () {
+              var id = b.getAttribute('data-start-menu');
+              var req = parseInt(b.getAttribute('data-req-lv'), 10);
+              playSfx('tap');
+              if (req > 0 && !isFeatureUnlocked(req, b.textContent.trim())) return;
+              if (id === 'play') { startBgm(); enterLiveWorld(selectedGameMode); }
+              else if (id === 'map') { document.getElementById('modal-map').removeAttribute('hidden'); }
+              else if (id === 'bag') { document.getElementById('modal-customise').removeAttribute('hidden'); }
+              else if (id === 'skills') { startBgm(); enterLiveWorld(selectedGameMode); showDiscovery('Elemental Skills Ready! Tap the Star button in combat.'); }
+              else if (id === 'pet') { startBgm(); enterLiveWorld(selectedGameMode); showDiscovery('Kitsune Companion active in the world!'); }
+              else if (id === 'shop') { document.getElementById('modal-shop').removeAttribute('hidden'); }
+              else if (id === 'guild') { document.getElementById('modal-ruins').removeAttribute('hidden'); }
+              else if (id === 'settings') { document.getElementById('modal-settings').removeAttribute('hidden'); }
+              else if (id === 'help') { document.getElementById('modal-help').removeAttribute('hidden'); }
+            });
+          });
+        }
+
+        var helpRoadEl = document.getElementById('help-unlock-roadmap');
+        if (helpRoadEl) {
+          helpRoadEl.innerHTML = ROADMAP_TIERS.map(function (t) {
+            var unlocked = allOpen || lvNow >= t.lv;
+            return '<div class="flex items-center justify-between px-2 py-0.5 rounded ' +
+              (unlocked ? 'bg-dark-surface-container border border-dark-primary/40 text-dark-on-surface' : 'bg-dark-surface-container-lowest/70 border border-dark-outline-variant/50 text-dark-on-surface-variant opacity-80') +
+              '">' +
+              '<span class="truncate">' + t.title + '</span>' +
               '<span class="font-mono font-bold text-[10px] shrink-0 ' + (unlocked ? 'text-dark-primary' : 'text-dark-tertiary') + '">' +
                 (unlocked ? 'OPEN' : 'LV ' + t.lv) +
               '</span>' +
@@ -2252,13 +2568,50 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
       modeBtns.forEach(function (b) {
         b.addEventListener('click', function () {
+          playSfx('tap');
           selectedGameMode = b.getAttribute('data-mode') || 'story';
           updateModeButtons();
         });
       });
 
+      var TUTORIAL_STEPS = [
+        'Step 1/4: Move with the left Joystick or WASD keys',
+        'Step 2/4: Walk to Elder Hana (!) to start Chapter 1',
+        'Step 3/4: Tap Attack (Sword) to fight monsters',
+        'Step 4/4: Follow the golden arrow to collect 3 Crystals'
+      ];
+      function updateTutorialUI() {
+        var hint = document.getElementById('tutorial-hint');
+        var txt = document.getElementById('tutorial-hint-text');
+        if (!hint || !txt) return;
+        var inGameplay = startScreen.hasAttribute('hidden') && loadingScreen.hasAttribute('hidden');
+        var dlgOpen = typeof elderDialogOpen !== 'undefined' && elderDialogOpen;
+        if (tutorialDone || !inGameplay || dlgOpen || isPaused) {
+          hint.setAttribute('hidden', '');
+          return;
+        }
+        txt.textContent = TUTORIAL_STEPS[Math.min(tutorialStep, TUTORIAL_STEPS.length - 1)];
+        hint.removeAttribute('hidden');
+      }
+      function advanceTutorial(toStep) {
+        if (tutorialDone || toStep <= tutorialStep) return;
+        tutorialStep = toStep;
+        if (tutorialStep >= TUTORIAL_STEPS.length) {
+          tutorialDone = true;
+          if (typeof saveGameProgress === 'function') saveGameProgress();
+        }
+        updateTutorialUI();
+      }
+      document.getElementById('btn-tutorial-skip').addEventListener('click', function () {
+        playSfx('tap');
+        tutorialDone = true;
+        updateTutorialUI();
+        if (typeof saveGameProgress === 'function') saveGameProgress();
+      });
+
       function enterLiveWorld(modeOverride) {
         var mode = modeOverride || selectedGameMode;
+        isPaused = false;
         startScreen.setAttribute('hidden', '');
         loadingScreen.setAttribute('hidden', '');
         var sb = document.getElementById('start-story-beat');
@@ -2266,6 +2619,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         hudLayer.removeAttribute('hidden');
         resizeCanvas();
         streamStage = 3;
+        updateTutorialUI();
         if (mode === 'multiplayer') {
           showDiscovery('Multiplayer Co-op Active · Ally Sora joined Emerald Valley!');
         } else if (mode === 'duel') {
@@ -2274,15 +2628,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           showDiscovery('1v1 Duel Arena · Face the Shadow Guardian!');
         } else if (mode === 'freeroam') {
           showDiscovery('Free Roam Open World · Drag to Orbit 360° & Explore!');
-        } else if (!welcomeClaimed) {
-          setTimeout(function () {
-            document.getElementById('modal-welcome').removeAttribute('hidden');
-          }, 250);
+        } else if (!welcomeClaimed && !tutorialDone) {
+          showDiscovery('Chapter 1: Walk to Elder Hana (!) or follow the hint below!');
         }
       }
       var btnSkipStory = document.getElementById('btn-skip-story');
       if (btnSkipStory) {
         btnSkipStory.addEventListener('click', function () {
+          playSfx('tap');
           var sb = document.getElementById('start-story-beat');
           if (sb) sb.setAttribute('hidden', '');
         });
@@ -2317,23 +2670,98 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       })();
 
       document.getElementById('btn-play').addEventListener('click', function () {
+        playSfx('tap');
         startBgm();
         enterLiveWorld(selectedGameMode);
       });
       var btnContinue = document.getElementById('btn-continue');
       if (btnContinue) {
         btnContinue.addEventListener('click', function () {
+          playSfx('tap');
           startBgm();
           enterLiveWorld('story');
         });
       }
-      var btnStartMap = document.getElementById('btn-start-map');
-      if (btnStartMap) {
-        btnStartMap.addEventListener('click', function () {
-          syncUnlockSystem();
-          document.getElementById('modal-map').removeAttribute('hidden');
-        });
+      document.getElementById('btn-new-game').addEventListener('click', function () {
+        playSfx('tap');
+        document.getElementById('modal-newgame-confirm').removeAttribute('hidden');
+      });
+      document.getElementById('btn-confirm-newgame').addEventListener('click', function () {
+        playSfx('tap');
+        try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+        playerStats.lv = 1; playerStats.xp = 0; playerStats.maxXp = 100; playerStats.hp = 100; playerStats.maxHp = 100;
+        coins = 100; stars = 240; welcomeClaimed = false; tutorialDone = false; tutorialStep = 0;
+        document.getElementById('modal-newgame-confirm').setAttribute('hidden', '');
+        if (typeof resetCrystalRuinsChapter === 'function') resetCrystalRuinsChapter();
+        syncCurrencyUI();
+        syncUnlockSystem();
+        var lvBadge = document.getElementById('hud-level-badge');
+        var xpBar = document.getElementById('hud-xp-bar');
+        if (lvBadge) lvBadge.textContent = 'LV 01';
+        if (xpBar) xpBar.style.width = '0%';
+        startBgm();
+        enterLiveWorld('story');
+      });
+
+      // Pause Menu Wiring
+      function openPauseMenu() {
+        playSfx('tap');
+        isPaused = true;
+        updateTutorialUI();
+        document.getElementById('modal-pause').removeAttribute('hidden');
       }
+      function closePauseMenu() {
+        playSfx('tap');
+        isPaused = false;
+        document.getElementById('modal-pause').setAttribute('hidden', '');
+        updateTutorialUI();
+      }
+      document.getElementById('btn-pause').addEventListener('click', openPauseMenu);
+      document.getElementById('btn-pause-close').addEventListener('click', closePauseMenu);
+      document.getElementById('btn-pause-resume').addEventListener('click', closePauseMenu);
+      document.getElementById('btn-pause-settings').addEventListener('click', function () {
+        playSfx('tap');
+        document.getElementById('modal-settings').removeAttribute('hidden');
+      });
+      document.getElementById('btn-pause-help').addEventListener('click', function () {
+        playSfx('tap');
+        syncUnlockSystem();
+        document.getElementById('modal-help').removeAttribute('hidden');
+      });
+      document.getElementById('btn-pause-restart').addEventListener('click', function () {
+        playSfx('tap');
+        isPaused = false;
+        document.getElementById('modal-pause').setAttribute('hidden', '');
+        if (typeof resetCrystalRuinsChapter === 'function') resetCrystalRuinsChapter();
+      });
+      document.getElementById('btn-pause-exit').addEventListener('click', function () {
+        playSfx('tap');
+        isPaused = false;
+        document.getElementById('modal-pause').setAttribute('hidden', '');
+        hudLayer.setAttribute('hidden', '');
+        var ed = document.getElementById('elder-dialogue');
+        if (ed) ed.setAttribute('hidden', '');
+        if (typeof elderDialogOpen !== 'undefined') elderDialogOpen = false;
+        updateTutorialUI();
+        syncUnlockSystem();
+        startScreen.removeAttribute('hidden');
+        resizeCanvas();
+      });
+      document.getElementById('btn-replay-tutorial').addEventListener('click', function () {
+        playSfx('tap');
+        tutorialDone = false;
+        tutorialStep = 0;
+        document.getElementById('modal-help').setAttribute('hidden', '');
+        if (typeof saveGameProgress === 'function') saveGameProgress();
+        if (!startScreen.hasAttribute('hidden')) {
+          startBgm();
+          enterLiveWorld('story');
+        } else {
+          isPaused = false;
+          document.getElementById('modal-pause').setAttribute('hidden', '');
+          updateTutorialUI();
+        }
+      });
 
       var welcomeClaimed = false;
       var toastTimer = null;
@@ -2569,11 +2997,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var btnMenuSettings = document.getElementById('btn-menu-settings');
       if (btnMenuSettings) {
         btnMenuSettings.addEventListener('click', function () {
-          var order = ['auto', 'lite', 'ultra'];
-          var nextMode = order[(order.indexOf(gfxMode) + 1) % order.length];
-          var targetBtn = document.querySelector('#gfx-mode-buttons button[data-gfx="' + nextMode + '"]');
-          if (targetBtn) targetBtn.click();
-          showDiscovery('Graphics Mode: ' + nextMode.toUpperCase());
+          playSfx('tap');
+          document.getElementById('modal-menu').setAttribute('hidden', '');
+          document.getElementById('modal-settings').removeAttribute('hidden');
         });
       }
 
@@ -2885,6 +3311,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       // Audio / Voice toggles
+      var btnStartAudio = document.getElementById('btn-start-audio');
+      if (btnStartAudio) {
+        btnStartAudio.addEventListener('click', function () {
+          bgmEnabled = !bgmEnabled;
+          syncAudioButtons();
+          if (bgmEnabled) startBgm(); else stopBgm();
+          if (typeof saveGameProgress === 'function') saveGameProgress();
+        });
+      }
       function toggleIcon(btnId, iconId, onIcon, offIcon) {
         var b = document.getElementById(btnId);
         var ic = document.getElementById(iconId);
@@ -2893,7 +3328,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ic.textContent = ic.textContent === onIcon ? offIcon : onIcon;
         });
       }
-      toggleIcon('btn-start-audio', 'icon-start-audio', 'volume_up', 'volume_off');
       toggleIcon('btn-start-voice', 'icon-start-voice', 'record_voice_over', 'voice_over_off');
 
       // Real 3D Three.js Open-World Engine (Low-End 60FPS Optimized)
@@ -2976,9 +3410,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       resizeCanvas();
       window.addEventListener('resize', resizeCanvas);
 
-      // Wire Graphics Mode Buttons in Command Menu
-      var gfxBtns = document.querySelectorAll('#gfx-mode-buttons button[data-gfx]');
+      // Wire Graphics Mode Buttons in Command Menu & Settings Modal
+      var gfxBtns = document.querySelectorAll('#gfx-mode-buttons button[data-gfx], #settings-gfx-buttons button[data-gfx]');
       var gfxDesc = document.getElementById('gfx-mode-desc');
+      var setGfxDesc = document.getElementById('settings-gfx-desc');
       function updateGfxButtons() {
         gfxBtns.forEach(function (b) {
           var active = b.getAttribute('data-gfx') === gfxMode;
@@ -2986,19 +3421,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             ? 'px-2.5 py-1 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm'
             : 'px-2.5 py-1 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant';
         });
-        if (gfxDesc) {
-          gfxDesc.textContent = gfxMode === 'lite'
-            ? 'Lite 60FPS: Low-end battery & RAM saver'
-            : gfxMode === 'ultra'
-              ? 'Anime Ultra: Full sakura petals & speed lines'
-              : (autoLite ? 'Auto (Lite active for smooth 60FPS)' : 'Auto-adaptive for smooth 60FPS');
-        }
+        var descText = gfxMode === 'lite'
+          ? 'Lite 60FPS: Low-end battery & RAM saver'
+          : gfxMode === 'ultra'
+            ? 'Anime Ultra: Full sakura petals & speed lines'
+            : (autoLite ? 'Auto (Lite active for smooth 60FPS)' : 'Auto-adaptive for smooth 60FPS');
+        if (gfxDesc) gfxDesc.textContent = descText;
+        if (setGfxDesc) setGfxDesc.textContent = descText;
       }
       gfxBtns.forEach(function (b) {
         b.addEventListener('click', function () {
+          playSfx('tap');
           gfxMode = b.getAttribute('data-gfx');
           updateGfxButtons();
           resizeCanvas();
+          if (typeof saveGameProgress === 'function') saveGameProgress();
         });
       });
       updateGfxButtons();
@@ -3150,23 +3587,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             heroLook: heroLook,
             ruinsQuest: ruinsQuest,
             crystals: ruinsCrystals.map(function (c) { return c.collected; }),
-            screenShakeEnabled: screenShakeEnabled
+            screenShakeEnabled: screenShakeEnabled,
+            bgmEnabled: bgmEnabled,
+            sfxEnabled: sfxEnabled,
+            gfxMode: gfxMode,
+            tutorialDone: tutorialDone
           }));
         } catch (e) {}
       }
       function syncShakeButtonUI() {
-        var b = document.getElementById('btn-toggle-shake');
-        if (!b) return;
-        b.textContent = screenShakeEnabled ? 'ON' : 'OFF';
-        b.className = screenShakeEnabled
-          ? 'px-3 py-1 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm'
-          : 'px-3 py-1 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm';
+        ['btn-toggle-shake', 'btn-set-shake'].forEach(function (id) {
+          var b = document.getElementById(id);
+          if (!b) return;
+          b.textContent = screenShakeEnabled ? 'ON' : 'OFF';
+          b.className = screenShakeEnabled
+            ? 'px-3.5 py-1.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono text-label-sm'
+            : 'px-3.5 py-1.5 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-mono text-label-sm';
+        });
       }
-      var btnToggleShake = document.getElementById('btn-toggle-shake');
-      if (btnToggleShake) {
-        btnToggleShake.addEventListener('click', function () {
-          screenShakeEnabled = !screenShakeEnabled;
-          syncShakeButtonUI();
+      ['btn-toggle-shake', 'btn-set-shake'].forEach(function (id) {
+        var btn = document.getElementById(id);
+        if (btn) {
+          btn.addEventListener('click', function () {
+            playSfx('tap');
+            screenShakeEnabled = !screenShakeEnabled;
+            syncShakeButtonUI();
+            saveGameProgress();
+          });
+        }
+      });
+      var btnSetBgm = document.getElementById('btn-set-bgm');
+      if (btnSetBgm) {
+        btnSetBgm.addEventListener('click', function () {
+          bgmEnabled = !bgmEnabled;
+          syncAudioButtons();
+          if (bgmEnabled) startBgm(); else stopBgm();
+          playSfx('tap');
+          saveGameProgress();
+        });
+      }
+      var btnSetSfx = document.getElementById('btn-set-sfx');
+      if (btnSetSfx) {
+        btnSetSfx.addEventListener('click', function () {
+          sfxEnabled = !sfxEnabled;
+          syncAudioButtons();
+          if (sfxEnabled) playSfx('tap');
           saveGameProgress();
         });
       }
@@ -3184,6 +3649,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (data.petStage) petStage = data.petStage;
           if (data.heroLook) Object.assign(heroLook, data.heroLook);
           if (typeof data.screenShakeEnabled === 'boolean') screenShakeEnabled = data.screenShakeEnabled;
+          if (typeof data.bgmEnabled === 'boolean') bgmEnabled = data.bgmEnabled;
+          if (typeof data.sfxEnabled === 'boolean') sfxEnabled = data.sfxEnabled;
+          if (data.gfxMode) gfxMode = data.gfxMode;
+          if (typeof data.tutorialDone === 'boolean') tutorialDone = data.tutorialDone;
           if (data.ruinsQuest) {
             Object.assign(ruinsQuest, data.ruinsQuest);
             if (ruinsQuest.wave === 1 || ruinsQuest.wave === 2) ruinsQuest.wave = 0;
@@ -3345,10 +3814,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var elderTypeTimer = null;
       var elderDialogOpen = false;
       function openElderDialogue() {
-        if (elderDialogOpen) return;
+        if (elderDialogOpen || !startScreen.hasAttribute('hidden') || !loadingScreen.hasAttribute('hidden') || isPaused) return;
         elderDialogOpen = true;
         elderIdx = 0;
         document.getElementById('elder-dialogue').hidden = false;
+        updateTutorialUI();
         typeElderLine(elderLines[0]);
       }
       function typeElderLine(line) {
@@ -3377,6 +3847,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           saveGameProgress();
           showDiscovery('Quest 1 Complete (+50 XP, +50 Coins)! Follow the arrow to 3 Crystals!');
         }
+        advanceTutorial(2);
+        updateTutorialUI();
       }
       document.getElementById('btn-elder-next').addEventListener('click', function () {
         clearInterval(elderTypeTimer);
@@ -3490,6 +3962,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           }
         }
         if (leveled) {
+          playSfx('levelup');
           syncUnlockSystem();
           var lvBurst = isLiteActive() ? 6 : 12;
           for (var lp = 0; lp < lvBurst; lp++) {
@@ -3516,6 +3989,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       syncShakeButtonUI();
       syncCurrencyUI();
       syncUnlockSystem();
+      syncAudioButtons();
+      updateGfxButtons();
       updateHpHud();
       updateQuestTracker();
       var initLvBadge = document.getElementById('hud-level-badge');
@@ -3577,6 +4052,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
       document.getElementById('btn-attack').addEventListener('click', function () {
         if (player.deathTimer > 0 || gameOverActive) return;
+        playSfx('hit');
+        advanceTutorial(3);
         player.comboStep = (player.comboStep % 3) + 1;
         player.attackTimer = 16;
         player.comboResetTimer = 50;
@@ -3628,7 +4105,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function tick(now) {
         var elapsed = now - lastTick;
         lastTick = now;
+        if (isPaused || document.hidden) {
+          requestAnimationFrame(tick);
+          return;
+        }
         var dt = Math.min(2, Math.max(0.5, elapsed / 16.67));
+
+        var isOnStartOrLoading = !startScreen.hasAttribute('hidden') || !loadingScreen.hasAttribute('hidden');
+        if (isOnStartOrLoading) {
+          npc.x += npc.dir * 0.45 * dt;
+          npc.phase += 0.08 * dt;
+          if (npc.x > 260 || npc.x < 140) npc.dir *= -1;
+          clouds.forEach(function (c) { c.x = (c.x + 0.22 * dt) % 1400; });
+          var startPetalLimit = isLiteActive() ? 8 : sakuraPetals.length;
+          for (var sps = 0; sps < startPetalLimit; sps++) {
+            var spp = sakuraPetals[sps];
+            spp.phase += 0.035 * dt;
+            spp.x += (spp.vx + Math.sin(spp.phase) * 0.3) * dt;
+            spp.y += spp.vy * dt;
+            if (spp.y > 560 || spp.x < 0) { spp.x = Math.random() * WORLD_W; spp.y = 30; }
+          }
+          render();
+          requestAnimationFrame(tick);
+          return;
+        }
 
         if (gameOverActive) {
           render();
@@ -3666,6 +4166,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var my = joyY + (keys['s'] || keys['arrowdown'] ? 1 : 0) - (keys['w'] || keys['arrowup'] ? 1 : 0);
         var len = Math.hypot(mx, my);
         if (len > 1) { mx /= len; my /= len; }
+        if (len > 0.2) advanceTutorial(1);
 
         // Camera-relative movement in 360° orbit
         var cosC = Math.cos(camOrbitYaw), sinC = Math.sin(camOrbitYaw);
@@ -3788,6 +4289,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         ruinsCrystals.forEach(function (cr) {
           if (!cr.collected && Math.hypot(player.x - cr.x, player.y - cr.y) < 34) {
             cr.collected = true;
+            playSfx('crystal');
+            advanceTutorial(4);
             if (!ruinsQuest.talkedToElder) ruinsQuest.talkedToElder = true;
             ruinsQuest.crystalsCollected++;
             registerComboAndXp(40, 40);
