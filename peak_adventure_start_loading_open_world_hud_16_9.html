@@ -984,81 +984,80 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       vertical-align: middle;
     }
     [hidden] { display: none !important; }
-    .game-frame-16-9 { width: 100%; max-width: 1280px; aspect-ratio: 16 / 9; min-height: 720px; }
-    .game-frame-9-16 { width: 390px; max-width: 100%; aspect-ratio: 9 / 16; min-height: 694px; }
+    .game-frame-16-9 { position: fixed; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center center; }
   </style>
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body antialiased flex items-center justify-center min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-dark-surface-container-lowest text-dark-on-surface font-body antialiased min-h-[1024px] w-screen overflow-hidden m-0 p-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-  <!-- Main Aspect-Ratio Game Frame (Defaults to 16:9) -->
-  <div id="game-shell" class="game-frame-16-9 relative bg-dark-surface-container-lowest border border-dark-outline-variant overflow-hidden select-none">
+  <!-- Main Locked 16:9 Game Stage (Auto-scales to fit any phone/desktop screen without clipping) -->
+  <div id="game-shell" class="game-frame-16-9 bg-dark-surface-container-lowest border border-dark-outline-variant overflow-hidden select-none">
 
     <!-- Live 3D Three.js Open-World & Combat Canvas -->
     <canvas id="world-canvas" class="absolute inset-0 w-full h-full block"></canvas>
     <div id="floating-text-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
 
     <!-- HUD OVERLAY (Active after Start -> Loading) -->
-    <div id="hud-layer" hidden class="absolute inset-0 pointer-events-none flex flex-col justify-between p-gutter-md">
+    <div id="hud-layer" hidden class="absolute inset-0 pointer-events-none flex flex-col justify-between p-4">
 
       <!-- TOP HUD ROW -->
-      <div class="flex items-start justify-between gap-gutter-sm">
+      <div class="flex items-start justify-between gap-4">
         <!-- Top-Left: Classic RPG Minimap + Vitals Frame -->
-        <div class="flex items-start gap-gutter-sm pointer-events-auto">
-          <div class="relative w-24 h-20 rounded-md bg-dark-surface-container-lowest/95 border-2 border-dark-tertiary/80 shadow-[0_4px_16px_rgba(7,14,29,0.85)] overflow-hidden shrink-0 ring-1 ring-dark-outline-variant">
+        <div class="flex items-start gap-3 pointer-events-auto">
+          <div class="relative w-28 h-22 rounded-md bg-dark-surface-container-lowest/95 border-2 border-dark-tertiary/80 shadow-[0_6px_20px_rgba(7,14,29,0.88)] overflow-hidden shrink-0 ring-1 ring-dark-outline-variant" style="height:88px">
             <canvas id="minimap-canvas" width="96" height="80" class="w-full h-full block"></canvas>
-            <div class="pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2 border-dark-primary"></div>
-            <div class="pointer-events-none absolute bottom-0 right-0 w-2.5 h-2.5 border-b-2 border-r-2 border-dark-primary"></div>
+            <div class="pointer-events-none absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-dark-primary"></div>
+            <div class="pointer-events-none absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-dark-primary"></div>
           </div>
-          <div class="flex flex-col gap-1.5 bg-dark-surface-container-lowest/90 backdrop-blur-md border border-dark-tertiary/40 rounded-md px-3 py-2 shadow-[0_4px_16px_rgba(7,14,29,0.85)]">
+          <div class="flex flex-col gap-2 bg-dark-surface-container-lowest/95 backdrop-blur-md border border-dark-tertiary/50 rounded-md px-3.5 py-2.5 shadow-[0_6px_20px_rgba(7,14,29,0.88)]">
             <div class="flex items-center justify-between gap-2">
-              <span id="hud-level-badge" class="px-2 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono font-semibold text-[11px] tracking-wider tabular-nums shadow-sm">LV 01</span>
-              <span id="combo-pill" hidden class="px-1.5 py-0.5 rounded-sm bg-dark-tertiary-container text-dark-on-tertiary-container font-mono font-semibold text-[11px] tabular-nums">2x COMBO</span>
+              <span id="hud-level-badge" class="px-2.5 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono font-bold text-[14px] tracking-wider tabular-nums shadow-sm">LV 01</span>
+              <span id="combo-pill" hidden class="px-2 py-0.5 rounded-sm bg-dark-tertiary-container text-dark-on-tertiary-container font-mono font-bold text-[13px] tabular-nums">2x COMBO</span>
             </div>
-            <div class="w-32 h-2.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant overflow-hidden">
+            <div class="w-36 h-3 rounded-sm bg-dark-surface-container border border-dark-outline-variant overflow-hidden">
               <div id="hud-hp-bar" class="h-full w-4/5 bg-dark-secondary-container transition-all duration-state-change"></div>
             </div>
-            <div class="w-28 h-1.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant overflow-hidden">
+            <div class="w-32 h-2 rounded-sm bg-dark-surface-container border border-dark-outline-variant overflow-hidden">
               <div id="hud-xp-bar" class="h-full w-1/4 bg-dark-primary transition-all duration-state-change"></div>
             </div>
           </div>
         </div>
 
-        <!-- Top-Right: Classic Framed RPG Controls -->
-        <div class="flex items-center gap-gutter-xs pointer-events-auto flex-wrap justify-end">
-          <button id="btn-shop-hud" type="button" aria-label="Telegram Stars Shop" class="h-10 px-gutter-sm rounded-md bg-dark-surface-container-lowest/90 border border-dark-tertiary/70 text-dark-tertiary hover:bg-dark-surface-container-high shadow flex items-center gap-gutter-xs transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">star</span>
-            <span id="hud-stars-count" class="font-mono text-label-sm tabular-nums">240</span>
+        <!-- Top-Right: Classic Framed RPG Toolbar -->
+        <div class="pointer-events-auto flex items-center gap-2 bg-dark-surface-container-lowest/90 backdrop-blur-md border border-dark-tertiary/45 rounded-lg p-1.5 shadow-[0_6px_20px_rgba(7,14,29,0.88)]">
+          <button id="btn-shop-hud" type="button" aria-label="Telegram Stars Shop" class="h-10 px-3 rounded-md bg-dark-surface-container-low border border-dark-tertiary/70 text-dark-tertiary hover:bg-dark-surface-container-high shadow flex items-center gap-1.5 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">star</span>
+            <span id="hud-stars-count" class="font-mono font-semibold text-[14px] tabular-nums">240</span>
           </button>
 
-          <button id="btn-rewards" type="button" aria-label="Daily Rewards &amp; Premium Pass" class="relative w-10 h-10 rounded-md bg-dark-surface-container-lowest/90 border border-dark-primary/70 text-dark-primary hover:bg-dark-surface-container-high shadow flex items-center justify-center transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">redeem</span>
+          <button id="btn-rewards" type="button" aria-label="Daily Rewards &amp; Premium Pass" class="relative w-10 h-10 rounded-md bg-dark-surface-container-low border border-dark-primary/70 text-dark-primary hover:bg-dark-surface-container-high shadow flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[21px]" aria-hidden="true">redeem</span>
             <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-dark-tertiary" aria-hidden="true"></span>
           </button>
 
           <!-- Quest: ONLY small symbol button, no text -->
-          <button id="btn-quest" type="button" aria-label="Quest" class="relative w-10 h-10 rounded-md bg-dark-surface-container-lowest/90 border border-dark-tertiary/70 text-dark-tertiary hover:bg-dark-surface-container-high shadow flex items-center justify-center transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">priority_high</span>
+          <button id="btn-quest" type="button" aria-label="Quest" class="relative w-10 h-10 rounded-md bg-dark-surface-container-low border border-dark-tertiary/70 text-dark-tertiary hover:bg-dark-surface-container-high shadow flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[21px]" aria-hidden="true">priority_high</span>
             <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-dark-secondary-container" aria-hidden="true"></span>
           </button>
 
-          <button id="btn-map" type="button" aria-label="World Map" class="w-10 h-10 rounded-md bg-dark-surface-container-lowest/90 border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary shadow flex items-center justify-center transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">map</span>
+          <button id="btn-map" type="button" aria-label="World Map" class="w-10 h-10 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary shadow flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[21px]" aria-hidden="true">map</span>
           </button>
 
-          <button id="btn-camera" type="button" aria-label="Camera View" class="w-10 h-10 rounded-md bg-dark-surface-container-lowest/90 border border-dark-outline-variant text-dark-primary hover:border-dark-primary shadow flex items-center justify-center transition-colors duration-state-change">
-            <span id="icon-camera" class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam</span>
+          <button id="btn-camera" type="button" aria-label="Camera View" class="w-10 h-10 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary hover:border-dark-primary shadow flex items-center justify-center transition-colors duration-state-change">
+            <span id="icon-camera" class="material-symbols-outlined text-[21px]" aria-hidden="true">videocam</span>
           </button>
 
-          <button id="btn-daynight" type="button" aria-label="Toggle Day and Night" class="w-10 h-10 rounded-md bg-dark-surface-container-lowest/90 border border-dark-outline-variant text-dark-tertiary hover:border-dark-primary shadow flex items-center justify-center transition-colors duration-state-change">
-            <span id="icon-daynight" class="material-symbols-outlined text-[20px]" aria-hidden="true">wb_sunny</span>
+          <button id="btn-daynight" type="button" aria-label="Toggle Day and Night" class="w-10 h-10 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-tertiary hover:border-dark-primary shadow flex items-center justify-center transition-colors duration-state-change">
+            <span id="icon-daynight" class="material-symbols-outlined text-[21px]" aria-hidden="true">wb_sunny</span>
           </button>
 
-          <button id="btn-rotate" type="button" aria-label="Switch 16:9 and 9:16" class="w-10 h-10 rounded-md bg-dark-surface-container-lowest/90 border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary shadow flex items-center justify-center transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">screen_rotation</span>
+          <button id="btn-rotate" type="button" aria-label="Fullscreen 16:9 Fit" class="w-10 h-10 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary shadow flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[21px]" aria-hidden="true">fullscreen</span>
           </button>
 
           <button id="btn-menu" type="button" aria-label="Game Menu" class="w-10 h-10 rounded-md bg-dark-primary text-dark-on-primary border border-dark-primary-container hover:bg-dark-primary-container shadow flex items-center justify-center transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
           </button>
         </div>
       </div>
@@ -1066,102 +1065,102 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- SCREEN-EDGE DANGER VIGNETTE (Low HP Thriller Effect) -->
       <div id="danger-vignette" hidden class="pointer-events-none absolute inset-0 border-[10px] border-dark-secondary-container/70 shadow-[inset_0_0_60px_rgba(204,0,60,0.65)]"></div>
 
+      <!-- STORY & EXPLORATION DISCOVERY TOAST (Top-Center, zero overlap with dialogue or joystick) -->
+      <div id="discovery-toast" hidden class="pointer-events-none absolute top-[92px] left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-full bg-dark-surface-container-lowest/95 border border-dark-tertiary flex items-center gap-2 shadow-[0_6px_20px_rgba(7,14,29,0.9)] whitespace-nowrap">
+        <span class="material-symbols-outlined text-[19px] text-dark-tertiary" aria-hidden="true">explore</span>
+        <span id="discovery-toast-text" class="font-body font-medium text-[14px] text-dark-on-surface">Discovered Hidden Sakura Cave!</span>
+      </div>
+
       <!-- MIDDLE HUD: Quest Tracker (Left) + Boss HP Bar & Thriller Banner (Center) -->
-      <div class="flex items-start justify-between gap-gutter-md my-auto">
+      <div class="flex items-start justify-between gap-4 my-auto">
         <!-- Crystal Ruins Story Quest Tracker -->
-        <div id="quest-tracker" class="pointer-events-none w-56 rounded-md bg-dark-surface-container-lowest/90 backdrop-blur-md border border-dark-tertiary/40 p-2.5 flex flex-col gap-1.5 shadow-[0_6px_20px_rgba(7,14,29,0.85)]">
-          <div class="flex items-center justify-between border-b border-dark-outline-variant/80 pb-1">
-            <span class="font-headline text-[11px] text-dark-tertiary tracking-wider">CRYSTAL RUINS</span>
-            <span id="qt-progress" class="font-mono text-[11px] text-dark-primary tabular-nums">0/3</span>
+        <div id="quest-tracker" class="pointer-events-none w-64 rounded-md bg-dark-surface-container-lowest/95 backdrop-blur-md border border-dark-tertiary/45 p-3 flex flex-col gap-1.5 shadow-[0_6px_20px_rgba(7,14,29,0.88)]">
+          <div class="flex items-center justify-between border-b border-dark-outline-variant/80 pb-1.5">
+            <span class="font-headline font-semibold text-[13px] text-dark-tertiary tracking-wider">CRYSTAL RUINS</span>
+            <span id="qt-progress" class="font-mono font-semibold text-[13px] text-dark-primary tabular-nums">0/3</span>
           </div>
-          <div id="qt-step-1" class="flex items-center gap-1.5 font-body text-[12px] text-dark-on-surface">
-            <span class="material-symbols-outlined text-[14px] text-dark-tertiary" aria-hidden="true">radio_button_unchecked</span>
+          <div id="qt-step-1" class="flex items-center gap-2 font-body text-[14px] leading-snug text-dark-on-surface">
+            <span class="material-symbols-outlined text-[16px] text-dark-tertiary shrink-0" aria-hidden="true">radio_button_unchecked</span>
             <span>Talk to Elder Hana</span>
           </div>
-          <div id="qt-step-2" class="flex items-center gap-1.5 font-body text-[12px] text-dark-on-surface-variant">
-            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">radio_button_unchecked</span>
+          <div id="qt-step-2" class="flex items-center gap-2 font-body text-[14px] leading-snug text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">radio_button_unchecked</span>
             <span id="qt-crystals-label">Collect 3 Crystals (0/3)</span>
           </div>
-          <div id="qt-step-3" class="flex items-center gap-1.5 font-body text-[12px] text-dark-on-surface-variant">
-            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">radio_button_unchecked</span>
+          <div id="qt-step-3" class="flex items-center gap-2 font-body text-[14px] leading-snug text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">radio_button_unchecked</span>
             <span>Defeat Shadow Guardian</span>
           </div>
         </div>
 
         <!-- Center Boss HP Bar + Thriller Warning Banner -->
-        <div class="flex-1 flex flex-col items-center gap-gutter-sm max-w-[400px] mx-auto">
-          <div id="ruins-boss-bar" hidden class="w-full rounded-md bg-dark-surface-container-lowest/95 border border-dark-secondary-container p-2 flex flex-col gap-1 shadow-xl">
+        <div class="flex-1 flex flex-col items-center gap-2 max-w-[420px] mx-auto">
+          <div id="ruins-boss-bar" hidden class="w-full rounded-md bg-dark-surface-container-lowest/95 border-2 border-dark-secondary-container p-2.5 flex flex-col gap-1.5 shadow-xl">
             <div class="flex items-center justify-between">
-              <span class="font-headline text-label-sm text-dark-secondary tracking-wider">SHADOW GUARDIAN</span>
-              <span id="ruins-boss-phase" class="font-mono text-[11px] text-dark-tertiary">PHASE 1</span>
+              <span class="font-headline font-semibold text-[14px] text-dark-secondary tracking-wider">SHADOW GUARDIAN</span>
+              <span id="ruins-boss-phase" class="font-mono font-semibold text-[12px] text-dark-tertiary">PHASE 1</span>
             </div>
-            <div class="w-full h-3 rounded-sm bg-dark-surface-container border border-dark-outline-variant overflow-hidden">
+            <div class="w-full h-3.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant overflow-hidden">
               <div id="ruins-boss-hp-fill" class="h-full w-full bg-dark-secondary-container transition-all duration-state-change"></div>
             </div>
           </div>
 
-          <div id="thriller-banner" hidden class="px-gutter-lg py-gutter-xs rounded-full bg-dark-secondary-container/95 border border-dark-secondary text-dark-on-secondary-container font-headline text-title-md tracking-wide shadow-lg">
+          <div id="thriller-banner" hidden class="px-6 py-1.5 rounded-full bg-dark-secondary-container/95 border border-dark-secondary text-dark-on-secondary-container font-headline text-[16px] tracking-wide shadow-lg">
             Shadow Wave Incoming!
           </div>
         </div>
 
-        <div class="w-56 shrink-0 hidden sm:block"></div>
+        <div class="w-64 shrink-0"></div>
       </div>
 
       <!-- BOTTOM HUD ROW: Joystick (Left) + Jump / Attack / Skills (Right) -->
-      <div class="flex items-end justify-between gap-gutter-md">
+      <div class="flex items-end justify-between gap-4">
         <!-- Virtual Joystick -->
-        <div id="joystick-zone" class="pointer-events-auto relative w-28 h-28 rounded-full bg-dark-surface-container-lowest/75 border-2 border-dark-outline-variant/80 shadow-lg flex items-center justify-center touch-none">
-          <div id="joystick-knob" class="w-12 h-12 rounded-full bg-dark-primary/90 border-2 border-dark-on-primary shadow flex items-center justify-center text-dark-on-primary">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">open_with</span>
+        <div id="joystick-zone" class="pointer-events-auto relative w-32 h-32 rounded-full bg-dark-surface-container-lowest/80 border-2 border-dark-primary/45 shadow-[0_6px_20px_rgba(7,14,29,0.85)] flex items-center justify-center touch-none shrink-0">
+          <div id="joystick-knob" class="w-13 h-13 w-[52px] h-[52px] rounded-full bg-dark-primary/95 border-2 border-dark-on-primary shadow flex items-center justify-center text-dark-on-primary">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">open_with</span>
           </div>
         </div>
 
         <!-- Classic RPG Combat, Dash & Jump Cluster -->
-        <div class="pointer-events-auto grid grid-cols-3 gap-gutter-sm items-end">
-          <button id="btn-dash" type="button" aria-label="Anime Dash" class="w-12 h-12 rounded-full bg-dark-surface-container-lowest/90 border-2 border-dark-primary/80 text-dark-primary hover:bg-dark-surface-container-high shadow-lg flex items-center justify-center active:scale-95 transition-transform duration-state-change">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bolt</span>
+        <div class="pointer-events-auto grid grid-cols-3 gap-2.5 items-end shrink-0">
+          <button id="btn-dash" type="button" aria-label="Anime Dash" class="w-[52px] h-[52px] rounded-full bg-dark-surface-container-lowest/95 border-2 border-dark-primary/80 text-dark-primary hover:bg-dark-surface-container-high shadow-lg flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">bolt</span>
           </button>
 
-          <button id="btn-skill-1" type="button" aria-label="Element Skill" class="w-12 h-12 rounded-full bg-dark-surface-container-lowest/90 border-2 border-dark-primary/80 text-dark-primary hover:bg-dark-surface-container-high shadow-lg flex items-center justify-center active:scale-95 transition-transform duration-state-change">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">auto_awesome</span>
+          <button id="btn-skill-1" type="button" aria-label="Element Skill" class="w-[52px] h-[52px] rounded-full bg-dark-surface-container-lowest/95 border-2 border-dark-primary/80 text-dark-primary hover:bg-dark-surface-container-high shadow-lg flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">auto_awesome</span>
           </button>
 
-          <button id="btn-jump" type="button" aria-label="Jump" class="w-12 h-12 rounded-full bg-dark-surface-container-lowest/90 border-2 border-dark-tertiary/80 text-dark-tertiary hover:bg-dark-surface-container-high shadow-lg flex items-center justify-center active:scale-95 transition-transform duration-state-change">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_upward</span>
+          <button id="btn-jump" type="button" aria-label="Jump" class="w-[52px] h-[52px] rounded-full bg-dark-surface-container-lowest/95 border-2 border-dark-tertiary/80 text-dark-tertiary hover:bg-dark-surface-container-high shadow-lg flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_upward</span>
           </button>
 
-          <button id="btn-skill-2" type="button" aria-label="Fire Rifle" class="w-12 h-12 rounded-full bg-dark-surface-container-lowest/90 border-2 border-dark-secondary/80 text-dark-secondary hover:bg-dark-surface-container-high shadow-lg flex items-center justify-center active:scale-95 transition-transform duration-state-change">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">my_location</span>
+          <button id="btn-skill-2" type="button" aria-label="Fire Rifle" class="w-[52px] h-[52px] rounded-full bg-dark-surface-container-lowest/92 border-2 border-dark-secondary/80 text-dark-secondary hover:bg-dark-surface-container-high shadow-lg flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">my_location</span>
           </button>
 
-          <button id="btn-attack" type="button" aria-label="Attack" class="col-span-2 h-14 px-gutter-md rounded-full bg-dark-secondary-container text-dark-on-secondary-container border-2 border-dark-secondary shadow-xl hover:opacity-95 flex items-center justify-center active:scale-95 transition-transform duration-state-change">
-            <span class="material-symbols-outlined text-[26px]" aria-hidden="true">swords</span>
+          <button id="btn-attack" type="button" aria-label="Attack" class="col-span-2 h-14 px-6 rounded-full bg-dark-secondary-container text-dark-on-secondary-container border-2 border-dark-secondary shadow-xl hover:opacity-95 flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[28px]" aria-hidden="true">swords</span>
           </button>
         </div>
-      </div>
-
-      <!-- STORY & EXPLORATION DISCOVERY TOAST -->
-      <div id="discovery-toast" hidden class="pointer-events-none self-center mb-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container/95 border border-dark-tertiary flex items-center gap-gutter-xs shadow-lg">
-        <span class="material-symbols-outlined text-[18px] text-dark-tertiary" aria-hidden="true">explore</span>
-        <span id="discovery-toast-text" class="font-body text-body-sm text-dark-on-surface">Discovered Hidden Sakura Cave!</span>
       </div>
     </div>
 
-    <!-- ELDER HANA ANIME DIALOGUE BOX (Starts Crystal Ruins Thriller Quest) -->
-    <div id="elder-dialogue" hidden class="absolute inset-x-0 bottom-gutter-md z-30 flex justify-center px-gutter-md pointer-events-auto">
-      <div class="w-full max-w-[640px] rounded-lg bg-dark-surface-container/95 border border-dark-tertiary p-gutter-md flex items-center gap-gutter-md shadow-xl">
+    <!-- ELDER HANA ANIME DIALOGUE BOX (Centered between Joystick and Combat Cluster, zero overlap) -->
+    <div id="elder-dialogue" hidden class="absolute inset-x-0 bottom-4 z-30 flex justify-center pointer-events-none">
+      <div class="pointer-events-auto w-full max-w-[540px] rounded-lg bg-dark-surface-container-lowest/95 backdrop-blur-md border-2 border-dark-tertiary/80 p-3.5 flex items-center gap-3.5 shadow-[0_8px_28px_rgba(7,14,29,0.92)]">
         <div class="w-14 h-14 rounded-lg bg-dark-tertiary-container border-2 border-dark-tertiary flex items-center justify-center shrink-0">
           <span class="font-display text-headline-lg text-dark-on-tertiary-container">H</span>
         </div>
-        <div class="flex-1 flex flex-col gap-1">
-          <div class="flex items-center justify-between">
-            <span class="font-mono text-label-sm text-dark-tertiary">ELDER HANA · SAKURA PEAK</span>
-            <span id="elder-dialogue-step" class="font-mono text-[11px] text-dark-primary">1 / 2</span>
+        <div class="flex-1 flex flex-col gap-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono font-semibold text-[12px] text-dark-tertiary tracking-wide">ELDER HANA · SAKURA PEAK</span>
+            <span id="elder-dialogue-step" class="font-mono font-semibold text-[12px] text-dark-primary">1 / 2</span>
           </div>
-          <p id="elder-dialogue-text" class="font-body text-body-md text-dark-on-surface text-pretty min-h-[40px]"></p>
+          <p id="elder-dialogue-text" class="font-body text-[15px] leading-snug text-dark-on-surface text-pretty min-h-[42px]"></p>
         </div>
-        <button id="btn-elder-next" type="button" class="min-h-[44px] px-gutter-md rounded bg-dark-primary text-dark-on-primary font-label text-label-lg shrink-0 active:scale-95 transition-transform duration-state-change">
+        <button id="btn-elder-next" type="button" class="min-h-[46px] px-5 rounded-md bg-dark-primary text-dark-on-primary font-label font-semibold text-[15px] shrink-0 active:scale-95 transition-transform duration-state-change shadow">
           Next
         </button>
       </div>
@@ -1769,6 +1768,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script>
     (function () {
       var shell = document.getElementById('game-shell');
+      function fitStageToViewport() {
+        var vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+        var vh = window.innerHeight || document.documentElement.clientHeight || 720;
+        var scale = Math.min(vw / 1280, vh / 720);
+        shell.style.transform = 'translate(-50%, -50%) scale(' + scale.toFixed(4) + ')';
+      }
+      fitStageToViewport();
+      window.addEventListener('resize', fitStageToViewport);
+      window.addEventListener('orientationchange', function () {
+        setTimeout(fitStageToViewport, 120);
+      });
       var startScreen = document.getElementById('start-screen');
       var loadingScreen = document.getElementById('loading-screen');
       var hudLayer = document.getElementById('hud-layer');
@@ -1934,7 +1944,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (locked) {
             if (!badge) {
               badge = document.createElement('span');
-              badge.className = 'lv-lock-badge pointer-events-none absolute -top-1.5 -right-1.5 px-1 rounded-sm bg-dark-surface-container-lowest border border-dark-tertiary text-dark-tertiary font-mono text-[9px] leading-tight shadow';
+              badge.className = 'lv-lock-badge pointer-events-none absolute -top-2 -right-1.5 px-1.5 py-0.5 rounded-sm bg-dark-surface-container-lowest border border-dark-tertiary text-dark-tertiary font-mono font-bold text-[10px] leading-none shadow';
               el.appendChild(badge);
             }
             badge.textContent = '🔒' + gate.lv;
@@ -2007,18 +2017,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         showDiscovery('Welcome Pack Claimed: Novice Blade, Traveler Haori, Kitsune Pup & 150 CRYS!');
       });
 
-      // Aspect ratio toggle (16:9 <-> 9:16)
-      var isPortrait = false;
+      // Locked 16:9 Landscape / Fullscreen Fit Button
       document.getElementById('btn-rotate').addEventListener('click', function () {
-        isPortrait = !isPortrait;
-        if (isPortrait) {
-          shell.classList.remove('game-frame-16-9');
-          shell.classList.add('game-frame-9-16');
-        } else {
-          shell.classList.remove('game-frame-9-16');
-          shell.classList.add('game-frame-16-9');
-        }
-        setTimeout(resizeCanvas, 50);
+        try {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().then(function () {
+              if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock('landscape').catch(function () {});
+              }
+            }).catch(function () {});
+          } else if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(function () {});
+          }
+        } catch (e) {}
+        fitStageToViewport();
+        showDiscovery('16:9 Locked · Rotate phone to landscape for full-screen view!');
       });
 
       // Telegram Mini App SDK Init (Fullscreen & Ready)
