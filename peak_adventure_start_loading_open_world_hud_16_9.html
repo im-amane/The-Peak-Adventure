@@ -481,11 +481,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </button>
         </div>
         <div class="grid grid-cols-4 gap-gutter-sm">
-          <button type="button" class="p-gutter-sm rounded bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-primary flex flex-col items-center gap-gutter-xs">
+          <button type="button" id="btn-menu-customise" class="p-gutter-sm rounded bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-primary flex flex-col items-center gap-gutter-xs">
             <span class="material-symbols-outlined text-[22px] text-dark-primary" aria-hidden="true">person</span>
             <span class="font-label text-label-sm text-dark-on-surface">Character</span>
           </button>
-          <button type="button" class="p-gutter-sm rounded bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-primary flex flex-col items-center gap-gutter-xs">
+          <button type="button" id="btn-menu-gear" class="p-gutter-sm rounded bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-primary flex flex-col items-center gap-gutter-xs">
             <span class="material-symbols-outlined text-[22px] text-dark-primary" aria-hidden="true">shield</span>
             <span class="font-label text-label-sm text-dark-on-surface">Gear</span>
           </button>
@@ -515,6 +515,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </button>
         </div>
 
+        <!-- Level 8 Full Unlock Progress -->
+        <div class="rounded bg-dark-surface-container-low border border-dark-tertiary/60 p-gutter-sm flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-dark-tertiary">Level 8 Unlock Milestone</span>
+            <span id="menu-unlock-badge" class="font-mono text-label-sm text-dark-primary tabular-nums">LV 01 / 08</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-dark-surface-container-high overflow-hidden">
+            <div id="menu-unlock-bar" class="h-full w-[12%] bg-dark-tertiary transition-all duration-state-change"></div>
+          </div>
+          <span id="menu-unlock-desc" class="font-body text-body-sm text-dark-on-surface-variant">Reach LV 08 to unlock all 25 areas, outfits, pets &amp; FX!</span>
+        </div>
+
         <!-- Low-End Device Smoothness / Graphics Mode -->
         <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex items-center justify-between gap-gutter-sm">
           <div class="flex flex-col">
@@ -536,7 +548,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
           <div class="flex flex-col">
             <h2 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">25-Level Frontier</h2>
-            <span class="font-mono text-label-sm text-dark-primary">LV 01–05 EASY &amp; FREE DROPS · LV 15–25 RARE MYTHIC</span>
+            <span id="map-unlock-subtitle" class="font-mono text-label-sm text-dark-primary">LV 01–03 OPEN · REACH LV 08 TO UNLOCK ALL 25 AREAS</span>
           </div>
           <button type="button" data-close="modal-map" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
@@ -925,7 +937,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   </div>
 
-  <script data-stitch-original-script="ef169a4e9d50ad1f===../../images/anime_hero_rig_sheet.jpg|||7a815d13d3e5d2bc===../../images/anime_world_overworld_16x9.jpg|||099081bb3285e46e===../../images/anime_boss_monster_16x9.jpg|||a025b62f560b1ef8===../../images/anime_pets_npc_sheet.jpg">
+  <script data-stitch-original-script="ef169a4e9d50ad1f===../../images/anime_hero_rig_sheet.jpg|||974a3f6d5d51b0f4===../../images/anime_world_overworld_16x9.jpg|||099081bb3285e46e===../../images/anime_boss_monster_16x9.jpg|||1ebe69f1a0d1640c===../../images/anime_pets_npc_sheet.jpg">
     (function () {
       var shell = document.getElementById('game-shell');
       var startScreen = document.getElementById('start-screen');
@@ -937,9 +949,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // Preload Heroes, Monsters, Pets & World Art in memory so combat never stutters
       var preloadAssets = [
         'https://lh3.googleusercontent.com/aida/ALJJyrDaRm8TJ29_YsXV3FJNEd7unp082SD7kBDR8YjGF1TwVKWt9Uvd7oUwE_tu0KFNPmLKnl71IgEVq3xFo3KL0FRC9_i6DRXy9oXaBq9FTibr4vkcl-Hb-allo1nYCPuLz_bo36uCbzW0d71sBqzs-MFI91X7oXhMPxNF0aLY_nYTT95i2oac99m__9sYWay9_z0TPll-sA1N-jJ8lHw-D-woCiHvNQa4hAeXfsYrVWdTp4fjmWjVRVvH1LKc9Rj_9Q',
-        'https://lh3.googleusercontent.com/aida/ALJJyrCH9AvnijchugqaQBvdJzQViLhd05sKwQA4W4oYFl38JO7kwm8-ZXEJ1WBgH-RfP-IW888KEyuhNublKwG42Pu5GYnW7_eFIwrJdw-06aO_ezVoQ7UAyHgZlzIN20UzoPZ9udphPmehKCZFnBSqLGPEAOmtKcd-Jg2lQDb5XsoAn7xUxr1knVYdHtntO87cNHA2TTKRf-jawX3kk88QW9SFEPEsz8gjEnTk-s987jiypbRMeuaYg1sVkco9Wecan_g2iSaE',
+        'https://lh3.googleusercontent.com/aida/ALJJyrDJ0z0804ZFxSEmpseMiHPhFByzX0xL6dJNmSjyXG_GmnO5iJV_50Nt-gMvpX7_giVakLl6FlglULkfkOiVMluLuP3wXmmCHR6l1bLBgN2K7kSv-DbTaG4LWn2WVd_qgi-de49h2EAbiea5UqlecrUK9weMLlZKQZK3dRUtiCSML01fP10xqOLTO_F8AwI9Lf_z_lA4yoar4k5EWgX18-ZAIiCFGSX3rdav4NWOj48Wd7d-EFJ04A2F06Wd9MvqMrKNqvf6',
         'https://lh3.googleusercontent.com/aida/ALJJyrC_IPErQBkm-MUDrnfOAS652TrOe-mtA6JRTm_3DK2Bl5AKqF4DxxTUVd7fK8W_kythUnt8BgDVrAS7IItIdJB1c4rk_xqWsegymbqCEIHkuSLlRiD1EXzacB14g-6AKfWWrrmD67wmlkQWrT-2CN7GiwWzMjDSHJY9XCDhiyaV95hF2gJzzI5qQje6V-IA5gbvRShrM78BpRczUWir7Yl_00Ttje-G778EovRhQJMydZWJhn24teniBiDsneCtlFIz',
-        'https://lh3.googleusercontent.com/aida/ALJJyrD0wuK-V6uQOKOR2lRX1cR7TDsmc3uTCQ2X5SsVNfQ7ZQsi1pAq8M6vt-uLLtzJ_hYSFIIlSPc-waj-mIerPq24aFTjZLjnUFmW_BSEXTCByjvEosn_XdBHBh3PD5cw5zMVIgCr478dQ7zRxrjHNEyW1WqFrFa5W0wZDXaCDltWCgUs9yb-waCkrxCSLZxXs6by3E8Jy4262GZ4KkENzV8rwcpUfAsEZ_wStcnkAuYX-oXOKsayJK0A52Un6DPPYA'
+        'https://lh3.googleusercontent.com/aida/ALJJyrB7QNJBm_CUg83xcdmBTRJYYoeRs3J7SdUNg628j1AqAPc-Ic5wmk-pRR4LqNnQDkygHGfj5gEzBnN-psZGsk8Yc7Kb_0Fe1WSKw7nml_n1zCuS3xZu63A1WsZV0uu2PcxF4WyurExX6fTdpPgUV-IY8NGXvN8AvbzbrvBhQw-zmaiGAyfHZct9y_x4mU74h2ED6mgzr5ttod1mLeGCgDapCDud-Vs0lsfl7aR3hMLNBpZq1uquN--9jn8NY42dOg'
       ];
       preloadAssets.forEach(function (src) {
         var img = new Image();
@@ -1012,22 +1024,65 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }, 90);
       }
 
-      // Populate 25-level grid
+      // Level Unlock System (Level 8 unlocks all 25 areas, shop styles, pets & FX)
       var levelGrid = document.getElementById('level-grid');
-      for (var i = 1; i <= 25; i++) {
-        (function (lv) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = (lv < 10 ? '0' : '') + lv;
-          btn.className = lv === 1
-            ? 'py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-mono text-label-sm tabular-nums'
-            : (lv <= 3
-              ? 'py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-mono text-label-sm tabular-nums'
-              : 'py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant opacity-60 font-mono text-label-sm tabular-nums');
-          btn.addEventListener('click', function () { enterArea(lv); });
-          levelGrid.appendChild(btn);
-        })(i);
+      function getPlayerLv() {
+        return (typeof playerStats !== 'undefined' && playerStats.lv) ? playerStats.lv : 1;
       }
+      function isAllUnlocked() {
+        return getPlayerLv() >= 8;
+      }
+      function renderLevelGrid() {
+        if (!levelGrid) return;
+        levelGrid.innerHTML = '';
+        var lvNow = getPlayerLv();
+        var allOpen = lvNow >= 8;
+        var maxOpen = allOpen ? 25 : Math.max(3, lvNow);
+        for (var i = 1; i <= 25; i++) {
+          (function (lv) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            var unlocked = lv <= maxOpen;
+            btn.textContent = (lv < 10 ? '0' : '') + lv + (unlocked ? '' : '🔒');
+            btn.className = lv === 1
+              ? 'py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-mono text-label-sm tabular-nums'
+              : (unlocked
+                ? 'py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary/50 text-dark-on-surface font-mono text-label-sm tabular-nums'
+                : 'py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant opacity-55 font-mono text-label-sm tabular-nums');
+            btn.addEventListener('click', function () {
+              if (!unlocked) {
+                showDiscovery('Area ' + (lv < 10 ? '0' : '') + lv + ' locked — Reach LV 08 to unlock everything!');
+                return;
+              }
+              enterArea(lv);
+            });
+            levelGrid.appendChild(btn);
+          })(i);
+        }
+        var mapSub = document.getElementById('map-unlock-subtitle');
+        if (mapSub) {
+          mapSub.textContent = allOpen
+            ? 'LV 08+ · ALL 25 AREAS UNLOCKED!'
+            : 'LV 01–0' + maxOpen + ' OPEN · REACH LV 08 TO UNLOCK ALL 25 AREAS';
+        }
+      }
+      function syncUnlockSystem() {
+        var lvNow = getPlayerLv();
+        var allOpen = lvNow >= 8;
+        var menuBadge = document.getElementById('menu-unlock-badge');
+        var menuBar = document.getElementById('menu-unlock-bar');
+        var menuDesc = document.getElementById('menu-unlock-desc');
+        if (menuBadge) menuBadge.textContent = allOpen ? 'LV ' + String(lvNow).padStart(2, '0') + ' · UNLOCKED ✓' : 'LV ' + String(lvNow).padStart(2, '0') + ' / 08';
+        if (menuBar) menuBar.style.width = Math.min(100, Math.round((lvNow / 8) * 100)) + '%';
+        if (menuDesc) {
+          menuDesc.textContent = allOpen
+            ? 'All 25 areas, Starlight Shop outfits, anime pets & FX unlocked!'
+            : 'Reach LV 08 to unlock all 25 areas, outfits, pets & FX!';
+        }
+        renderLevelGrid();
+        if (typeof renderShop === 'function') renderShop();
+      }
+      renderLevelGrid();
 
       // Start -> Connection-Aware Progressive Loading -> Background Streaming HUD
       var loadStatus = document.getElementById('load-status');
@@ -1234,25 +1289,46 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('modal-quest').removeAttribute('hidden');
       });
       document.getElementById('btn-menu').addEventListener('click', function () {
+        syncUnlockSystem();
         document.getElementById('modal-menu').removeAttribute('hidden');
       });
       document.getElementById('btn-map').addEventListener('click', function () {
+        syncUnlockSystem();
         document.getElementById('modal-map').removeAttribute('hidden');
       });
       document.getElementById('btn-shop-hud').addEventListener('click', function () {
+        syncUnlockSystem();
         document.getElementById('modal-shop').removeAttribute('hidden');
       });
       document.getElementById('btn-rewards').addEventListener('click', function () {
         document.getElementById('modal-rewards').removeAttribute('hidden');
       });
-      document.getElementById('btn-menu-customise').addEventListener('click', function () {
-        document.getElementById('modal-menu').setAttribute('hidden', '');
-        document.getElementById('modal-customise').removeAttribute('hidden');
+      ['btn-menu-customise', 'btn-menu-gear'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', function () {
+            document.getElementById('modal-menu').setAttribute('hidden', '');
+            document.getElementById('modal-customise').removeAttribute('hidden');
+          });
+        }
       });
-      document.getElementById('btn-menu-ruins').addEventListener('click', function () {
-        document.getElementById('modal-menu').setAttribute('hidden', '');
-        document.getElementById('modal-ruins').removeAttribute('hidden');
-      });
+      var btnMenuRuins = document.getElementById('btn-menu-ruins');
+      if (btnMenuRuins) {
+        btnMenuRuins.addEventListener('click', function () {
+          document.getElementById('modal-menu').setAttribute('hidden', '');
+          document.getElementById('modal-ruins').removeAttribute('hidden');
+        });
+      }
+      var btnMenuSettings = document.getElementById('btn-menu-settings');
+      if (btnMenuSettings) {
+        btnMenuSettings.addEventListener('click', function () {
+          var order = ['auto', 'lite', 'ultra'];
+          var nextMode = order[(order.indexOf(gfxMode) + 1) % order.length];
+          var targetBtn = document.querySelector('#gfx-mode-buttons button[data-gfx="' + nextMode + '"]');
+          if (targetBtn) targetBtn.click();
+          showDiscovery('Graphics Mode: ' + nextMode.toUpperCase());
+        });
+      }
 
       // Customise Hero, 6-Element Crystals & Pet Evolution State
       var heroLook = { hair: '#1e3a8a', eye: '#0ea5e9', outfit: '#38bdf8', weapon: 'Katana', crystalColor: '#38bdf8', crystalName: 'Water' };
@@ -1450,17 +1526,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function renderShop() {
         var grid = document.getElementById('shop-items-grid');
         grid.innerHTML = '';
+        var allOpen = isAllUnlocked();
         shopCatalog[activeShopTab].forEach(function (item) {
           var card = document.createElement('div');
           card.className = 'rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex flex-col justify-between gap-gutter-sm';
-          var btnLabel = item.owned ? 'Equipped' : (item.price === 0 ? 'Claim FREE' : 'Buy ★ ' + item.price);
+          var effectivePrice = allOpen ? 0 : item.price;
+          var tagText = allOpen ? 'LV 08 UNLOCKED' : item.tag;
+          var btnLabel = item.owned ? 'Equipped' : (effectivePrice === 0 ? (allOpen && item.price > 0 ? 'Unlock FREE (LV 8)' : 'Claim FREE') : 'Buy ★ ' + effectivePrice);
           var btnClass = item.owned
             ? 'bg-dark-surface-container-high border border-dark-primary text-dark-primary'
-            : (item.price === 0 ? 'bg-dark-primary text-dark-on-primary' : 'bg-dark-tertiary text-dark-on-tertiary');
+            : (effectivePrice === 0 ? 'bg-dark-primary text-dark-on-primary' : 'bg-dark-tertiary text-dark-on-tertiary');
           card.innerHTML =
             '<div class="flex items-center justify-between">' +
               '<span class="material-symbols-outlined text-[22px] text-dark-tertiary" aria-hidden="true">' + item.icon + '</span>' +
-              '<span class="font-mono text-label-sm text-dark-primary">' + item.tag + '</span>' +
+              '<span class="font-mono text-label-sm text-dark-primary">' + tagText + '</span>' +
             '</div>' +
             '<span class="font-title text-body-sm text-dark-on-surface">' + item.name + '</span>' +
             '<button type="button" data-buy="' + item.id + '" class="w-full py-gutter-xs rounded-sm ' + btnClass + ' font-mono text-label-sm">' +
@@ -1473,8 +1552,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             var id = btn.getAttribute('data-buy');
             var found = shopCatalog[activeShopTab].find(function (x) { return x.id === id; });
             if (!found || found.owned) return;
-            if (stars >= found.price) {
-              stars -= found.price;
+            var cost = isAllUnlocked() ? 0 : found.price;
+            if (stars >= cost) {
+              stars -= cost;
               found.owned = true;
               syncStarsUI();
               renderShop();
@@ -1839,13 +1919,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         comboTimer = 180;
         var mult = comboCount >= 5 ? 2 : 1;
         playerStats.xp += xpGain * mult;
+        var leveled = false;
         while (playerStats.xp >= playerStats.maxXp) {
           playerStats.xp -= playerStats.maxXp;
           playerStats.lv++;
+          leveled = true;
           playerStats.maxXp = Math.round(playerStats.maxXp * 1.25);
           addFloatingText(player.x, player.y - 68, 'LEVEL UP! LV ' + playerStats.lv, '#fbbf24');
-          showDiscovery('Level Up! You reached LV ' + String(playerStats.lv).padStart(2, '0') + '!');
+          if (playerStats.lv === 8) {
+            showDiscovery('LEVEL 08 REACHED! ALL 25 AREAS, STYLES & PETS UNLOCKED!');
+          } else {
+            showDiscovery('Level Up! You reached LV ' + String(playerStats.lv).padStart(2, '0') + '!');
+          }
         }
+        if (leveled) syncUnlockSystem();
         var lvBadge = document.getElementById('hud-level-badge');
         var xpBar = document.getElementById('hud-xp-bar');
         var comboPill = document.getElementById('combo-pill');
