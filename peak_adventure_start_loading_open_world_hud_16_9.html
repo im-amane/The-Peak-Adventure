@@ -523,45 +523,84 @@
       };
     }
 
-    // 2. ANIME KITSUNE PET MODEL
+    // 2. ANIME KITSUNE PET MODEL (Sculpted Fox Body, Chest Fluff, 4 Articulated Paws, Expressive Head & 3-Tail Fan)
     function createPetModel() {
       var g = new THREE.Group();
-      var bodyMat = pbrMat(0xf472b6, 'cloth', { roughness: 0.78 });
+      var bodyMat = pbrMat(0xf472b6, 'cloth', { roughness: 0.72 });
+      var creamMat = pbrMat(0xfdf2f8, 'cloth', { roughness: 0.76 });
+      var goldTipMat = pbrMat(0xfef08a, 'cloth', { roughness: 0.65 });
+
       var body = new THREE.Mesh(geo.petBody, bodyMat);
-      body.scale.set(0.95, 0.85, 1.25);
+      body.scale.set(0.85, 0.78, 1.32);
       addOutline(body, 1.06);
 
+      var chestFluff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.46, 0), creamMat);
+      chestFluff.position.set(0, 0.08, 0.52);
+      chestFluff.scale.set(0.95, 0.85, 0.75);
+      addOutline(chestFluff, 1.05);
+
+      // 4 Articulated Fox Legs + Paws
+      var legs = [];
+      var legGeo = new THREE.CylinderGeometry(0.11, 0.08, 0.48, 7);
+      var pawGeo = new THREE.SphereGeometry(0.10, 6, 5);
+      [[-0.24, -0.34, 0.42], [0.24, -0.34, 0.42], [-0.24, -0.34, -0.42], [0.24, -0.34, -0.42]].forEach(function (lp) {
+        var legPivot = new THREE.Group();
+        legPivot.position.set(lp[0], -0.18, lp[2]);
+        var legMesh = new THREE.Mesh(legGeo, bodyMat);
+        legMesh.position.y = -0.22;
+        addOutline(legMesh, 1.07);
+        var pawMesh = new THREE.Mesh(pawGeo, creamMat);
+        pawMesh.position.set(0, -0.44, 0.06);
+        pawMesh.scale.set(1.0, 0.65, 1.25);
+        legPivot.add(legMesh, pawMesh);
+        g.add(legPivot);
+        legs.push(legPivot);
+      });
+
+      var headGroup = new THREE.Group();
+      headGroup.position.set(0, 0.44, 0.46);
       var head = new THREE.Mesh(geo.petHead, bodyMat);
-      head.position.set(0, 0.42, 0.42);
+      head.scale.set(1.05, 0.94, 0.98);
       addOutline(head, 1.06);
 
-      var snout = new THREE.Mesh(geo.petSnout, pbrMat(0xfdf2f8, 'cloth'));
+      var snout = new THREE.Mesh(geo.petSnout, creamMat);
       snout.rotation.x = Math.PI / 2;
-      snout.position.set(0, 0.36, 0.84);
+      snout.position.set(0, -0.06, 0.42);
+      var nose = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 5), pupilMat);
+      nose.position.set(0, -0.04, 0.56);
 
       var ear1 = new THREE.Mesh(geo.petEar, bodyMat);
-      ear1.position.set(-0.22, 0.84, 0.38); ear1.rotation.z = 0.25;
+      ear1.position.set(-0.24, 0.42, -0.04); ear1.rotation.z = 0.28;
       addOutline(ear1, 1.08);
       var ear2 = new THREE.Mesh(geo.petEar, bodyMat);
-      ear2.position.set(0.22, 0.84, 0.38); ear2.rotation.z = -0.25;
+      ear2.position.set(0.24, 0.42, -0.04); ear2.rotation.z = -0.28;
       addOutline(ear2, 1.08);
+      var earIn1 = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 5), creamMat);
+      earIn1.position.set(-0.23, 0.40, 0.02); earIn1.rotation.z = 0.28;
+      var earIn2 = earIn1.clone(); earIn2.position.x = 0.23; earIn2.rotation.z = -0.28;
 
-      var eye1 = new THREE.Mesh(geo.sclera, scleraMat); eye1.position.set(-0.16, 0.46, 0.78); eye1.scale.set(0.7, 0.8, 0.4);
-      var eye2 = eye1.clone(); eye2.position.x = 0.16;
-      var p1 = new THREE.Mesh(geo.pupil, pupilMat); p1.position.set(-0.16, 0.45, 0.81); p1.scale.set(0.75, 0.85, 0.4);
-      var p2 = p1.clone(); p2.position.x = 0.16;
+      var eye1 = new THREE.Mesh(geo.sclera, scleraMat); eye1.position.set(-0.17, 0.05, 0.36); eye1.scale.set(0.75, 0.85, 0.4);
+      var eye2 = eye1.clone(); eye2.position.x = 0.17;
+      var p1 = new THREE.Mesh(geo.pupil, pupilMat); p1.position.set(-0.17, 0.04, 0.39); p1.scale.set(0.75, 0.85, 0.4);
+      var p2 = p1.clone(); p2.position.x = 0.17;
+      var sh1 = new THREE.Mesh(geo.shine, scleraMat); sh1.position.set(-0.14, 0.09, 0.41);
+      var sh2 = sh1.clone(); sh2.position.x = 0.20;
+      headGroup.add(head, snout, nose, ear1, ear2, earIn1, earIn2, eye1, eye2, p1, p2, sh1, sh2);
 
+      // 3-Tail Kitsune Fan
       var tailPivot = new THREE.Group();
-      tailPivot.position.set(0, 0.14, -0.52);
-      var tailBase = new THREE.Mesh(geo.petTail, pbrMat(0xfef08a, 'cloth'));
-      tailBase.position.set(0, 0.22, -0.28);
-      tailBase.scale.set(0.85, 1.3, 1.1);
-      tailBase.rotation.x = -0.65;
-      addOutline(tailBase, 1.06);
-      tailPivot.add(tailBase);
+      tailPivot.position.set(0, 0.14, -0.56);
+      [-0.42, 0, 0.42].forEach(function (angZ, idx) {
+        var tMesh = new THREE.Mesh(geo.petTail, idx === 1 ? goldTipMat : bodyMat);
+        tMesh.position.set(Math.sin(angZ) * 0.26, 0.22 + (idx === 1 ? 0.06 : 0), -0.28);
+        tMesh.scale.set(0.62, 1.25, 0.85);
+        tMesh.rotation.set(-0.65, 0, -angZ);
+        addOutline(tMesh, 1.06);
+        tailPivot.add(tMesh);
+      });
 
-      g.add(body, head, snout, ear1, ear2, eye1, eye2, p1, p2, tailPivot);
-      return { group: g, bodyMat: bodyMat, tailPivot: tailPivot };
+      g.add(body, chestFluff, headGroup, tailPivot);
+      return { group: g, bodyMat: bodyMat, tailPivot: tailPivot, legs: legs, head: headGroup };
     }
 
     // 3. ANIME ELDER NPC MODEL
@@ -583,80 +622,192 @@
       return npcRig;
     }
 
-    // 4. ANIME MONSTER MODELS
+    // 4. ANIME MONSTER MODELS (Type-Specific: Sakura Ronin Samurai, Stone Golem, Anime Slime)
     function createMonsterModel(m) {
       var mg = new THREE.Group();
       var sc = m.r * 0.088;
       var isGolem = m.name.indexOf('Golem') !== -1;
-      var mat = isGolem
-        ? pbrMat(m.color, 'stone', { flatShading: true })
-        : (m.elite ? pbrMat(m.color, 'cloth') : pbrMat(m.color, null, { roughness: 0.18, metalness: 0.08 }));
-
-      var body = new THREE.Mesh(isGolem ? new THREE.DodecahedronGeometry(1.0, 0) : geo.slimeBody, mat);
-      body.scale.set(sc, sc * (m.elite ? 1.25 : 0.95), sc);
-      body.position.y = isGolem ? sc * 1.0 : 0.05;
-      addOutline(body, 1.05);
-      mg.add(body);
-
-      var eyeY = isGolem ? sc * 1.15 : sc * 0.65;
-      var e1 = new THREE.Mesh(geo.sclera, scleraMat); e1.position.set(-0.24, eyeY, sc * 0.85); e1.scale.set(0.95, 1.1, 0.5);
-      var e2 = e1.clone(); e2.position.x = 0.24;
-      var p1 = new THREE.Mesh(geo.pupil, pupilMat); p1.position.set(-0.24, eyeY - 0.02, sc * 0.88); p1.scale.set(0.95, 1.1, 0.5);
-      var p2 = p1.clone(); p2.position.x = 0.24;
-      mg.add(e1, e2, p1, p2);
 
       if (m.elite) {
-        var crest = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.72, 5), pbrMat(0xfbbf24, 'metal'));
-        crest.position.set(0, sc * 1.55, 0);
-        addOutline(crest, 1.08);
-        var katana = new THREE.Mesh(geo.katana, pbrMat(0xf43f5e, 'metal', { emissive: 0xe11d48, emissiveIntensity: 0.4 }));
-        katana.position.set(sc + 0.35, sc * 0.5, 0.4);
-        katana.rotation.x = Math.PI / 3;
-        mg.add(crest, katana);
-      } else if (isGolem) {
-        var armL = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 1.2, 6), mat);
-        armL.position.set(-sc - 0.28, sc * 0.9, 0.1);
-        var armR = armL.clone(); armR.position.x = sc + 0.28;
-        addOutline(armL, 1.06); addOutline(armR, 1.06);
-        mg.add(armL, armR);
-      } else {
-        var leaf = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.48, 5), pbrMat(0x86efac, 'foliage'));
-        leaf.position.set(0, sc * 1.35, 0);
-        leaf.rotation.z = 0.35;
-        mg.add(leaf);
+        // SAKURA RONIN SAMURAI: Sculpted Armor, Hakama, Articulated Arms & Legs, Kasa Hat & Katana
+        var armorMat = pbrMat(m.color || '#be123c', 'cloth', { roughness: 0.6 });
+        var darkMat = pbrMat(0x1e293b, 'cloth');
+        var hatMat = pbrMat(0xd97706, 'wood');
+        var torso = new THREE.Mesh(geo.torso, armorMat);
+        torso.position.y = 1.68;
+        torso.scale.set(1.05, 1.05, 1.0);
+        addOutline(torso, 1.05);
+
+        var hakama = new THREE.Mesh(geo.haori, darkMat);
+        hakama.position.y = 1.25;
+        hakama.scale.set(1.12, 0.95, 1.12);
+        addOutline(hakama, 1.04);
+
+        var legL = new THREE.Group(); legL.position.set(-0.24, 1.05, 0);
+        var lThigh = new THREE.Mesh(geo.thigh, darkMat); legL.add(lThigh);
+        var lBoot = new THREE.Mesh(geo.calf, darkMat); lBoot.position.y = -0.45; legL.add(lBoot);
+        var legR = legL.clone(); legR.position.x = 0.24;
+
+        var armL = new THREE.Group(); armL.position.set(-0.56, 2.08, 0);
+        var aLMesh = new THREE.Mesh(geo.arm, armorMat); aLMesh.position.y = -0.35; addOutline(aLMesh, 1.06);
+        armL.add(aLMesh);
+
+        var armR = new THREE.Group(); armR.position.set(0.56, 2.08, 0);
+        var aRMesh = new THREE.Mesh(geo.arm, armorMat); aRMesh.position.y = -0.35; addOutline(aRMesh, 1.06);
+        var katana = new THREE.Mesh(geo.katana, pbrMat(0xf43f5e, 'metal', { emissive: 0xe11d48, emissiveIntensity: 0.45 }));
+        katana.position.set(0.05, -0.78, 0.14);
+        katana.rotation.x = Math.PI * 0.36;
+        armR.add(aRMesh, katana);
+
+        var head = new THREE.Mesh(geo.head, pbrMat(0x334155, 'stone'));
+        head.position.y = 2.65;
+        addOutline(head, 1.05);
+        var eyeL = new THREE.Mesh(geo.sclera, new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+        eyeL.position.set(-0.18, 2.62, 0.50); eyeL.scale.set(0.85, 0.55, 0.4);
+        var eyeR = eyeL.clone(); eyeR.position.x = 0.18;
+
+        var kasa = new THREE.Mesh(new THREE.ConeGeometry(1.18, 0.52, 12), hatMat);
+        kasa.position.set(0, 3.12, 0);
+        addOutline(kasa, 1.05);
+        var crest = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.48, 5), pbrMat(0xfbbf24, 'metal'));
+        crest.position.set(0, 3.38, 0.45);
+        crest.rotation.x = 0.35;
+
+        mg.add(torso, hakama, legL, legR, armL, armR, head, eyeL, eyeR, kasa, crest);
+        mg.scale.setScalar(0.95);
+        return { group: mg, mat: armorMat, body: torso, origColor: m.color, isSlime: false, armL: armL, armR: armR, legL: legL, legR: legR };
       }
-      return { group: mg, mat: mat, body: body, origColor: m.color };
+
+      if (isGolem) {
+        // STONE GOLEM: Rugged Boulder Torso, Glowing Rune Core, Heavy Articulated Arms & Legs
+        var rockMat = pbrMat(m.color, 'stone', { flatShading: true });
+        var coreMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        var gBody = new THREE.Mesh(new THREE.DodecahedronGeometry(sc * 0.95, 0), rockMat);
+        gBody.position.y = sc * 1.15;
+        gBody.scale.set(1.15, 1.25, 0.95);
+        addOutline(gBody, 1.05);
+
+        var core = new THREE.Mesh(new THREE.OctahedronGeometry(sc * 0.28, 0), coreMat);
+        core.position.set(0, sc * 1.18, sc * 0.82);
+
+        var e1 = new THREE.Mesh(geo.sclera, coreMat); e1.position.set(-0.24, sc * 1.48, sc * 0.82); e1.scale.set(0.85, 0.65, 0.45);
+        var e2 = e1.clone(); e2.position.x = 0.24;
+
+        var armL = new THREE.Group(); armL.position.set(-sc * 1.12, sc * 1.45, 0);
+        var shL = new THREE.Mesh(new THREE.DodecahedronGeometry(sc * 0.42, 0), rockMat); addOutline(shL, 1.06);
+        var fL = new THREE.Mesh(new THREE.CylinderGeometry(sc * 0.26, sc * 0.34, sc * 1.05, 6), rockMat);
+        fL.position.y = -sc * 0.58; addOutline(fL, 1.06);
+        armL.add(shL, fL);
+
+        var armR = new THREE.Group(); armR.position.set(sc * 1.12, sc * 1.45, 0);
+        var shR = shL.clone(); var fR = fL.clone();
+        armR.add(shR, fR);
+
+        var legL = new THREE.Group(); legL.position.set(-sc * 0.45, sc * 0.55, 0);
+        var lgL = new THREE.Mesh(new THREE.CylinderGeometry(sc * 0.28, sc * 0.32, sc * 0.65, 6), rockMat);
+        lgL.position.y = -sc * 0.28; addOutline(lgL, 1.06); legL.add(lgL);
+        var legR = legL.clone(); legR.position.x = sc * 0.45;
+
+        mg.add(gBody, core, e1, e2, armL, armR, legL, legR);
+        return { group: mg, mat: rockMat, body: gBody, origColor: m.color, isSlime: false, armL: armL, armR: armR, legL: legL, legR: legR };
+      }
+
+      // ANIME SLIME: Glossy Teardrop Lathe + Expressive Eyes + Leaf Sprout
+      var slimeMat = pbrMat(m.color, null, { roughness: 0.16, metalness: 0.08 });
+      var slimeBody = new THREE.Mesh(geo.slimeBody, slimeMat);
+      slimeBody.scale.set(sc, sc * 0.95, sc);
+      slimeBody.position.y = 0.05;
+      addOutline(slimeBody, 1.05);
+
+      var eyeY = sc * 0.65;
+      var se1 = new THREE.Mesh(geo.sclera, scleraMat); se1.position.set(-0.24, eyeY, sc * 0.85); se1.scale.set(0.95, 1.1, 0.5);
+      var se2 = se1.clone(); se2.position.x = 0.24;
+      var sp1 = new THREE.Mesh(geo.pupil, pupilMat); sp1.position.set(-0.24, eyeY - 0.02, sc * 0.88); sp1.scale.set(0.95, 1.1, 0.5);
+      var sp2 = sp1.clone(); sp2.position.x = 0.24;
+      var leaf = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.48, 5), pbrMat(0x86efac, 'foliage'));
+      leaf.position.set(0, sc * 1.35, 0);
+      leaf.rotation.z = 0.35;
+
+      mg.add(slimeBody, se1, se2, sp1, sp2, leaf);
+      return { group: mg, mat: slimeMat, body: slimeBody, origColor: m.color, isSlime: true };
     }
 
-    // 5. ANIME SHADOW GUARDIAN BOSS MODEL
+    // 5. ANIME SHADOW GUARDIAN BOSS MODEL (Sculpted Armored Torso, Oni Kabuto Helm, Spiked Pauldrons, Shadow Greatblade, Articulated Legs, Cape & Halo)
     function createBossModel() {
       var g = new THREE.Group();
-      var bodyMat = pbrMat(0x1e1b4b, 'stone', { roughness: 0.6, metalness: 0.35 });
-      var torso = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.2, 3.1, 8), bodyMat);
-      torso.position.y = 2.45;
-      addOutline(torso, 1.05);
+      var bodyMat = pbrMat(0x1e1b4b, 'stone', { roughness: 0.52, metalness: 0.42 });
+      var armorTrimMat = pbrMat(0x4c1d95, 'metal', { roughness: 0.3, metalness: 0.72 });
+      var glowPurpleMat = new THREE.MeshBasicMaterial({ color: 0xa855f7 });
+      var glowRedMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
 
-      var horn1 = new THREE.Mesh(new THREE.ConeGeometry(0.4, 1.4, 6), pbrMat(0xa855f7, 'metal', { emissive: 0x9333ea, emissiveIntensity: 0.5 }));
-      horn1.position.set(-1.0, 4.4, 0);
+      var torso = new THREE.Mesh(geo.torso, bodyMat);
+      torso.position.y = 2.75;
+      torso.scale.set(2.45, 2.25, 2.1);
+      addOutline(torso, 1.045);
+
+      var chestCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), glowRedMat);
+      chestCore.position.set(0, 3.05, 1.05);
+      addOutline(chestCore, 1.08);
+
+      // Articulated Armored Legs
+      var legL = new THREE.Group(); legL.position.set(-0.68, 1.55, 0);
+      var lThigh = new THREE.Mesh(geo.thigh, bodyMat); lThigh.scale.set(2.1, 1.55, 2.1);
+      var lShin = new THREE.Mesh(geo.calf, armorTrimMat); lShin.position.y = -0.75; lShin.scale.set(2.1, 1.65, 2.1);
+      addOutline(lThigh, 1.05); addOutline(lShin, 1.05);
+      legL.add(lThigh, lShin);
+      var legR = legL.clone(); legR.position.x = 0.68;
+
+      // Oni Kabuto Head + Glowing Anime Eyes + Dual Horns
+      var head = new THREE.Mesh(geo.head, bodyMat);
+      head.position.set(0, 4.55, 0.12);
+      head.scale.set(1.45, 1.35, 1.45);
+      addOutline(head, 1.05);
+
+      var helmCrest = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.35, 1.45), armorTrimMat);
+      helmCrest.position.set(0, 5.15, 0.08);
+      addOutline(helmCrest, 1.05);
+
+      var horn1 = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.45, 6), pbrMat(0xa855f7, 'metal', { emissive: 0x9333ea, emissiveIntensity: 0.55 }));
+      horn1.position.set(-0.82, 5.65, 0.25); horn1.rotation.z = 0.32;
       addOutline(horn1, 1.06);
-      var horn2 = horn1.clone(); horn2.position.x = 1.0;
+      var horn2 = horn1.clone(); horn2.position.x = 0.82; horn2.rotation.z = -0.32;
 
-      var eyeVisor = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.26, 0.28), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
-      eyeVisor.position.set(0, 2.85, 1.62);
+      var eyeL = new THREE.Mesh(geo.sclera, glowRedMat);
+      eyeL.position.set(-0.34, 4.52, 0.92); eyeL.scale.set(1.2, 0.55, 0.45);
+      var eyeR = eyeL.clone(); eyeR.position.x = 0.34;
 
-      var armL = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.28, 2.2, 7), pbrMat(0x312e81, 'metal'));
-      armL.position.set(-2.25, 2.2, 0.2);
-      addOutline(armL, 1.06);
-      var armR = armL.clone(); armR.position.x = 2.25;
+      // Spiked Shoulder Pauldrons & Articulated Arms + Shadow Greatblade
+      var armL = new THREE.Group(); armL.position.set(-1.75, 3.65, 0.1);
+      var pauldronL = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 0), armorTrimMat);
+      addOutline(pauldronL, 1.05);
+      var forearmL = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 1.85, 7), bodyMat);
+      forearmL.position.y = -0.95; addOutline(forearmL, 1.06);
+      armL.add(pauldronL, forearmL);
+
+      var armR = new THREE.Group(); armR.position.set(1.75, 3.65, 0.1);
+      var pauldronR = pauldronL.clone();
+      var forearmR = forearmL.clone();
+      var greatblade = new THREE.Mesh(geo.katana, pbrMat(0xa855f7, 'metal', { emissive: 0x9333ea, emissiveIntensity: 0.6 }));
+      greatblade.scale.set(2.2, 2.1, 2.2);
+      greatblade.position.set(0.08, -1.75, 0.22);
+      greatblade.rotation.x = Math.PI * 0.35;
+      addOutline(greatblade, 1.05);
+      armR.add(pauldronR, forearmR, greatblade);
+
+      // Tattered Shadow Cape
+      var cape = new THREE.Mesh(geo.capeSeg, pbrMat(0x312e81, 'cloth', { side: THREE.DoubleSide }));
+      cape.position.set(0, 2.55, -1.05);
+      cape.scale.set(2.5, 2.6, 1.4);
+      cape.rotation.x = 0.18;
 
       var halo = new THREE.Mesh(
-        new THREE.RingGeometry(2.5, 2.85, 20),
+        new THREE.RingGeometry(2.85, 3.25, 24),
         new THREE.MeshBasicMaterial({ color: 0xa855f7, side: THREE.DoubleSide })
       );
-      halo.position.set(0, 2.9, -1.6);
+      halo.position.set(0, 3.65, -1.55);
 
-      g.add(torso, horn1, horn2, eyeVisor, armL, armR, halo);
-      return { group: g, bodyMat: bodyMat, armL: armL, armR: armR, halo: halo };
+      g.add(torso, chestCore, legL, legR, head, helmCrest, horn1, horn2, eyeL, eyeR, armL, armR, cape, halo);
+      return { group: g, bodyMat: bodyMat, armL: armL, armR: armR, legL: legL, legR: legR, cape: cape, halo: halo };
     }
 
     // 6. REAL ARCHITECTURAL GUILD HALL HOUSE (Ghar ki Asal Aakriti: Chhat, Eaves, Chimney, Khidki + Shutters, Paneled Darwaza + Handle, Porch Steps)
@@ -3307,11 +3458,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       rimBot.position.set(0, 0.28, to3DZ(582));
       scene.add(rimBot);
 
-      // Glossy PBR Crystal River & Wooden Planked Bridge (Lakdi)
+      // Glossy PBR Crystal River + Animated Ripples & Wooden Planked Bridge (Lakdi)
       var river = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 58), AM.pbrMat(0x0ea5e9, null, { roughness: 0.14, metalness: 0.35 }));
       river.rotation.x = -Math.PI / 2;
       river.position.set(to3DX(495), 0.03, 0);
       scene.add(river);
+
+      var riverRipples = [];
+      var rippleMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.55 });
+      for (var rp = 0; rp < 6; rp++) {
+        var rMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 3.6), rippleMat);
+        rMesh.rotation.x = -Math.PI / 2;
+        rMesh.position.set(to3DX(495) + (rp % 2 === 0 ? -1.4 : 1.4), 0.05, -22 + rp * 8.5);
+        scene.add(rMesh);
+        riverRipples.push(rMesh);
+      }
 
       var bridge = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.6, 5.6), AM.pbrMat(0xb45309, 'wood'));
       bridge.position.set(to3DX(495), 0.3, to3DZ(397));
@@ -3324,6 +3485,38 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var rail2 = rail1.clone();
       rail2.position.z = to3DZ(428);
       scene.add(rail2);
+      [[-3.9, 366], [3.9, 366], [-3.9, 428], [3.9, 428]].forEach(function (bp) {
+        var post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 1.25, 6), railMat);
+        post.position.set(to3DX(495) + bp[0], 0.85, to3DZ(bp[1]));
+        scene.add(post);
+      });
+
+      // Village & Jungle Stone Lanterns + Lush Foliage Bushes
+      var bushMat = AM.pbrMat(0x16a34a, 'foliage', { roughness: 0.9, flatShading: true });
+      var lanternStoneMat = AM.pbrMat(0x64748b, 'stone');
+      var lanternGlowMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+      [255, 420, 610, 775, 1230].forEach(function (lx, lIdx) {
+        var lGroup = new THREE.Group();
+        lGroup.position.set(to3DX(lx), 0, to3DZ(lIdx % 2 === 0 ? 355 : 440));
+        var lPost = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 1.5, 6), lanternStoneMat);
+        lPost.position.y = 0.75;
+        var lBox = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), lanternGlowMat);
+        lBox.position.y = 1.65;
+        var lCap = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.38, 4), lanternStoneMat);
+        lCap.position.y = 2.05;
+        lCap.rotation.y = Math.PI / 4;
+        lGroup.add(lPost, lBox, lCap);
+        scene.add(lGroup);
+        registerCull(lGroup, to3DX(lx));
+      });
+      [560, 645, 705, 1185, 1265, 1410, 1545].forEach(function (bx, bIdx) {
+        var bush = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), bushMat);
+        bush.position.set(to3DX(bx), 0.65, to3DZ(bIdx % 2 === 0 ? 285 : 495));
+        bush.scale.set(1.25, 0.85, 1.15);
+        addAnimeOutline(bush, 1.05);
+        scene.add(bush);
+        registerCull(bush, to3DX(bx));
+      });
 
       // 3D Anime Village Guild Hall (Ghar Model with Stone, Wall, Timber, Tiled Roof)
       var guildGroup = AM.createHouseModel();
@@ -3879,14 +4072,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         // Sync Evolving 3D Anime Kitsune Pet (unlocks at Level 5)
         pet3D.visible = getPlayerLv() >= 5;
-        pet3D.position.set(hx - Math.sin(targetYaw) * 2.1, hy + 1.0 + Math.sin(nowMs / 260) * 0.28, hz - Math.cos(targetYaw) * 2.1);
+        pet3D.position.set(hx - Math.sin(targetYaw) * 2.1, hy + 0.72 + Math.sin(nowMs / 220) * 0.16, hz - Math.cos(targetYaw) * 2.1);
         pet3D.rotation.y += (targetYaw - pet3D.rotation.y) * 0.18;
         var pScale = 0.75 + petStage * 0.2;
         pet3D.scale.set(pScale, pScale, pScale);
         petBodyMat.color.set(petStage === 3 ? '#fef08a' : '#f472b6');
         petRig.tailPivot.rotation.y = Math.sin(nowMs / 120) * 0.55;
+        if (petRig.legs) {
+          var pLegSwing = Math.sin(nowMs / 130) * (spd > 0.05 ? 0.55 : 0.12);
+          petRig.legs[0].rotation.x = pLegSwing;
+          petRig.legs[1].rotation.x = -pLegSwing;
+          petRig.legs[2].rotation.x = -pLegSwing;
+          petRig.legs[3].rotation.x = pLegSwing;
+        }
 
-        // Sync Clouds, Trees, Torches, Rune Circle, Crystals & Chests
+        // Sync River Ripples, Clouds, Trees, Torches, Rune Circle, Crystals & Chests
+        riverRipples.forEach(function (rm, rIdx) {
+          rm.position.z = ((nowMs * 0.004 + rIdx * 8.5) % 52) - 26;
+        });
         cloud3DMeshes.forEach(function (cg, idx) {
           cg.position.x = to3DX(clouds[idx].x);
         });
@@ -3922,11 +4125,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           var mx3 = to3DX(m.x);
           mm.group.visible = m.respawn <= 0 && Math.abs(mx3 - hx) < cullDist;
           if (mm.group.visible) {
-            mm.group.position.set(mx3, Math.abs(Math.sin(nowMs / 220 + m.baseX)) * 0.3, to3DZ(m.y));
+            mm.group.position.set(mx3, mm.isSlime ? Math.abs(Math.sin(nowMs / 220 + m.baseX)) * 0.3 : 0, to3DZ(m.y));
             mm.mat.color.set(m.hitFlash > 0 ? '#ffffff' : mm.origColor);
-            if (mm.body) {
+            if (mm.isSlime && mm.body) {
               var sq = 1 + Math.sin(nowMs / 180 + m.baseX) * 0.08;
               mm.body.scale.set(sq, 2 - sq, sq);
+            } else if (mm.armL && mm.armR) {
+              var mSwing = Math.sin(nowMs / 200 + m.baseX) * 0.45;
+              mm.armL.rotation.x = mSwing;
+              mm.armR.rotation.x = -mSwing;
+              if (mm.legL && mm.legR) {
+                mm.legL.rotation.x = -mSwing * 0.7;
+                mm.legR.rotation.x = mSwing * 0.7;
+              }
             }
           }
         });
@@ -3940,11 +4151,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
         boss3D.visible = shadowBoss.active;
         if (shadowBoss.active) {
-          boss3D.position.set(to3DX(shadowBoss.x), Math.sin(nowMs / 200) * 0.35, to3DZ(shadowBoss.y));
-          boss3D.rotation.y += 0.03;
+          boss3D.position.set(to3DX(shadowBoss.x), Math.sin(nowMs / 200) * 0.2, to3DZ(shadowBoss.y));
+          boss3D.rotation.y += 0.025;
           bossBodyMat.color.set(shadowBoss.hitFlash > 0 ? '#ffffff' : (shadowBoss.phase === 2 ? '#881337' : '#1e1b4b'));
-          bossRig.armL.rotation.x = Math.sin(nowMs / 240) * 0.45;
-          bossRig.armR.rotation.x = -Math.sin(nowMs / 240) * 0.45;
+          bossRig.armL.rotation.x = Math.sin(nowMs / 240) * 0.52;
+          bossRig.armR.rotation.x = -Math.sin(nowMs / 240) * 0.52;
+          if (bossRig.legL && bossRig.legR) {
+            bossRig.legL.rotation.x = -Math.sin(nowMs / 240) * 0.32;
+            bossRig.legR.rotation.x = Math.sin(nowMs / 240) * 0.32;
+          }
+          if (bossRig.cape) bossRig.cape.rotation.x = 0.22 + Math.sin(nowMs / 160) * 0.14;
           bossRig.halo.rotation.z = nowMs / 400;
         }
         bossSlamRing.visible = shadowBoss.active && shadowBoss.slamState === 'windup';
