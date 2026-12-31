@@ -3,6 +3,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Peak Adventure</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -167,8 +168,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Main Aspect-Ratio Game Frame (Defaults to 16:9) -->
   <div id="game-shell" class="game-frame-16-9 relative bg-dark-surface-container-lowest border border-dark-outline-variant overflow-hidden select-none">
 
-    <!-- Live Open-World & Combat Canvas -->
+    <!-- Live 3D Three.js Open-World & Combat Canvas -->
     <canvas id="world-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+    <div id="floating-text-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
 
     <!-- HUD OVERLAY (Active after Start -> Loading) -->
     <div id="hud-layer" hidden class="absolute inset-0 pointer-events-none flex flex-col justify-between p-gutter-md">
@@ -937,7 +939,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   </div>
 
-  <script data-stitch-original-script="ef169a4e9d50ad1f===../../images/anime_hero_rig_sheet.jpg|||974a3f6d5d51b0f4===../../images/anime_world_overworld_16x9.jpg|||099081bb3285e46e===../../images/anime_boss_monster_16x9.jpg|||1ebe69f1a0d1640c===../../images/anime_pets_npc_sheet.jpg">
+  <script data-stitch-original-script="ef169a4e9d50ad1f===../../images/anime_hero_rig_sheet.jpg|||974a3f6d5d51b0f4===../../images/anime_world_overworld_16x9.jpg|||ca6cb5540841ef17===../../images/anime_boss_monster_16x9.jpg|||1ebe69f1a0d1640c===../../images/anime_pets_npc_sheet.jpg">
     (function () {
       var shell = document.getElementById('game-shell');
       var startScreen = document.getElementById('start-screen');
@@ -950,7 +952,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var preloadAssets = [
         'https://lh3.googleusercontent.com/aida/ALJJyrDaRm8TJ29_YsXV3FJNEd7unp082SD7kBDR8YjGF1TwVKWt9Uvd7oUwE_tu0KFNPmLKnl71IgEVq3xFo3KL0FRC9_i6DRXy9oXaBq9FTibr4vkcl-Hb-allo1nYCPuLz_bo36uCbzW0d71sBqzs-MFI91X7oXhMPxNF0aLY_nYTT95i2oac99m__9sYWay9_z0TPll-sA1N-jJ8lHw-D-woCiHvNQa4hAeXfsYrVWdTp4fjmWjVRVvH1LKc9Rj_9Q',
         'https://lh3.googleusercontent.com/aida/ALJJyrDJ0z0804ZFxSEmpseMiHPhFByzX0xL6dJNmSjyXG_GmnO5iJV_50Nt-gMvpX7_giVakLl6FlglULkfkOiVMluLuP3wXmmCHR6l1bLBgN2K7kSv-DbTaG4LWn2WVd_qgi-de49h2EAbiea5UqlecrUK9weMLlZKQZK3dRUtiCSML01fP10xqOLTO_F8AwI9Lf_z_lA4yoar4k5EWgX18-ZAIiCFGSX3rdav4NWOj48Wd7d-EFJ04A2F06Wd9MvqMrKNqvf6',
-        'https://lh3.googleusercontent.com/aida/ALJJyrC_IPErQBkm-MUDrnfOAS652TrOe-mtA6JRTm_3DK2Bl5AKqF4DxxTUVd7fK8W_kythUnt8BgDVrAS7IItIdJB1c4rk_xqWsegymbqCEIHkuSLlRiD1EXzacB14g-6AKfWWrrmD67wmlkQWrT-2CN7GiwWzMjDSHJY9XCDhiyaV95hF2gJzzI5qQje6V-IA5gbvRShrM78BpRczUWir7Yl_00Ttje-G778EovRhQJMydZWJhn24teniBiDsneCtlFIz',
+        'https://lh3.googleusercontent.com/aida/ALJJyrD682jPN9VyUYh2falmWhbBmXVQMqV_p7-FQkfd4sNXCM-wwsEEmb6PR-eRo96IRTGyCiKFXx1vbwPg163k9NdYX4w3_bE9ptDL1MCngZJIVekguuY84ey_rGb9FCjQ9djPxNNeGaLc37x1BLM6aT6Obzqkl6bnNgigQaTh2y4L2vAi_xZqzTzo6DX7ha8Bg7xVeYXXP75YUMrfPNXfoGhfzKxIH1edk1Cr-KYR0i8t9Jm3mFPGXUUnyEJqzmikhCIn',
         'https://lh3.googleusercontent.com/aida/ALJJyrB7QNJBm_CUg83xcdmBTRJYYoeRs3J7SdUNg628j1AqAPc-Ic5wmk-pRR4LqNnQDkygHGfj5gEzBnN-psZGsk8Yc7Kb_0Fe1WSKw7nml_n1zCuS3xZu63A1WsZV0uu2PcxF4WyurExX6fTdpPgUV-IY8NGXvN8AvbzbrvBhQw-zmaiGAyfHZct9y_x4mU74h2ED6mgzr5ttod1mLeGCgDapCDud-Vs0lsfl7aR3hMLNBpZq1uquN--9jn8NY42dOg'
       ];
       preloadAssets.forEach(function (src) {
@@ -1645,11 +1647,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       toggleIcon('btn-start-audio', 'icon-start-audio', 'volume_up', 'volume_off');
       toggleIcon('btn-start-voice', 'icon-start-voice', 'record_voice_over', 'voice_over_off');
 
-      // Lightweight PBR-styled Open-World Canvas Simulation (Low-End 60FPS Optimized)
+      // Real 3D Three.js Open-World Engine (Low-End 60FPS Optimized)
       var canvas = document.getElementById('world-canvas');
-      var ctx = canvas.getContext('2d', { alpha: false });
       var mini = document.getElementById('minimap-canvas');
       var mctx = mini.getContext('2d');
+      var floatLayer = document.getElementById('floating-text-layer');
 
       // Adaptive Low-End Device Quality Engine ('auto' | 'lite' | 'ultra')
       var gfxMode = 'auto';
@@ -1662,10 +1664,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return autoLite;
       }
 
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !isLiteActive(), powerPreference: 'high-performance' });
+      renderer.setClearColor(0x1e3a8a, 1);
+      var scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x38bdf8, 0.0085);
+      var camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 260);
+      camera.position.set(-52, 8.5, 14);
+
       function resizeCanvas() {
-        var scale = isLiteActive() ? 0.75 : 1;
-        canvas.width = Math.round((shell.clientWidth || 1280) * scale);
-        canvas.height = Math.round((shell.clientHeight || 720) * scale);
+        var w = shell.clientWidth || 1280;
+        var h = shell.clientHeight || 720;
+        var scale = isLiteActive() ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.5);
+        renderer.setPixelRatio(scale);
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
       }
       resizeCanvas();
       window.addEventListener('resize', resizeCanvas);
@@ -2067,7 +2080,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         camX += (targetCamX - camX) * 0.12;
 
         if (Math.abs(mx) > 0.05 && player.dashTimer <= 0) player.facing = mx > 0 ? 1 : -1;
-        if (len > 0.08) player.walkPhase += 0.22 * dt; else player.walkPhase *= 0.8;
+        if (len > 0.08 && player.dashTimer <= 0) player.yaw = Math.atan2(mx, my);
+        if (len > 0.08) player.walkPhase += 0.24 * dt; else player.walkPhase *= 0.78;
 
         // Smooth Jump
         if (player.z > 0 || player.vz !== 0) {
@@ -2322,466 +2336,531 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         requestAnimationFrame(tick);
       }
 
+      function to3DX(x) { return (x - 900) * 0.08; }
+      function to3DZ(y) { return (y - 400) * 0.08; }
+      function to3DY(z) { return z * 0.08; }
+
+      // Build Real 3D Anime Open World Scene
+      var hemiLight = new THREE.HemisphereLight(0x89ceff, 0x14533c, 0.95);
+      scene.add(hemiLight);
+      var dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+      dirLight.position.set(18, 34, 22);
+      scene.add(dirLight);
+      var ruinsLight = new THREE.PointLight(0xf43f5e, 1.6, 45);
+      ruinsLight.position.set(to3DX(980), 6, to3DZ(405));
+      scene.add(ruinsLight);
+
+      // Emerald Meadow Ground & Stone Rim
+      var groundMat = new THREE.MeshLambertMaterial({ color: 0x1e7a52 });
+      var ground = new THREE.Mesh(new THREE.PlaneGeometry(165, 58), groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      scene.add(ground);
+
+      var rimMat = new THREE.MeshLambertMaterial({ color: 0x6ee7b7 });
+      var rimTop = new THREE.Mesh(new THREE.BoxGeometry(144, 0.5, 0.6), rimMat);
+      rimTop.position.set(0, 0.25, to3DZ(242));
+      scene.add(rimTop);
+      var rimBot = rimTop.clone();
+      rimBot.position.set(0, 0.25, to3DZ(582));
+      scene.add(rimBot);
+
+      // Sparkling 3D Crystal River & Arched Bridge
+      var riverMat = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
+      var river = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 58), riverMat);
+      river.rotation.x = -Math.PI / 2;
+      river.position.set(to3DX(495), 0.03, 0);
+      scene.add(river);
+
+      var bridge = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.55, 5.4), new THREE.MeshLambertMaterial({ color: 0x92400e }));
+      bridge.position.set(to3DX(495), 0.28, to3DZ(397));
+      scene.add(bridge);
+      var railMat = new THREE.MeshLambertMaterial({ color: 0xfde68a });
+      var rail1 = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.35, 0.25), railMat);
+      rail1.position.set(to3DX(495), 0.72, to3DZ(366));
+      scene.add(rail1);
+      var rail2 = rail1.clone();
+      rail2.position.z = to3DZ(428);
+      scene.add(rail2);
+
+      // 3D Anime Village Guild Hall
+      var guildGroup = new THREE.Group();
+      guildGroup.position.set(to3DX(155), 0, to3DZ(298));
+      var gBody = new THREE.Mesh(new THREE.BoxGeometry(10.4, 4.6, 6.8), new THREE.MeshLambertMaterial({ color: 0xfef3c7 }));
+      gBody.position.y = 2.3;
+      guildGroup.add(gBody);
+      var gRoof = new THREE.Mesh(new THREE.ConeGeometry(7.8, 2.8, 4), new THREE.MeshLambertMaterial({ color: 0xbe123c }));
+      gRoof.rotation.y = Math.PI / 4;
+      gRoof.position.y = 5.9;
+      guildGroup.add(gRoof);
+      var gDoor = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.8, 0.3), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+      gDoor.position.set(0, 1.4, 3.45);
+      guildGroup.add(gDoor);
+      scene.add(guildGroup);
+
+      // Secret Sakura Cave (Left side)
+      var caveGroup = new THREE.Group();
+      caveGroup.position.set(to3DX(76), 0, to3DZ(475));
+      var caveRock = new THREE.Mesh(new THREE.DodecahedronGeometry(3.2, 0), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+      caveRock.position.y = 1.6;
+      caveGroup.add(caveRock);
+      var caveGlow = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      caveGlow.position.set(0, 1.4, 2.3);
+      caveGroup.add(caveGlow);
+      scene.add(caveGroup);
+
+      // Eastern Sakura Torii Shrine
+      var torii = new THREE.Group();
+      torii.position.set(to3DX(1322), 0, to3DZ(290));
+      var toriiMat = new THREE.MeshLambertMaterial({ color: 0xbe123c });
+      var tP1 = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 5.8, 8), toriiMat);
+      tP1.position.set(-2.3, 2.9, 0);
+      var tP2 = tP1.clone(); tP2.position.x = 2.3;
+      var tTop = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.55, 0.8), toriiMat);
+      tTop.position.y = 5.8;
+      var tMid = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.4, 0.5), new THREE.MeshLambertMaterial({ color: 0xfbbf24 }));
+      tMid.position.y = 4.6;
+      var shrineOrb = new THREE.Mesh(new THREE.SphereGeometry(0.65, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf472b6 }));
+      shrineOrb.position.set(0, 1.6, 0);
+      torii.add(tP1, tP2, tTop, tMid, shrineOrb);
+      scene.add(torii);
+
+      // Crystal Ruins Zone (Dark Floor, Rune Circle, 4 Broken Pillars + Torches)
+      var ruinsFloor = new THREE.Mesh(new THREE.PlaneGeometry(32, 26), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
+      ruinsFloor.rotation.x = -Math.PI / 2;
+      ruinsFloor.position.set(to3DX(980), 0.04, to3DZ(412));
+      scene.add(ruinsFloor);
+
+      var runeRing1 = new THREE.Mesh(new THREE.RingGeometry(4.6, 5.1, 32), new THREE.MeshBasicMaterial({ color: 0xa855f7, side: THREE.DoubleSide }));
+      runeRing1.rotation.x = -Math.PI / 2;
+      runeRing1.position.set(to3DX(980), 0.07, to3DZ(405));
+      scene.add(runeRing1);
+      var runeRing2 = new THREE.Mesh(new THREE.RingGeometry(2.9, 3.2, 24), new THREE.MeshBasicMaterial({ color: 0x89ceff, side: THREE.DoubleSide }));
+      runeRing2.rotation.x = -Math.PI / 2;
+      runeRing2.position.set(to3DX(980), 0.07, to3DZ(405));
+      scene.add(runeRing2);
+
+      var torchFlames = [];
+      [[795, 290, 5.2], [895, 285, 4.6], [1055, 288, 5.0], [1148, 295, 4.2]].forEach(function (pl) {
+        var pil = new THREE.Mesh(new THREE.BoxGeometry(1.6, pl[2], 1.6), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+        pil.position.set(to3DX(pl[0]), pl[2] / 2, to3DZ(pl[1]));
+        scene.add(pil);
+        var flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+        flame.position.set(to3DX(pl[0]), pl[2] + 0.55, to3DZ(pl[1]));
+        scene.add(flame);
+        torchFlames.push(flame);
+      });
+
+      // Distant 3D Anime Mountains + Peak Pagoda + Red Moon
+      var mtnMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+      [-52, -26, 0, 28, 56].forEach(function (mxPos, idx) {
+        var hM = 14 + (idx % 2) * 8;
+        var mtn = new THREE.Mesh(new THREE.ConeGeometry(16, hM, 5), mtnMat);
+        mtn.position.set(mxPos, hM / 2 - 0.5, -34);
+        scene.add(mtn);
+      });
+      var redMoon = new THREE.Mesh(new THREE.SphereGeometry(4.2, 16, 16), new THREE.MeshBasicMaterial({ color: 0xe11d48 }));
+      redMoon.position.set(16, 22, -46);
+      redMoon.visible = false;
+      scene.add(redMoon);
+
+      // 3D Swaying Sakura & Emerald Trees
+      var treeTops = [];
+      var trunkMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
+      [330, 740, 860, 1120, 1480, 1640].forEach(function (tx, i) {
+        var ty = 290 + (i % 2) * 140;
+        var tg = new THREE.Group();
+        tg.position.set(to3DX(tx), 0, to3DZ(ty));
+        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 2.8, 7), trunkMat);
+        trunk.position.y = 1.4;
+        var crown = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1, 1), new THREE.MeshLambertMaterial({ color: i % 2 === 0 ? 0xf472b6 : 0x34d399 }));
+        crown.position.y = 3.6;
+        tg.add(trunk, crown);
+        scene.add(tg);
+        treeTops.push(crown);
+      });
+
+      // 3D Elemental Crystals (Fire, Water, Storm)
+      var crystalMeshes = ruinsCrystals.map(function (cr) {
+        var cm = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), new THREE.MeshBasicMaterial({ color: cr.color }));
+        cm.position.set(to3DX(cr.x), 1.3, to3DZ(cr.y));
+        scene.add(cm);
+        return cm;
+      });
+
+      // 3D Treasure Chests + Boss Reward Chest
+      var chestMeshes = worldChests.map(function (ch) {
+        var box = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.0, 1.1), new THREE.MeshLambertMaterial({ color: 0xf59e0b }));
+        box.position.set(to3DX(ch.x), 0.5, to3DZ(ch.y));
+        scene.add(box);
+        return box;
+      });
+      var bossChest3D = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.4, 1.5), new THREE.MeshLambertMaterial({ color: 0xfbbf24 }));
+      bossChest3D.position.set(to3DX(980), 0.7, to3DZ(405));
+      bossChest3D.visible = false;
+      scene.add(bossChest3D);
+
+      // Night-only Chest & Wisp
+      var nightChest3D = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 1.2), new THREE.MeshLambertMaterial({ color: 0xfbbf24 }));
+      nightChest3D.position.set(to3DX(620), 0.55, to3DZ(440));
+      nightChest3D.visible = false;
+      scene.add(nightChest3D);
+      var nightWisp3D = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 10), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
+      nightWisp3D.position.set(to3DX(710), 1.2, to3DZ(410));
+      nightWisp3D.visible = false;
+      scene.add(nightWisp3D);
+
+      // Articulated 3D Anime Hero & NPC Factory (Full Haath-Pair Swing + Katana + Cape)
+      function create3DHero(opts) {
+        var g = new THREE.Group();
+        var shadow = new THREE.Mesh(new THREE.CircleGeometry(1.1, 14), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 }));
+        shadow.rotation.x = -Math.PI / 2;
+        shadow.position.y = 0.05;
+        g.add(shadow);
+
+        var body = new THREE.Group();
+        g.add(body);
+
+        var legMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+        var leftLegPivot = new THREE.Group(); leftLegPivot.position.set(-0.34, 1.1, 0);
+        var lLeg = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.1, 0.42), legMat); lLeg.position.y = -0.55;
+        leftLegPivot.add(lLeg);
+        var rightLegPivot = new THREE.Group(); rightLegPivot.position.set(0.34, 1.1, 0);
+        var rLeg = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.1, 0.42), legMat); rLeg.position.y = -0.55;
+        rightLegPivot.add(rLeg);
+        body.add(leftLegPivot, rightLegPivot);
+
+        var torsoMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+        var torso = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.35, 0.62), torsoMat);
+        torso.position.y = 1.8;
+        body.add(torso);
+
+        var outfitMat = new THREE.MeshLambertMaterial({ color: opts.outfit || '#38bdf8' });
+        var vest = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.9, 0.68), outfitMat);
+        vest.position.y = 1.85;
+        body.add(vest);
+
+        var capeMat = new THREE.MeshLambertMaterial({ color: opts.outfit || '#38bdf8', side: THREE.DoubleSide });
+        var cape = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.45, 0.12), capeMat);
+        cape.position.set(0, 1.65, -0.45);
+        cape.rotation.x = 0.22;
+        body.add(cape);
+
+        var skinMat = new THREE.MeshLambertMaterial({ color: 0xfde6d8 });
+        var leftArmPivot = new THREE.Group(); leftArmPivot.position.set(-0.74, 2.3, 0);
+        var lArm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.05, 0.34), skinMat); lArm.position.y = -0.48;
+        leftArmPivot.add(lArm);
+
+        var rightArmPivot = new THREE.Group(); rightArmPivot.position.set(0.74, 2.3, 0);
+        var rArm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.05, 0.34), skinMat); rArm.position.y = -0.48;
+        rightArmPivot.add(rArm);
+
+        var bladeMat = new THREE.MeshBasicMaterial({ color: opts.crystal || '#89ceff' });
+        var sword = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.9, 0.22), bladeMat);
+        sword.position.set(0, -0.95, 0.85);
+        sword.rotation.x = Math.PI / 2.2;
+        rightArmPivot.add(sword);
+        body.add(leftArmPivot, rightArmPivot);
+
+        var head = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 12), skinMat);
+        head.position.y = 2.95;
+        body.add(head);
+
+        var eyeMat = new THREE.MeshBasicMaterial({ color: opts.eye || '#0ea5e9' });
+        var eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.1), eyeMat);
+        eyeL.position.set(-0.22, 2.95, 0.57);
+        var eyeR = eyeL.clone(); eyeR.position.x = 0.22;
+        body.add(eyeL, eyeR);
+
+        var hairMat = new THREE.MeshLambertMaterial({ color: opts.hair || '#1e3a8a' });
+        var hair = new THREE.Mesh(new THREE.ConeGeometry(0.76, 0.95, 6), hairMat);
+        hair.position.set(0, 3.35, -0.05);
+        body.add(hair);
+
+        var slashArc = new THREE.Mesh(
+          new THREE.RingGeometry(1.4, 2.4, 16, 1, -0.8, 1.6),
+          new THREE.MeshBasicMaterial({ color: opts.crystal || '#89ceff', side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+        );
+        slashArc.rotation.x = -Math.PI / 2;
+        slashArc.position.set(0, 1.6, 1.1);
+        slashArc.visible = false;
+        g.add(slashArc);
+
+        scene.add(g);
+        return {
+          group: g, body: body, shadow: shadow,
+          leftLeg: leftLegPivot, rightLeg: rightLegPivot,
+          leftArm: leftArmPivot, rightArm: rightArmPivot,
+          cape: cape, slashArc: slashArc,
+          outfitMat: outfitMat, capeMat: capeMat, hairMat: hairMat, eyeMat: eyeMat, bladeMat: bladeMat
+        };
+      }
+
+      var hero3D = create3DHero({ outfit: heroLook.outfit, hair: heroLook.hair, eye: heroLook.eye, crystal: heroLook.crystalColor });
+      var elder3D = create3DHero({ outfit: '#fbbf24', hair: '#f472b6', eye: '#f59e0b', crystal: '#fbbf24' });
+      var questExclaim = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.9, 6), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+      questExclaim.rotation.x = Math.PI;
+      questExclaim.position.y = 4.4;
+      elder3D.group.add(questExclaim);
+
+      // 3D Evolving Kitsune Pet
+      var pet3D = new THREE.Group();
+      var petBody = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 10), new THREE.MeshLambertMaterial({ color: 0xf472b6 }));
+      var petEar1 = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.5, 4), new THREE.MeshLambertMaterial({ color: 0xf472b6 }));
+      petEar1.position.set(-0.28, 0.55, 0);
+      var petEar2 = petEar1.clone(); petEar2.position.x = 0.28;
+      pet3D.add(petBody, petEar1, petEar2);
+      scene.add(pet3D);
+
+      // 3D Roaming Monsters
+      var monsterMeshes = monsters.map(function (m) {
+        var mg = new THREE.Group();
+        var sc = m.r * 0.085;
+        var mBody = new THREE.Mesh(new THREE.SphereGeometry(sc, 10, 10), new THREE.MeshLambertMaterial({ color: m.color }));
+        mBody.position.y = sc;
+        var mEye1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.1), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        mEye1.position.set(-0.26, sc + 0.1, sc * 0.88);
+        var mEye2 = mEye1.clone(); mEye2.position.x = 0.26;
+        mg.add(mBody, mEye1, mEye2);
+        scene.add(mg);
+        return { group: mg, mat: mBody.material, origColor: m.color };
+      });
+
+      // 3D Shadow Wave Pool & Shadow Guardian Boss
+      var waveMeshes = [];
+      for (var wm = 0; wm < 3; wm++) {
+        var wg = new THREE.Group();
+        var wBody = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), new THREE.MeshLambertMaterial({ color: 0x4c1d95 }));
+        wBody.position.y = 1.25;
+        var wEye = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.22, 0.2), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+        wEye.position.set(0, 1.35, 0.95);
+        wg.add(wBody, wEye);
+        wg.visible = false;
+        scene.add(wg);
+        waveMeshes.push({ group: wg, mat: wBody.material });
+      }
+
+      var boss3D = new THREE.Group();
+      var bossBodyMat = new THREE.MeshLambertMaterial({ color: 0x1e1b4b });
+      var bossBody = new THREE.Mesh(new THREE.DodecahedronGeometry(2.2, 0), bossBodyMat);
+      bossBody.position.y = 2.4;
+      var bossHorn1 = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.4, 5), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
+      bossHorn1.position.set(-1.1, 4.3, 0);
+      var bossHorn2 = bossHorn1.clone(); bossHorn2.position.x = 1.1;
+      boss3D.add(bossBody, bossHorn1, bossHorn2);
+      boss3D.visible = false;
+      scene.add(boss3D);
+
+      var bossSlamRing = new THREE.Mesh(
+        new THREE.RingGeometry(4.8, 5.6, 28),
+        new THREE.MeshBasicMaterial({ color: 0xf43f5e, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+      );
+      bossSlamRing.rotation.x = -Math.PI / 2;
+      bossSlamRing.visible = false;
+      scene.add(bossSlamRing);
+
+      // 3D Skill Magic Circle & Projectiles & Sakura Petals
+      var skillRing3D = new THREE.Mesh(
+        new THREE.RingGeometry(2.6, 3.3, 24),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.8 })
+      );
+      skillRing3D.rotation.x = -Math.PI / 2;
+      skillRing3D.visible = false;
+      scene.add(skillRing3D);
+
+      var bulletPool = [];
+      for (var bp = 0; bp < 10; bp++) {
+        var bm = new THREE.Mesh(new THREE.SphereGeometry(0.32, 6, 6), new THREE.MeshBasicMaterial({ color: 0x89ceff }));
+        bm.visible = false;
+        scene.add(bm);
+        bulletPool.push(bm);
+      }
+
+      var petalMeshes = sakuraPetals.map(function () {
+        var pm = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.22), new THREE.MeshBasicMaterial({ color: 0xfbcfe8, side: THREE.DoubleSide }));
+        scene.add(pm);
+        return pm;
+      });
+
+      var projVec = new THREE.Vector3();
       function render() {
-        var W = canvas.width, H = canvas.height;
-        var sx = W / 1000, sy = H / 600;
         var lite = isLiteActive();
+        var nowMs = Date.now();
         var inRuinsThriller = (player.x >= 760 && player.x <= 1210) || shadowBoss.active || shadowWaveMonsters.length > 0;
-        ctx.save();
-        ctx.scale(sx, sy);
-        if (shakeTimer > 0 && !lite) {
-          ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
-        }
-
-        // Vibrant Anime Day/Night Sky (Switches to Darker Red-Moon Thriller Sky in Crystal Ruins)
         var daylight = inRuinsThriller ? 0.15 : Math.max(0.2, Math.sin(timeOfDay * Math.PI));
-        if (lite) {
-          ctx.fillStyle = inRuinsThriller ? '#090d1a' : (daylight > 0.45 ? '#3b82f6' : '#0f172a');
-        } else {
-          var skyGrad = ctx.createLinearGradient(0, 0, 0, 260);
-          skyGrad.addColorStop(0, inRuinsThriller ? '#090d1a' : (daylight > 0.45 ? '#2563eb' : '#0f172a'));
-          skyGrad.addColorStop(1, inRuinsThriller ? '#3b0722' : (daylight > 0.45 ? '#7dd3fc' : '#1e1b4b'));
-          ctx.fillStyle = skyGrad;
-        }
-        ctx.fillRect(0, 0, 1000, 260);
 
-        // Glowing Red Moon inside Crystal Ruins Thriller Mode
+        // Dynamic Sky, Fog & Red Moon Thriller Atmosphere
         if (inRuinsThriller) {
-          ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
-          ctx.beginPath();
-          ctx.arc(820, 74, 42, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#e11d48';
-          ctx.beginPath();
-          ctx.arc(820, 74, 24, 0, Math.PI * 2);
-          ctx.fill();
+          renderer.setClearColor(0x16071b, 1);
+          scene.fog.color.setHex(0x280923);
+          hemiLight.intensity = 0.55;
+          dirLight.intensity = 0.45;
+          redMoon.visible = true;
+          redMoon.position.x = to3DX(player.x) + 12;
+        } else if (daylight > 0.45) {
+          renderer.setClearColor(0x38bdf8, 1);
+          scene.fog.color.setHex(0x7dd3fc);
+          hemiLight.intensity = 1.05;
+          dirLight.intensity = 1.25;
+          redMoon.visible = false;
+        } else {
+          renderer.setClearColor(0x0f172a, 1);
+          scene.fog.color.setHex(0x1e1b4b);
+          hemiLight.intensity = 0.5;
+          dirLight.intensity = 0.4;
+          redMoon.visible = false;
         }
 
-        // Soft Cel-Shaded Anime Clouds & Parallax Mountains (Far chunk)
-        if (streamStage >= 3) {
-          ctx.save();
-          ctx.translate(-camX * 0.25, 0);
-          ctx.fillStyle = daylight > 0.45 ? 'rgba(255, 255, 255, 0.72)' : 'rgba(137, 206, 255, 0.2)';
-          clouds.forEach(function (c) {
-            ctx.beginPath();
-            ctx.roundRect(c.x - 80, c.y, c.w, 24, 12);
-            ctx.fill();
-          });
+        // Sync Customised 3D Hero Colors & Articulated Haath-Pair Swing Animation
+        var flashNow = player.hitFlash > 0 && player.hitFlash % 4 < 2;
+        hero3D.outfitMat.color.set(flashNow ? '#ffffff' : heroLook.outfit);
+        hero3D.capeMat.color.set(flashNow ? '#ffffff' : heroLook.outfit);
+        hero3D.hairMat.color.set(flashNow ? '#ffffff' : heroLook.hair);
+        hero3D.eyeMat.color.set(heroLook.eye);
+        hero3D.bladeMat.color.set(heroLook.crystalColor);
 
-          // Distant Anime Mountains + Glowing Peak Temple (extended for parallax)
-          ctx.fillStyle = daylight > 0.45 ? '#3b5998' : '#1e293b';
-          ctx.beginPath();
-          ctx.moveTo(0, 250); ctx.lineTo(180, 130); ctx.lineTo(380, 220); ctx.lineTo(650, 100); ctx.lineTo(880, 210); ctx.lineTo(1120, 120); ctx.lineTo(1380, 210); ctx.lineTo(1450, 150); ctx.lineTo(1450, 250); ctx.closePath();
-          ctx.fill();
-          // Peak Temple with Torii/Pagoda roof & Starlight Beacon
-          ctx.fillStyle = '#312e81';
-          ctx.fillRect(625, 76, 50, 30);
-          ctx.fillStyle = '#f43f5e';
-          ctx.fillRect(618, 70, 64, 8);
-          ctx.fillStyle = '#89CEFF';
-          ctx.beginPath();
-          ctx.arc(650, 58, 7, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
+        var hx = to3DX(player.x);
+        var hy = to3DY(player.z);
+        var hz = to3DZ(player.y);
+        hero3D.group.position.set(hx, hy, hz);
+        hero3D.shadow.position.y = -hy + 0.05;
+        var targetYaw = typeof player.yaw === 'number' ? player.yaw : (player.facing > 0 ? Math.PI / 2 : -Math.PI / 2);
+        hero3D.group.rotation.y += (targetYaw - hero3D.group.rotation.y) * 0.22;
 
-        // World-space camera transform (1800x600 Open World)
-        ctx.save();
-        ctx.translate(-camX, 0);
+        var legSwing = Math.sin(player.walkPhase) * 0.85;
+        var armSwing = Math.sin(player.walkPhase) * 0.72;
+        hero3D.leftLeg.rotation.x = player.z > 2 ? -0.45 : legSwing;
+        hero3D.rightLeg.rotation.x = player.z > 2 ? 0.35 : -legSwing;
+        hero3D.leftArm.rotation.x = -armSwing;
+        hero3D.rightArm.rotation.x = player.attackTimer > 0 ? -1.8 + Math.sin(player.attackTimer * 0.4) * 1.1 : armSwing;
+        hero3D.body.position.y = Math.abs(Math.sin(player.walkPhase)) * 0.14;
+        hero3D.cape.rotation.x = 0.22 + Math.abs(legSwing) * 0.35 + (player.dashTimer > 0 ? 0.5 : 0);
+        hero3D.slashArc.visible = player.attackTimer > 0;
+        if (player.attackTimer > 0) hero3D.slashArc.rotation.z = (16 - player.attackTimer) * 0.25;
 
-        // Vibrant Anime Emerald Meadow Terrain (Near chunk - always loaded)
-        var gGrad = ctx.createLinearGradient(0, 240, 0, 600);
-        gGrad.addColorStop(0, '#228b5d');
-        gGrad.addColorStop(1, '#14533c');
-        ctx.fillStyle = gGrad;
-        ctx.fillRect(0, 240, WORLD_W, 360);
+        // 3rd-Person Smooth Camera Follow Behind Hero
+        var camDist = cameraMode === '3d' ? 13.5 : 19.5;
+        var camHeight = cameraMode === '3d' ? 7.2 : 12.5;
+        var shakeX = (shakeTimer > 0 && !lite) ? (Math.random() - 0.5) * 0.6 : 0;
+        var shakeY = (shakeTimer > 0 && !lite) ? (Math.random() - 0.5) * 0.4 : 0;
+        camera.position.x += (hx + shakeX - camera.position.x) * 0.12;
+        camera.position.y += (hy + camHeight + shakeY - camera.position.y) * 0.12;
+        camera.position.z += (hz + camDist - camera.position.z) * 0.12;
+        camera.lookAt(hx, hy + 1.6, hz - 1.2);
 
-        // Map Border Stone Rim
-        ctx.strokeStyle = '#6ee7b7';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(20, 242, WORLD_W - 40, 342);
+        // Sync Elder Hana NPC & Quest '!' Marker
+        elder3D.group.position.set(to3DX(npc.x), 0, to3DZ(npc.y));
+        elder3D.group.rotation.y = npc.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+        elder3D.leftLeg.rotation.x = Math.sin(npc.phase) * 0.5;
+        elder3D.rightLeg.rotation.x = -Math.sin(npc.phase) * 0.5;
+        questExclaim.visible = !ruinsQuest.talkedToElder;
+        questExclaim.position.y = 4.4 + Math.sin(nowMs / 220) * 0.25;
 
-        // Sparkling Crystal Anime River (x: 455..535)
-        ctx.fillStyle = '#0284c7';
-        ctx.fillRect(455, 240, 80, 360);
-        ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
-        var waveOff = (Date.now() / 40) % 40;
-        for (var wy = 240 + waveOff; wy < 600; wy += 40) {
-          ctx.fillRect(468, wy, 18, 4);
-          ctx.fillRect(502, wy + 16, 20, 4);
-        }
+        // Sync Evolving 3D Pet
+        pet3D.position.set(hx - Math.sin(targetYaw) * 2.1, hy + 1.0 + Math.sin(nowMs / 260) * 0.28, hz - Math.cos(targetYaw) * 2.1);
+        var pScale = 0.75 + petStage * 0.2;
+        pet3D.scale.set(pScale, pScale, pScale);
+        petBody.material.color.set(petStage === 3 ? '#fef08a' : '#f472b6');
 
-        // Warm Wood & Stone Arched Bridge across River
-        ctx.fillStyle = '#92400e';
-        ctx.fillRect(445, 365, 100, 65);
-        ctx.strokeStyle = '#fde68a';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(445, 365, 100, 65);
-
-        // Grounded Anime Village Guild Hall on Stone Foundation with Lanterns
-        ctx.fillStyle = '#fef3c7';
-        ctx.fillRect(90, 255, 130, 85);
-        ctx.fillStyle = '#be123c';
-        ctx.fillRect(82, 236, 146, 22); // Anime tiled roof
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(90, 255, 130, 85);
-        // Animated Glowing Doorway
-        var doorPulse = 0.5 + 0.5 * Math.sin(Date.now() / 350);
-        ctx.fillStyle = 'rgba(251, 191, 36, ' + (0.45 + doorPulse * 0.45) + ')';
-        ctx.fillRect(142, 298, 26, 42);
-
-        // Swaying Sakura & Emerald Anime Trees (Mid-range chunk)
-        if (streamStage >= 2) {
-          var sway = Math.sin(Date.now() / 500) * 4;
-          [330, 740, 860, 1120, 1480, 1640].forEach(function (tx, i) {
-            var ty = 290 + (i % 2) * 140;
-            ctx.fillStyle = '#78350f';
-            ctx.fillRect(tx - 5, ty - 28, 10, 32);
-            ctx.fillStyle = i % 2 === 0 ? '#f472b6' : '#34d399';
-            ctx.beginPath();
-            ctx.arc(tx + sway, ty - 40, 25, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = i % 2 === 0 ? '#fbcfe8' : '#a7f3d0';
-            ctx.beginPath();
-            ctx.arc(tx + sway - 6, ty - 46, 10, 0, Math.PI * 2);
-            ctx.fill();
-          });
-        }
-
-        // Eastern Sakura Torii Shrine Landmark (x: 1270..1370)
-        if (streamStage >= 2) {
-          ctx.fillStyle = '#be123c';
-          ctx.fillRect(1286, 260, 14, 72);
-          ctx.fillRect(1344, 260, 14, 72);
-          ctx.fillRect(1272, 250, 100, 12);
-          ctx.fillStyle = '#fbbf24';
-          ctx.fillRect(1280, 270, 84, 6);
-          ctx.fillStyle = 'rgba(244, 114, 182, ' + (0.55 + 0.4 * Math.sin(Date.now() / 280)) + ')';
-          ctx.beginPath();
-          ctx.arc(1322, 316, 10, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Crystal Ruins Zone (x: 780..1180) — Broken Pillars, Rune Circle, Torches & Fog
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
-        ctx.fillRect(780, 250, 400, 325);
-        ctx.strokeStyle = 'rgba(168, 85, 247, 0.45)';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(780, 250, 400, 325);
-
-        // Glowing Rune Circle in Center of Ruins (x: 980, y: 405)
-        ctx.save();
-        ctx.translate(980, 405);
-        ctx.scale(1, 0.45);
-        ctx.strokeStyle = shadowBoss.active && shadowBoss.phase === 2 ? 'rgba(244, 63, 94, 0.7)' : 'rgba(168, 85, 247, 0.6)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, 76, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, 52, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-
-        // Broken Pillars + Flickering Torches
-        [[795, 258, 72], [895, 252, 64], [1055, 256, 70], [1148, 264, 58]].forEach(function (pl, idx) {
-          ctx.fillStyle = '#334155';
-          ctx.fillRect(pl[0], pl[1], 22, pl[2]);
-          ctx.fillStyle = '#475569';
-          ctx.fillRect(pl[0] - 3, pl[1] + pl[2] - 8, 28, 8);
-          // Torch flame
-          var fSize = 5 + Math.sin(Date.now() / 120 + idx) * 1.5;
-          ctx.fillStyle = '#f97316';
-          ctx.beginPath();
-          ctx.arc(pl[0] + 11, pl[1] - 4, fSize, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#fde047';
-          ctx.beginPath();
-          ctx.arc(pl[0] + 11, pl[1] - 4, fSize * 0.5, 0, Math.PI * 2);
-          ctx.fill();
+        // Sync Trees, Torches, Rune Circle, Crystals & Chests
+        var sway = Math.sin(nowMs / 500) * 0.15;
+        treeTops.forEach(function (c) { c.position.x = sway; });
+        torchFlames.forEach(function (f, idx) {
+          var fs = 0.85 + Math.sin(nowMs / 120 + idx) * 0.25;
+          f.scale.set(fs, fs, fs);
         });
-
-        // Eerie Drifting Fog inside Crystal Ruins (skipped in Lite mode)
-        if (!lite && inRuinsThriller) {
-          ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
-          var fogOff = (Date.now() / 55) % 80;
-          ctx.fillRect(790 + fogOff, 330, 140, 26);
-          ctx.fillRect(960 - fogOff * 0.6, 480, 160, 28);
-        }
-
-        // 3 Glowing Elemental Crystal Pickups (Fire, Water, Storm)
-        ruinsCrystals.forEach(function (cr) {
-          if (cr.collected) return;
-          var cbob = Math.sin(Date.now() / 240 + cr.x) * 4;
-          ctx.fillStyle = cr.glow;
-          ctx.globalAlpha = 0.28;
-          ctx.beginPath();
-          ctx.arc(cr.x, cr.y - 8 + cbob, 18, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = cr.color;
-          ctx.beginPath();
-          ctx.moveTo(cr.x, cr.y - 22 + cbob);
-          ctx.lineTo(cr.x + 10, cr.y - 8 + cbob);
-          ctx.lineTo(cr.x, cr.y + 4 + cbob);
-          ctx.lineTo(cr.x - 10, cr.y - 8 + cbob);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-        });
-
-        // Boss Reward Chest after Shadow Guardian is defeated
-        if (ruinsQuest.chestSpawned) {
-          var pulse = 0.6 + 0.4 * Math.sin(Date.now() / 200);
-          ctx.fillStyle = 'rgba(251, 191, 36, ' + (0.28 * pulse) + ')';
-          ctx.beginPath();
-          ctx.arc(980, 405, 32, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = ruinsQuest.chestOpened ? '#475569' : '#f59e0b';
-          ctx.fillRect(964, 393, 32, 22);
-          ctx.strokeStyle = '#fef08a';
-          ctx.lineWidth = 2.5;
-          ctx.strokeRect(964, 393, 32, 22);
-        }
-
-        // Secret Sakura Cave Landmark (Left side: x 42..106, y 440..505)
-        ctx.fillStyle = '#334155';
-        ctx.beginPath();
-        ctx.arc(76, 475, 32, Math.PI, 0);
-        ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(76, 475, 20, Math.PI, 0);
-        ctx.fill();
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.arc(76, 464, 5 + Math.sin(Date.now() / 320) * 1.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Discoverable World Treasure Chests
-        worldChests.forEach(function (ch) {
-          ctx.fillStyle = ch.opened ? '#475569' : '#f59e0b';
-          ctx.fillRect(ch.x - 12, ch.y - 9, 24, 16);
-          ctx.strokeStyle = ch.opened ? '#94a3b8' : '#fef08a';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(ch.x - 12, ch.y - 9, 24, 16);
-        });
-
-        // Roaming Anime Monsters + Live HP Bars (Day & Night)
-        monsters.forEach(function (m) {
-          if (m.respawn > 0) return;
-          var mbob = Math.sin(Date.now() / 220 + m.baseX) * 3;
-          ctx.fillStyle = m.hitFlash > 0 ? '#ffffff' : m.color;
-          ctx.beginPath();
-          ctx.arc(m.x, m.y - m.r + mbob, m.r, 0, Math.PI * 2);
-          ctx.fill();
-          if (m.elite) {
-            ctx.strokeStyle = '#fbbf24';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-          }
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(m.x - 5, m.y - m.r - 2 + mbob, 3, 4);
-          ctx.fillRect(m.x + 2, m.y - m.r - 2 + mbob, 3, 4);
-          if (m.hp < m.maxHp || m.elite) {
-            var bw = m.elite ? 34 : 26;
-            ctx.fillStyle = 'rgba(7, 14, 29, 0.85)';
-            ctx.fillRect(m.x - bw / 2, m.y - m.r * 2 - 10 + mbob, bw, 4);
-            ctx.fillStyle = m.elite ? '#fbbf24' : '#f43f5e';
-            ctx.fillRect(m.x - bw / 2, m.y - m.r * 2 - 10 + mbob, bw * Math.max(0, m.hp / m.maxHp), 4);
+        runeRing1.rotation.z = nowMs / 1800;
+        runeRing2.rotation.z = -nowMs / 1200;
+        ruinsCrystals.forEach(function (cr, idx) {
+          crystalMeshes[idx].visible = !cr.collected;
+          if (!cr.collected) {
+            crystalMeshes[idx].rotation.y = nowMs / 450 + idx;
+            crystalMeshes[idx].position.y = 1.3 + Math.sin(nowMs / 240 + cr.x) * 0.28;
           }
         });
-
-        // Shadow Wave Monsters (Crystal Ruins Thriller)
-        shadowWaveMonsters.forEach(function (sm) {
-          var sbob = Math.sin(Date.now() / 180 + sm.x) * 3;
-          ctx.fillStyle = sm.hitFlash > 0 ? '#ffffff' : '#311042';
-          ctx.beginPath();
-          ctx.arc(sm.x, sm.y - sm.r + sbob, sm.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#a855f7';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.fillStyle = '#f43f5e';
-          ctx.fillRect(sm.x - 5, sm.y - sm.r - 2 + sbob, 3, 4);
-          ctx.fillRect(sm.x + 2, sm.y - sm.r - 2 + sbob, 3, 4);
-          ctx.fillStyle = 'rgba(7, 14, 29, 0.85)';
-          ctx.fillRect(sm.x - 14, sm.y - sm.r * 2 - 8 + sbob, 28, 4);
-          ctx.fillStyle = '#a855f7';
-          ctx.fillRect(sm.x - 14, sm.y - sm.r * 2 - 8 + sbob, 28 * Math.max(0, sm.hp / sm.maxHp), 4);
+        worldChests.forEach(function (ch, idx) {
+          chestMeshes[idx].material.color.set(ch.opened ? '#475569' : '#f59e0b');
         });
+        bossChest3D.visible = ruinsQuest.chestSpawned;
+        bossChest3D.material.color.set(ruinsQuest.chestOpened ? '#475569' : '#fbbf24');
 
-        // Shadow Guardian Boss + Telegraphed Slam Red Ground Circle Warning
+        // Sync Night-Exclusive Chest & Wisp
+        nightChest3D.visible = daylight <= 0.45;
+        nightWisp3D.visible = daylight <= 0.45;
+        if (daylight <= 0.45) nightWisp3D.position.y = 1.2 + Math.sin(nowMs / 260) * 0.35;
+
+        // Sync Roaming Monsters, Shadow Wave Monsters & Shadow Guardian Boss
+        monsters.forEach(function (m, idx) {
+          var mm = monsterMeshes[idx];
+          mm.group.visible = m.respawn <= 0;
+          if (m.respawn <= 0) {
+            mm.group.position.set(to3DX(m.x), Math.abs(Math.sin(nowMs / 220 + m.baseX)) * 0.3, to3DZ(m.y));
+            mm.mat.color.set(m.hitFlash > 0 ? '#ffffff' : mm.origColor);
+          }
+        });
+        waveMeshes.forEach(function (wm, idx) {
+          var sm = shadowWaveMonsters[idx];
+          wm.group.visible = !!sm;
+          if (sm) {
+            wm.group.position.set(to3DX(sm.x), Math.abs(Math.sin(nowMs / 180 + sm.x)) * 0.35, to3DZ(sm.y));
+            wm.mat.color.set(sm.hitFlash > 0 ? '#ffffff' : '#4c1d95');
+          }
+        });
+        boss3D.visible = shadowBoss.active;
         if (shadowBoss.active) {
-          if (shadowBoss.slamState === 'windup') {
-            var maxWindup = shadowBoss.phase === 2 ? 36 : 48;
-            var pctW = 1 - Math.max(0, shadowBoss.slamTimer / maxWindup);
-            ctx.save();
-            ctx.translate(shadowBoss.slamX, shadowBoss.slamY);
-            ctx.scale(1, 0.45);
-            ctx.fillStyle = 'rgba(225, 29, 72, 0.25)';
-            ctx.beginPath();
-            ctx.arc(0, 0, shadowBoss.slamR, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#f43f5e';
-            ctx.lineWidth = 3;
-            ctx.stroke();
-            ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
-            ctx.beginPath();
-            ctx.arc(0, 0, shadowBoss.slamR * pctW, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
-
-          var bbob = Math.sin(Date.now() / 200) * 4;
-          if (shadowBoss.phase === 2) {
-            ctx.fillStyle = 'rgba(244, 63, 94, 0.32)';
-            ctx.beginPath();
-            ctx.arc(shadowBoss.x, shadowBoss.y - shadowBoss.r + bbob, shadowBoss.r + 10, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.fillStyle = shadowBoss.hitFlash > 0 ? '#ffffff' : '#1e1b4b';
-          ctx.beginPath();
-          ctx.arc(shadowBoss.x, shadowBoss.y - shadowBoss.r + bbob, shadowBoss.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = shadowBoss.phase === 2 ? '#f43f5e' : '#a855f7';
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          // Glowing Boss Eyes & Horns
-          ctx.fillStyle = shadowBoss.phase === 2 ? '#fbbf24' : '#f43f5e';
-          ctx.fillRect(shadowBoss.x - 9, shadowBoss.y - shadowBoss.r - 4 + bbob, 6, 5);
-          ctx.fillRect(shadowBoss.x + 3, shadowBoss.y - shadowBoss.r - 4 + bbob, 6, 5);
+          boss3D.position.set(to3DX(shadowBoss.x), Math.sin(nowMs / 200) * 0.35, to3DZ(shadowBoss.y));
+          boss3D.rotation.y += 0.03;
+          bossBodyMat.color.set(shadowBoss.hitFlash > 0 ? '#ffffff' : (shadowBoss.phase === 2 ? '#881337' : '#1e1b4b'));
+        }
+        bossSlamRing.visible = shadowBoss.active && shadowBoss.slamState === 'windup';
+        if (bossSlamRing.visible) {
+          bossSlamRing.position.set(to3DX(shadowBoss.slamX), 0.1, to3DZ(shadowBoss.slamY));
         }
 
-        // Night-Exclusive Shadow Monsters & Moonlit Treasure Chests
-        if (daylight <= 0.45) {
-          var bob = Math.sin(Date.now() / 260) * 4;
-          // Moonlit Chest
-          ctx.fillStyle = '#fbbf24';
-          ctx.fillRect(620, 440, 26, 18);
-          ctx.strokeStyle = '#fef08a';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(620, 440, 26, 18);
-          // Night Shadow Wisp Monster
-          ctx.fillStyle = '#a855f7';
-          ctx.beginPath();
-          ctx.arc(710, 410 + bob, 14, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#f43f5e';
-          ctx.fillRect(704, 406 + bob, 4, 4);
-          ctx.fillRect(712, 406 + bob, 4, 4);
-        }
-
-        // Glowing Ground Magic Circle when Skill is cast (matches equipped Crystal)
+        // Sync Skill Magic Circle, Projectiles & Sakura Petals
+        skillRing3D.visible = player.skillBurst > 0;
         if (player.skillBurst > 0) {
-          var rot = Date.now() / 240;
-          ctx.save();
-          ctx.translate(player.x, player.y + 2);
-          ctx.scale(1, 0.42);
-          ctx.strokeStyle = heroLook.crystalColor;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(0, 0, 48, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(0, 0, 34, 0, Math.PI * 2);
-          ctx.stroke();
-          for (var r = 0; r < 6; r++) {
-            var ra = rot + (Math.PI * 2 * r) / 6;
-            ctx.beginPath();
-            ctx.moveTo(Math.cos(ra) * 34, Math.sin(ra) * 34);
-            ctx.lineTo(Math.cos(ra + 2.09) * 34, Math.sin(ra + 2.09) * 34);
-            ctx.stroke();
+          skillRing3D.position.set(hx, 0.12, hz);
+          skillRing3D.material.color.set(heroLook.crystalColor);
+          skillRing3D.rotation.z = nowMs / 180;
+        }
+        bulletPool.forEach(function (bm, idx) {
+          var b = bullets[idx];
+          bm.visible = !!b;
+          if (b) {
+            bm.position.set(to3DX(b.x), 1.6, hz);
+            bm.material.color.set(heroLook.crystalColor);
           }
-          ctx.restore();
-        }
-
-        // Draw Articulated Anime NPC (Elder Hana) + Quest '!' Marker
-        drawHero(npc.x, npc.y, 0, npc.dir, npc.phase, 0, 0, '#fbbf24', '#f472b6', '#f59e0b');
-        if (!ruinsQuest.talkedToElder) {
-          ctx.fillStyle = '#fbbf24';
-          ctx.font = '700 16px Armata, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('!', npc.x, npc.y - 68 + Math.sin(Date.now() / 220) * 3);
-          ctx.textAlign = 'start';
-        }
-
-        // Draw Evolving Anime Pet following Hero
-        drawPet(player.x - player.facing * 28, player.y - 12 + Math.sin(Date.now() / 280) * 4, petStage, heroLook.crystalColor);
-
-        // Anime Dash Afterimage
-        if (player.dashTimer > 0) {
-          ctx.save();
-          ctx.globalAlpha = 0.35;
-          drawHero(player.x - player.facing * 18, player.y, player.z, player.facing, player.walkPhase, 0, 0, heroLook.crystalColor, heroLook.crystalColor, heroLook.eye, heroLook.crystalColor);
-          ctx.restore();
-        }
-
-        // Draw Articulated Customised Anime Player Hero (with Hit Flash)
-        var pOutfit = player.hitFlash > 0 && player.hitFlash % 4 < 2 ? '#ffffff' : heroLook.outfit;
-        var pHair = player.hitFlash > 0 && player.hitFlash % 4 < 2 ? '#ffffff' : heroLook.hair;
-        drawHero(player.x, player.y, player.z, player.facing, player.walkPhase, player.attackTimer, player.recoil, pOutfit, pHair, heroLook.eye, heroLook.crystalColor);
-
-        // Bullets & Anime Elemental Particles
-        ctx.fillStyle = heroLook.crystalColor;
-        bullets.forEach(function (b) { ctx.fillRect(b.x, b.y, 14, 4); });
-        particles.forEach(function (p) {
-          ctx.fillStyle = p.type === 'smoke' ? 'rgba(241,245,249,' + (p.life / 25) + ')' : heroLook.crystalColor;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.type === 'smoke' ? 5 : 6, 0, Math.PI * 2);
-          ctx.fill();
+        });
+        petalMeshes.forEach(function (pm, idx) {
+          pm.visible = !lite;
+          if (!lite) {
+            var sp = sakuraPetals[idx];
+            pm.position.set(to3DX(sp.x), 4.5 - (sp.y / 600) * 4.2, to3DZ(300 + (idx % 6) * 45));
+            pm.rotation.x += 0.04;
+            pm.rotation.y += 0.03;
+          }
         });
 
-        // Drifting Sakura Petals (disabled in Lite 60FPS mode)
-        if (!lite) {
-          ctx.fillStyle = 'rgba(251, 207, 232, 0.78)';
-          sakuraPetals.forEach(function (sp) {
-            ctx.fillRect(sp.x, sp.y, sp.s, sp.s * 0.65);
-          });
-        }
+        renderer.render(scene, camera);
 
-        // Floating Anime Damage & Loot Numbers
-        if (floatingTexts.length > 0) {
-          ctx.font = '700 13px Armata, sans-serif';
-          ctx.textAlign = 'center';
+        // Project Floating 3D Damage & Loot Numbers to Screen Overlay
+        if (floatLayer) {
+          floatLayer.innerHTML = '';
+          var sw = shell.clientWidth || 1280;
+          var sh = shell.clientHeight || 720;
           floatingTexts.forEach(function (ft) {
-            ctx.globalAlpha = Math.min(1, ft.life / 14);
-            ctx.fillStyle = '#070E1D';
-            ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
-            ctx.fillStyle = ft.color;
-            ctx.fillText(ft.text, ft.x, ft.y);
-          });
-          ctx.globalAlpha = 1;
-          ctx.textAlign = 'start';
-        }
-
-        // Anime Speed Lines & Elemental Burst Overlay during Attack/Skill (simplified in Lite mode)
-        if (player.attackTimer > 0 || player.skillBurst > 0) {
-          if (!lite) {
-            ctx.strokeStyle = player.skillBurst > 0 ? heroLook.crystalColor : 'rgba(255, 255, 255, 0.35)';
-            ctx.lineWidth = 2;
-            for (var s = 0; s < 12; s++) {
-              var ang = (Math.PI * 2 * s) / 12;
-              ctx.beginPath();
-              ctx.moveTo(player.x + Math.cos(ang) * 90, player.y - 24 + Math.sin(ang) * 90);
-              ctx.lineTo(player.x + Math.cos(ang) * 440, player.y - 24 + Math.sin(ang) * 440);
-              ctx.stroke();
+            projVec.set(to3DX(ft.x), 2.8 + (36 - ft.life) * 0.06, to3DZ(ft.y));
+            projVec.project(camera);
+            if (projVec.z < 1) {
+              var sxPos = (projVec.x * 0.5 + 0.5) * sw;
+              var syPos = (-projVec.y * 0.5 + 0.5) * sh;
+              var span = document.createElement('span');
+              span.textContent = ft.text;
+              span.style.cssText = 'position:absolute;left:' + Math.round(sxPos) + 'px;top:' + Math.round(syPos) + 'px;transform:translate(-50%,-50%);font-family:Armata,sans-serif;font-weight:700;font-size:13px;color:' + ft.color + ';text-shadow:0 1px 3px #070E1D;opacity:' + Math.min(1, ft.life / 14).toFixed(2);
+              floatLayer.appendChild(span);
             }
-          }
-          if (player.skillBurst > 0) {
-            ctx.strokeStyle = heroLook.crystalColor;
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.arc(player.x, player.y - 24 - player.z, (24 - player.skillBurst) * 4, 0, Math.PI * 2);
-            ctx.stroke();
-          }
+          });
         }
-
-        ctx.restore(); // end world-space camera transform
-        ctx.restore(); // end viewport scale
 
         // Render Minimap (scaled to WORLD_W)
         mctx.fillStyle = '#070E1D';
@@ -2789,136 +2868,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         mctx.fillStyle = '#228b5d';
         mctx.fillRect(0, 28, 96, 52);
         mctx.fillStyle = '#0284c7';
-        mctx.fillRect((455 / WORLD_W) * 96, 28, (80 / WORLD_W) * 96, 52); // River
+        mctx.fillRect((455 / WORLD_W) * 96, 28, (80 / WORLD_W) * 96, 52);
         mctx.fillStyle = '#fde68a';
-        mctx.fillRect((445 / WORLD_W) * 96, 48, (100 / WORLD_W) * 96, 8); // Bridge
+        mctx.fillRect((445 / WORLD_W) * 96, 48, (100 / WORLD_W) * 96, 8);
         mctx.fillStyle = '#a855f7';
-        mctx.fillRect((790 / WORLD_W) * 96, 34, (120 / WORLD_W) * 96, 8); // Ruins
+        mctx.fillRect((790 / WORLD_W) * 96, 34, (120 / WORLD_W) * 96, 8);
         mctx.fillStyle = '#f472b6';
-        mctx.fillRect((1280 / WORLD_W) * 96, 34, 6, 7); // Eastern Sakura Shrine
+        mctx.fillRect((1280 / WORLD_W) * 96, 34, 6, 7);
         mctx.fillStyle = '#38bdf8';
-        mctx.fillRect((60 / WORLD_W) * 96, 60, 6, 6); // Secret Cave
+        mctx.fillRect((60 / WORLD_W) * 96, 60, 6, 6);
         worldChests.forEach(function (ch) {
           if (!ch.opened) {
             mctx.fillStyle = '#fbbf24';
             mctx.fillRect((ch.x / WORLD_W) * 96 - 1.5, (ch.y / 600) * 80 - 1.5, 3, 3);
           }
         });
-        // Camera viewport indicator
         mctx.strokeStyle = 'rgba(137, 206, 255, 0.7)';
         mctx.lineWidth = 1;
         mctx.strokeRect((camX / WORLD_W) * 96, 1, (1000 / WORLD_W) * 96, 78);
-        // Player marker
         mctx.fillStyle = '#f43f5e';
         mctx.beginPath();
         mctx.arc((player.x / WORLD_W) * 96, (player.y / 600) * 80, 3.5, 0, Math.PI * 2);
         mctx.fill();
-      }
-
-      function drawPet(px, py, stage, auraColor) {
-        var r = 6 + stage * 2.5;
-        if (stage >= 2) {
-          ctx.strokeStyle = auraColor;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(px, py, r + 5, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.fillStyle = stage === 3 ? '#fef08a' : '#f472b6';
-        ctx.beginPath();
-        ctx.arc(px, py, r, 0, Math.PI * 2);
-        ctx.fill();
-        // Ears
-        ctx.beginPath();
-        ctx.moveTo(px - r * 0.7, py - r * 0.5); ctx.lineTo(px - r * 0.3, py - r * 1.4); ctx.lineTo(px, py - r * 0.7);
-        ctx.moveTo(px + r * 0.7, py - r * 0.5); ctx.lineTo(px + r * 0.3, py - r * 1.4); ctx.lineTo(px, py - r * 0.7);
-        ctx.fill();
-      }
-
-      function drawHero(x, y, z, facing, phase, atk, recoil, accent, hairColor, eyeColor, crystalGlow) {
-        // Ground shadow
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
-        ctx.beginPath();
-        ctx.ellipse(x, y + 2, 16 - z * 0.08, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        var py = y - z;
-        var legSwing = Math.sin(phase) * 10;
-        var armSwing = Math.sin(phase + Math.PI) * 9;
-
-        // Flowing Anime Coat / Scarf
-        ctx.fillStyle = accent;
-        ctx.beginPath();
-        ctx.moveTo(x - facing * 4, py - 34);
-        ctx.lineTo(x - facing * (16 + Math.abs(legSwing) * 0.45), py - 9);
-        ctx.lineTo(x + facing * 4, py - 14);
-        ctx.closePath();
-        ctx.fill();
-
-        // Back Leg (independent)
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(x, py - 18);
-        ctx.lineTo(x - legSwing * 0.8, py);
-        ctx.stroke();
-
-        // Front Leg (independent)
-        ctx.strokeStyle = '#475569';
-        ctx.beginPath();
-        ctx.moveTo(x, py - 18);
-        ctx.lineTo(x + legSwing * 0.8, py);
-        ctx.stroke();
-
-        // Upright Anime Torso
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(x - 7, py - 40, 14, 22);
-        ctx.fillStyle = crystalGlow || accent;
-        ctx.fillRect(x - 4, py - 36, 8, 12);
-
-        // Anime Head + Clean Face + Expressive Big Eyes + Stylish Hair
-        ctx.fillStyle = '#fde6d8';
-        ctx.beginPath();
-        ctx.arc(x, py - 49, 8.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Big Expressive Anime Eyes (Customisable Color)
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(x + facing * 2, py - 51, 4, 4);
-        ctx.fillStyle = eyeColor || '#0ea5e9';
-        ctx.fillRect(x + facing * 3, py - 51, 2.5, 4);
-
-        // Stylish Spiky Anime Hair
-        ctx.fillStyle = hairColor;
-        ctx.beginPath();
-        ctx.arc(x - facing * 1, py - 53, 9, Math.PI, 0);
-        ctx.lineTo(x + facing * 10, py - 54);
-        ctx.lineTo(x + facing * 4, py - 58);
-        ctx.lineTo(x - facing * 9, py - 52);
-        ctx.closePath();
-        ctx.fill();
-
-        // Independent Arm + Weapon
-        ctx.strokeStyle = '#fde6d8';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(x + facing * 4, py - 36);
-        ctx.lineTo(x + facing * (12 - recoil) + armSwing * 0.5, py - 24 - (atk > 0 ? 10 : 0));
-        ctx.stroke();
-
-        // Cel-Shaded Anime Slash Arc + Chamak
-        if (atk > 0) {
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.arc(x + facing * 18, py - 28, 26, -0.9, 0.9);
-          ctx.stroke();
-          ctx.strokeStyle = accent;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(x + facing * 20, py - 28, 22, -0.8, 0.8);
-          ctx.stroke();
-        }
       }
 
       requestAnimationFrame(tick);
