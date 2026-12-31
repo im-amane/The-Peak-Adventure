@@ -4,6 +4,411 @@
   <title>Peak Adventure</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>(function (global) {
+  'use strict';
+
+  function createAnimeModels(THREE) {
+    // 1. Compressed 3-step Toon Gradient Texture (12 bytes total, shared across all materials)
+    var gradData = new Uint8Array([92, 92, 92, 255, 178, 178, 178, 255, 255, 255, 255, 255]);
+    var gradientMap = new THREE.DataTexture(gradData, 3, 1, THREE.RGBAFormat);
+    gradientMap.minFilter = THREE.NearestFilter;
+    gradientMap.magFilter = THREE.NearestFilter;
+    gradientMap.generateMipmaps = false;
+    gradientMap.needsUpdate = true;
+
+    function toonMat(colorHex, extra) {
+      var opts = Object.assign({ color: colorHex, gradientMap: gradientMap }, extra || {});
+      return new THREE.MeshToonMaterial(opts);
+    }
+
+    var outlineMat = new THREE.MeshBasicMaterial({ color: 0x090d16, side: THREE.BackSide });
+    function addOutline(mesh, scale) {
+      var out = new THREE.Mesh(mesh.geometry, outlineMat);
+      out.scale.setScalar(scale || 1.08);
+      out.frustumCulled = true;
+      mesh.add(out);
+      return out;
+    }
+
+    // Shared Low-Poly Geometries (Kam Polygon Optimization)
+    var geo = {
+      leg: new THREE.BoxGeometry(0.35, 0.72, 0.36),
+      boot: new THREE.BoxGeometry(0.41, 0.5, 0.48),
+      torso: new THREE.BoxGeometry(1.0, 1.3, 0.56),
+      vest: new THREE.BoxGeometry(1.12, 0.94, 0.64),
+      arm: new THREE.BoxGeometry(0.28, 0.6, 0.3),
+      gauntlet: new THREE.BoxGeometry(0.33, 0.42, 0.34),
+      head: new THREE.SphereGeometry(0.66, 10, 8),
+      sclera: new THREE.BoxGeometry(0.22, 0.27, 0.06),
+      iris: new THREE.BoxGeometry(0.16, 0.23, 0.07),
+      pupil: new THREE.BoxGeometry(0.08, 0.12, 0.08),
+      shine: new THREE.BoxGeometry(0.06, 0.06, 0.09),
+      hairCap: new THREE.SphereGeometry(0.7, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.62),
+      spike: new THREE.ConeGeometry(0.26, 0.68, 4),
+      tailSpike: new THREE.ConeGeometry(0.24, 0.92, 4),
+      shadow: new THREE.CircleGeometry(1.12, 10),
+      petBody: new THREE.SphereGeometry(0.52, 8, 7),
+      petHead: new THREE.SphereGeometry(0.44, 8, 7),
+      petEar: new THREE.ConeGeometry(0.18, 0.48, 4),
+      petTail: new THREE.ConeGeometry(0.22, 0.85, 5),
+      slimeBody: new THREE.SphereGeometry(1, 9, 7),
+      trunk: new THREE.CylinderGeometry(0.3, 0.46, 2.8, 6),
+      crownMain: new THREE.DodecahedronGeometry(1.95, 0),
+      crownSide: new THREE.DodecahedronGeometry(1.25, 0)
+    };
+
+    var scleraMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    var pupilMat = new THREE.MeshBasicMaterial({ color: 0x090d16 });
+
+    // 1. HERO MODEL (Bade Aankh + Spiky Baal + Detailed Kapde + 2-Segment Cape + Katana)
+    function createHeroModel(opts) {
+      var g = new THREE.Group();
+      var shadow = new THREE.Mesh(geo.shadow, new THREE.MeshBasicMaterial({ color: 0x090d16, transparent: true, opacity: 0.36 }));
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = 0.05;
+      g.add(shadow);
+
+      var body = new THREE.Group();
+      g.add(body);
+
+      var legMat = toonMat(0x334155);
+      var bootMat = toonMat(0x1e293b);
+      var leftLegPivot = new THREE.Group(); leftLegPivot.position.set(-0.32, 1.15, 0);
+      var lLeg = new THREE.Mesh(geo.leg, legMat); lLeg.position.y = -0.34;
+      var lBoot = new THREE.Mesh(geo.boot, bootMat); lBoot.position.set(0, -0.88, 0.06);
+      addOutline(lLeg, 1.09); addOutline(lBoot, 1.08);
+      leftLegPivot.add(lLeg, lBoot);
+
+      var rightLegPivot = new THREE.Group(); rightLegPivot.position.set(0.32, 1.15, 0);
+      var rLeg = new THREE.Mesh(geo.leg, legMat); rLeg.position.y = -0.34;
+      var rBoot = new THREE.Mesh(geo.boot, bootMat); rBoot.position.set(0, -0.88, 0.06);
+      addOutline(rLeg, 1.09); addOutline(rBoot, 1.08);
+      rightLegPivot.add(rLeg, rBoot);
+      body.add(leftLegPivot, rightLegPivot);
+
+      var torso = new THREE.Mesh(geo.torso, toonMat(0xf8fafc));
+      torso.position.y = 1.82;
+      addOutline(torso, 1.06);
+      body.add(torso);
+
+      var outfitMat = toonMat(opts.outfit || '#38bdf8');
+      var vest = new THREE.Mesh(geo.vest, outfitMat);
+      vest.position.y = 1.84;
+      addOutline(vest, 1.05);
+      body.add(vest);
+
+      var collar = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.58, 0.26, 7, 1, true), outfitMat);
+      collar.position.set(0, 2.46, -0.02);
+      body.add(collar);
+
+      var belt = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.19, 0.68), toonMat(0xf59e0b));
+      belt.position.y = 1.36;
+      addOutline(belt, 1.05);
+      var buckle = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.12), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      buckle.position.set(0, 1.36, 0.35);
+      body.add(belt, buckle);
+
+      // 2-Segment Flowing Anime Cape
+      var capeMat = toonMat(opts.outfit || '#38bdf8', { side: THREE.DoubleSide });
+      var capePivot = new THREE.Group();
+      capePivot.position.set(0, 2.38, -0.35);
+      var capeUpper = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.86, 0.09), capeMat);
+      capeUpper.position.set(0, -0.43, -0.04);
+      addOutline(capeUpper, 1.06);
+      var capeLowerPivot = new THREE.Group();
+      capeLowerPivot.position.set(0, -0.82, -0.04);
+      var capeLower = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.84, 0.08), capeMat);
+      capeLower.position.set(0, -0.41, 0);
+      addOutline(capeLower, 1.06);
+      capeLowerPivot.add(capeLower);
+      capePivot.add(capeUpper, capeLowerPivot);
+      body.add(capePivot);
+
+      var skinMat = toonMat(0xfde6d8);
+      var leftArmPivot = new THREE.Group(); leftArmPivot.position.set(-0.72, 2.32, 0);
+      var lArm = new THREE.Mesh(geo.arm, skinMat); lArm.position.y = -0.3;
+      var lGaunt = new THREE.Mesh(geo.gauntlet, outfitMat); lGaunt.position.y = -0.75;
+      addOutline(lArm, 1.09); addOutline(lGaunt, 1.08);
+      leftArmPivot.add(lArm, lGaunt);
+
+      var rightArmPivot = new THREE.Group(); rightArmPivot.position.set(0.72, 2.32, 0);
+      var rArm = new THREE.Mesh(geo.arm, skinMat); rArm.position.y = -0.3;
+      var rGaunt = new THREE.Mesh(geo.gauntlet, outfitMat); rGaunt.position.y = -0.75;
+      addOutline(rArm, 1.09); addOutline(rGaunt, 1.08);
+
+      var hilt = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.42, 0.15), toonMat(0x1e293b));
+      hilt.position.set(0, -0.95, 0.18);
+      hilt.rotation.x = Math.PI / 2.2;
+      var tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.07, 6), toonMat(0xfbbf24));
+      tsuba.position.set(0, -0.95, 0.4);
+      tsuba.rotation.x = Math.PI / 2.2;
+      var bladeMat = new THREE.MeshBasicMaterial({ color: opts.crystal || '#89ceff' });
+      var sword = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.9, 0.19), bladeMat);
+      sword.position.set(0, -0.95, 1.3);
+      sword.rotation.x = Math.PI / 2.2;
+      addOutline(sword, 1.12);
+      rightArmPivot.add(rArm, rGaunt, hilt, tsuba, sword);
+      body.add(leftArmPivot, rightArmPivot);
+
+      var headGroup = new THREE.Group();
+      headGroup.position.y = 3.0;
+      body.add(headGroup);
+
+      var head = new THREE.Mesh(geo.head, skinMat);
+      head.scale.set(1.04, 0.98, 0.96);
+      addOutline(head, 1.07);
+      headGroup.add(head);
+
+      var eyeMat = new THREE.MeshBasicMaterial({ color: opts.eye || '#0ea5e9' });
+      [-0.24, 0.24].forEach(function (ex) {
+        var sclera = new THREE.Mesh(geo.sclera, scleraMat); sclera.position.set(ex, -0.02, 0.6);
+        var iris = new THREE.Mesh(geo.iris, eyeMat); iris.position.set(ex, -0.03, 0.615);
+        var pupil = new THREE.Mesh(geo.pupil, pupilMat); pupil.position.set(ex, -0.04, 0.625);
+        var shine = new THREE.Mesh(geo.shine, scleraMat); shine.position.set(ex + 0.04, 0.04, 0.63);
+        headGroup.add(sclera, iris, pupil, shine);
+      });
+
+      var hairMat = toonMat(opts.hair || '#1e3a8a');
+      var hairCap = new THREE.Mesh(geo.hairCap, hairMat);
+      hairCap.position.set(0, 0.06, -0.03);
+      addOutline(hairCap, 1.06);
+      headGroup.add(hairCap);
+
+      [
+        [0, 0.76, -0.06, 0, 0, 0.4],
+        [-0.35, 0.64, 0.08, 0.25, 0, 0.46],
+        [0.35, 0.64, 0.08, 0.25, 0, -0.46],
+        [-0.46, 0.4, -0.18, -0.35, 0, 0.66],
+        [0.46, 0.4, -0.18, -0.35, 0, -0.66],
+        [0, 0.35, 0.5, 0.95, 0, 0],
+        [-0.23, 0.33, 0.46, 0.85, 0, 0.24],
+        [0.23, 0.33, 0.46, 0.85, 0, -0.24]
+      ].forEach(function (sp) {
+        var spike = new THREE.Mesh(geo.spike, hairMat);
+        spike.position.set(sp[0], sp[1], sp[2]);
+        spike.rotation.set(sp[3], sp[4], sp[5]);
+        addOutline(spike, 1.09);
+        headGroup.add(spike);
+      });
+
+      var hairTailPivot = new THREE.Group();
+      hairTailPivot.position.set(0, 0.16, -0.56);
+      var tail1 = new THREE.Mesh(geo.tailSpike, hairMat);
+      tail1.position.set(-0.18, -0.25, -0.2); tail1.rotation.x = -0.85;
+      addOutline(tail1, 1.08);
+      var tail2 = new THREE.Mesh(geo.tailSpike, hairMat);
+      tail2.position.set(0.18, -0.23, -0.2); tail2.rotation.x = -0.85;
+      addOutline(tail2, 1.08);
+      hairTailPivot.add(tail1, tail2);
+      headGroup.add(hairTailPivot);
+
+      var slashArc = new THREE.Mesh(
+        new THREE.RingGeometry(1.45, 2.5, 14, 1, -0.95, 1.9),
+        new THREE.MeshBasicMaterial({ color: opts.crystal || '#89ceff', side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+      );
+      slashArc.rotation.x = -Math.PI / 2;
+      slashArc.position.set(0, 1.65, 1.15);
+      slashArc.visible = false;
+      g.add(slashArc);
+
+      return {
+        group: g, body: body, shadow: shadow, head: headGroup,
+        leftLeg: leftLegPivot, rightLeg: rightLegPivot,
+        leftArm: leftArmPivot, rightArm: rightArmPivot,
+        cape: capePivot, capeLower: capeLowerPivot, hairTail: hairTailPivot,
+        slashArc: slashArc,
+        outfitMat: outfitMat, capeMat: capeMat, hairMat: hairMat, eyeMat: eyeMat, bladeMat: bladeMat
+      };
+    }
+
+    // 2. ANIME KITSUNE PET MODEL (Articulated Fox Ears, Fluffy Ruff, Wagging Tail)
+    function createPetModel() {
+      var g = new THREE.Group();
+      var bodyMat = toonMat(0xf472b6);
+      var body = new THREE.Mesh(geo.petBody, bodyMat);
+      addOutline(body, 1.09);
+
+      var head = new THREE.Mesh(geo.petHead, bodyMat);
+      head.position.set(0, 0.42, 0.35);
+      addOutline(head, 1.09);
+
+      var ear1 = new THREE.Mesh(geo.petEar, bodyMat);
+      ear1.position.set(-0.24, 0.86, 0.32); ear1.rotation.z = 0.25;
+      addOutline(ear1, 1.1);
+      var ear2 = new THREE.Mesh(geo.petEar, bodyMat);
+      ear2.position.set(0.24, 0.86, 0.32); ear2.rotation.z = -0.25;
+      addOutline(ear2, 1.1);
+
+      var eye1 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.15, 0.06), scleraMat);
+      eye1.position.set(-0.16, 0.46, 0.74);
+      var eye2 = eye1.clone(); eye2.position.x = 0.16;
+      var p1 = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, 0.07), pupilMat);
+      p1.position.set(-0.16, 0.45, 0.76);
+      var p2 = p1.clone(); p2.position.x = 0.16;
+
+      var tailPivot = new THREE.Group();
+      tailPivot.position.set(0, 0.1, -0.46);
+      var tail = new THREE.Mesh(geo.petTail, toonMat(0xfef08a));
+      tail.position.set(0, 0.25, -0.28);
+      tail.rotation.x = -0.75;
+      addOutline(tail, 1.09);
+      tailPivot.add(tail);
+
+      g.add(body, head, ear1, ear2, eye1, eye2, p1, p2, tailPivot);
+      return { group: g, bodyMat: bodyMat, tailPivot: tailPivot };
+    }
+
+    // 3. ANIME ELDER NPC MODEL (With Spirit Staff + Glowing Crystal + Quest '!')
+    function createNPCModel(opts) {
+      var npcRig = createHeroModel(opts);
+      var staff = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 3.2, 6), toonMat(0x78350f));
+      staff.position.set(0, -0.2, 0.42);
+      var orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      orb.position.set(0, 1.45, 0.42);
+      addOutline(orb, 1.12);
+      npcRig.leftArm.add(staff, orb);
+
+      var questExclaim = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.9, 5), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+      questExclaim.rotation.x = Math.PI;
+      questExclaim.position.y = 4.65;
+      addOutline(questExclaim, 1.1);
+      npcRig.group.add(questExclaim);
+      npcRig.questExclaim = questExclaim;
+      return npcRig;
+    }
+
+    // 4. ANIME MONSTER MODELS (Slime with Leaf, Golem with Arms, Sakura Ronin with Kabuto & Blade)
+    function createMonsterModel(m) {
+      var mg = new THREE.Group();
+      var sc = m.r * 0.085;
+      var mat = toonMat(m.color);
+      var body = new THREE.Mesh(geo.slimeBody, mat);
+      body.scale.set(sc, sc * (m.elite ? 1.25 : 0.9), sc);
+      body.position.y = sc * 0.9;
+      addOutline(body, 1.08);
+      mg.add(body);
+
+      var e1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.26, 0.1), scleraMat);
+      e1.position.set(-0.26, sc + 0.1, sc * 0.85);
+      var e2 = e1.clone(); e2.position.x = 0.26;
+      var p1 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.12), pupilMat);
+      p1.position.set(-0.26, sc + 0.08, sc * 0.88);
+      var p2 = p1.clone(); p2.position.x = 0.26;
+      mg.add(e1, e2, p1, p2);
+
+      if (m.elite) {
+        var crest = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.7, 4), toonMat(0xfbbf24));
+        crest.position.set(0, sc * 2.15, 0);
+        addOutline(crest, 1.1);
+        var katana = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.7, 0.2), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+        katana.position.set(sc + 0.35, sc * 1.1, 0.5);
+        katana.rotation.x = Math.PI / 3;
+        mg.add(crest, katana);
+      } else {
+        var leaf = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.5, 4), toonMat(0x86efac));
+        leaf.position.set(0, sc * 1.9, 0);
+        leaf.rotation.z = 0.35;
+        mg.add(leaf);
+      }
+      return { group: mg, mat: mat, body: body, origColor: m.color };
+    }
+
+    // 5. ANIME SHADOW GUARDIAN BOSS MODEL (Articulated Arms + Floating Pauldrons + Rune Halo)
+    function createBossModel() {
+      var g = new THREE.Group();
+      var bodyMat = toonMat(0x1e1b4b);
+      var torso = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1, 0), bodyMat);
+      torso.position.y = 2.45;
+      addOutline(torso, 1.06);
+
+      var horn1 = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.35, 5), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
+      horn1.position.set(-1.05, 4.3, 0);
+      addOutline(horn1, 1.08);
+      var horn2 = horn1.clone(); horn2.position.x = 1.05;
+
+      var eyeVisor = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.26, 0.25), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+      eyeVisor.position.set(0, 2.75, 1.78);
+
+      var armL = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.1, 0.7), toonMat(0x312e81));
+      armL.position.set(-2.3, 2.2, 0.2);
+      addOutline(armL, 1.07);
+      var armR = armL.clone(); armR.position.x = 2.3;
+
+      var halo = new THREE.Mesh(
+        new THREE.RingGeometry(2.5, 2.85, 16),
+        new THREE.MeshBasicMaterial({ color: 0xa855f7, side: THREE.DoubleSide })
+      );
+      halo.position.set(0, 2.9, -1.6);
+
+      g.add(torso, horn1, horn2, eyeVisor, armL, armR, halo);
+      return { group: g, bodyMat: bodyMat, armL: armL, armR: armR, halo: halo };
+    }
+
+    // 6. ANIME HOUSE / GUILD HALL MODEL (Ghar)
+    function createHouseModel() {
+      var g = new THREE.Group();
+      var gBody = new THREE.Mesh(new THREE.BoxGeometry(10.4, 4.6, 6.8), toonMat(0xfffbeb));
+      gBody.position.y = 2.3;
+      addOutline(gBody, 1.03);
+      var gRoof = new THREE.Mesh(new THREE.ConeGeometry(7.9, 3.0, 4), toonMat(0xe11d48));
+      gRoof.rotation.y = Math.PI / 4;
+      gRoof.position.y = 6.0;
+      addOutline(gRoof, 1.04);
+      var gDoor = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.8, 0.3), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+      gDoor.position.set(0, 1.4, 3.45);
+      addOutline(gDoor, 1.06);
+      var gWin1 = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.2, 0.2), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      gWin1.position.set(-3.1, 2.6, 3.45);
+      var gWin2 = gWin1.clone(); gWin2.position.x = 3.1;
+      g.add(gBody, gRoof, gDoor, gWin1, gWin2);
+      return g;
+    }
+
+    // 7. ANIME TREE MODEL (Ped - Shared Low-Poly Trunk & Blossom Clusters)
+    function createTreeModel(isSakura) {
+      var tg = new THREE.Group();
+      var trunk = new THREE.Mesh(geo.trunk, toonMat(0x78350f));
+      trunk.position.y = 1.4;
+      addOutline(trunk, 1.07);
+      var crownGroup = new THREE.Group();
+      crownGroup.position.y = 3.5;
+      var cMain = new THREE.Mesh(geo.crownMain, toonMat(isSakura ? 0xf472b6 : 0x34d399));
+      addOutline(cMain, 1.05);
+      var cSide = new THREE.Mesh(geo.crownSide, toonMat(isSakura ? 0xfbcfe8 : 0x6ee7b7));
+      cSide.position.set(1.1, -0.4, 0.5);
+      crownGroup.add(cMain, cSide);
+      tg.add(trunk, crownGroup);
+      return { group: tg, crown: crownGroup };
+    }
+
+    // 8. ANIME MOUNTAIN MODEL (Pahad - Low-Poly Faceted Rock + Snow Cap)
+    function createMountainModel(hM) {
+      var mg = new THREE.Group();
+      var rock = new THREE.Mesh(new THREE.ConeGeometry(16, hM, 5), toonMat(0x475569));
+      rock.position.y = hM / 2 - 0.5;
+      var snow = new THREE.Mesh(new THREE.ConeGeometry(5.6, hM * 0.35, 5), toonMat(0xf8fafc));
+      snow.position.y = hM * 0.82 - 0.5;
+      mg.add(rock, snow);
+      return mg;
+    }
+
+    return {
+      toonMat: toonMat,
+      addOutline: addOutline,
+      createHeroModel: createHeroModel,
+      createPetModel: createPetModel,
+      createNPCModel: createNPCModel,
+      createMonsterModel: createMonsterModel,
+      createBossModel: createBossModel,
+      createHouseModel: createHouseModel,
+      createTreeModel: createTreeModel,
+      createMountainModel: createMountainModel
+    };
+  }
+
+  global.AnimeModels = { init: createAnimeModels };
+})(window);
+</script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -179,18 +584,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex items-start justify-between gap-gutter-sm">
         <!-- Top-Left: Live Minimap + Compact Vitals + Combo Pill -->
         <div class="flex items-start gap-gutter-sm pointer-events-auto">
-          <div class="relative w-24 h-20 rounded bg-dark-surface-container-lowest/90 border border-dark-primary overflow-hidden shrink-0">
+          <div class="relative w-24 h-20 rounded-md bg-dark-surface-container-lowest/95 border-2 border-dark-primary shadow-lg overflow-hidden shrink-0">
             <canvas id="minimap-canvas" width="96" height="80" class="w-full h-full block"></canvas>
+            <div class="pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2 border-dark-tertiary"></div>
+            <div class="pointer-events-none absolute bottom-0 right-0 w-2.5 h-2.5 border-b-2 border-r-2 border-dark-tertiary"></div>
           </div>
-          <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
+          <div class="flex flex-col gap-gutter-xs pt-gutter-xs bg-dark-surface-container/75 backdrop-blur-sm border border-dark-outline-variant/80 rounded-md px-2.5 py-1.5 shadow">
             <div class="flex items-center gap-gutter-xs">
-              <span id="hud-level-badge" class="px-1.5 py-0.5 rounded-sm bg-dark-primary/20 border border-dark-primary text-dark-primary font-mono text-[11px] tabular-nums">LV 01</span>
-              <span id="combo-pill" hidden class="px-1.5 py-0.5 rounded-sm bg-dark-tertiary-container text-dark-on-tertiary-container font-mono text-[11px] tabular-nums">2x COMBO</span>
+              <span id="hud-level-badge" class="px-1.5 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono font-semibold text-[11px] tabular-nums">LV 01</span>
+              <span id="combo-pill" hidden class="px-1.5 py-0.5 rounded-sm bg-dark-tertiary-container text-dark-on-tertiary-container font-mono font-semibold text-[11px] tabular-nums">2x COMBO</span>
             </div>
-            <div class="w-28 h-2.5 rounded-full bg-dark-surface-container-high border border-dark-outline-variant overflow-hidden">
+            <div class="w-28 h-2.5 rounded-full bg-dark-surface-container-lowest border border-dark-outline-variant overflow-hidden">
               <div id="hud-hp-bar" class="h-full w-4/5 bg-dark-secondary-container transition-all duration-state-change"></div>
             </div>
-            <div class="w-24 h-2 rounded-full bg-dark-surface-container-high border border-dark-outline-variant overflow-hidden">
+            <div class="w-24 h-2 rounded-full bg-dark-surface-container-lowest border border-dark-outline-variant overflow-hidden">
               <div id="hud-xp-bar" class="h-full w-1/4 bg-dark-primary transition-all duration-state-change"></div>
             </div>
           </div>
@@ -242,8 +649,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- MIDDLE HUD: Quest Tracker (Left) + Boss HP Bar & Thriller Banner (Center) -->
       <div class="flex items-start justify-between gap-gutter-md my-auto">
         <!-- Crystal Ruins Story Quest Tracker -->
-        <div id="quest-tracker" class="pointer-events-none w-56 rounded bg-dark-surface-container/85 border border-dark-outline-variant p-gutter-xs flex flex-col gap-1">
-          <div class="flex items-center justify-between border-b border-dark-outline-variant pb-1">
+        <div id="quest-tracker" class="pointer-events-none w-56 rounded-md bg-dark-surface-container/85 backdrop-blur-sm border border-dark-primary/50 p-gutter-xs flex flex-col gap-1 shadow-lg">
+          <div class="flex items-center justify-between border-b border-dark-outline-variant/80 pb-1">
             <span class="font-mono text-[11px] text-dark-tertiary tracking-wide">CRYSTAL RUINS</span>
             <span id="qt-progress" class="font-mono text-[11px] text-dark-primary tabular-nums">0/3</span>
           </div>
@@ -939,7 +1346,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   </div>
 
-  <script data-stitch-original-script="ef169a4e9d50ad1f===../../images/anime_hero_rig_sheet.jpg|||974a3f6d5d51b0f4===../../images/anime_world_overworld_16x9.jpg|||ca6cb5540841ef17===../../images/anime_boss_monster_16x9.jpg|||1ebe69f1a0d1640c===../../images/anime_pets_npc_sheet.jpg">
+  <script data-stitch-original-script="267c02addae88b23===../../images/anime_hero_rig_sheet.jpg|||974a3f6d5d51b0f4===../../images/anime_world_overworld_16x9.jpg|||ca6cb5540841ef17===../../images/anime_boss_monster_16x9.jpg|||1ebe69f1a0d1640c===../../images/anime_pets_npc_sheet.jpg">
     (function () {
       var shell = document.getElementById('game-shell');
       var startScreen = document.getElementById('start-screen');
@@ -950,7 +1357,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       // Preload Heroes, Monsters, Pets & World Art in memory so combat never stutters
       var preloadAssets = [
-        'https://lh3.googleusercontent.com/aida/ALJJyrDaRm8TJ29_YsXV3FJNEd7unp082SD7kBDR8YjGF1TwVKWt9Uvd7oUwE_tu0KFNPmLKnl71IgEVq3xFo3KL0FRC9_i6DRXy9oXaBq9FTibr4vkcl-Hb-allo1nYCPuLz_bo36uCbzW0d71sBqzs-MFI91X7oXhMPxNF0aLY_nYTT95i2oac99m__9sYWay9_z0TPll-sA1N-jJ8lHw-D-woCiHvNQa4hAeXfsYrVWdTp4fjmWjVRVvH1LKc9Rj_9Q',
+        'https://lh3.googleusercontent.com/aida/ALJJyrD_WUAG3LI-QXhdSfCvBpR1jRovte37JaUX5lAoBPgZGhzbU3n64l5E7N1v7MjIlKuwgSjFRYmJHBfH4mObB7vSzGFpmLDxMrNb49zHyk3nuu1Ph_uzgy3eucDDeUdLOlT3hSuknh5AlhB1E7o9Wn6S7GWrwNNM64wXyzIIU8CZ3cbisJC0W3wq-N67zHBHwwrLo6qxcIQW93pmOe3A6bg2xC4OChIVydjUC7WTkG6uTXJ13K3l8PBByYpZ33Vl6A',
         'https://lh3.googleusercontent.com/aida/ALJJyrDJ0z0804ZFxSEmpseMiHPhFByzX0xL6dJNmSjyXG_GmnO5iJV_50Nt-gMvpX7_giVakLl6FlglULkfkOiVMluLuP3wXmmCHR6l1bLBgN2K7kSv-DbTaG4LWn2WVd_qgi-de49h2EAbiea5UqlecrUK9weMLlZKQZK3dRUtiCSML01fP10xqOLTO_F8AwI9Lf_z_lA4yoar4k5EWgX18-ZAIiCFGSX3rdav4NWOj48Wd7d-EFJ04A2F06Wd9MvqMrKNqvf6',
         'https://lh3.googleusercontent.com/aida/ALJJyrD682jPN9VyUYh2falmWhbBmXVQMqV_p7-FQkfd4sNXCM-wwsEEmb6PR-eRo96IRTGyCiKFXx1vbwPg163k9NdYX4w3_bE9ptDL1MCngZJIVekguuY84ey_rGb9FCjQ9djPxNNeGaLc37x1BLM6aT6Obzqkl6bnNgigQaTh2y4L2vAi_xZqzTzo6DX7ha8Bg7xVeYXXP75YUMrfPNXfoGhfzKxIH1edk1Cr-KYR0i8t9Jm3mFPGXUUnyEJqzmikhCIn',
         'https://lh3.googleusercontent.com/aida/ALJJyrB7QNJBm_CUg83xcdmBTRJYYoeRs3J7SdUNg628j1AqAPc-Ic5wmk-pRR4LqNnQDkygHGfj5gEzBnN-psZGsk8Yc7Kb_0Fe1WSKw7nml_n1zCuS3xZu63A1WsZV0uu2PcxF4WyurExX6fTdpPgUV-IY8NGXvN8AvbzbrvBhQw-zmaiGAyfHZct9y_x4mU74h2ED6mgzr5ttod1mLeGCgDapCDud-Vs0lsfl7aR3hMLNBpZq1uquN--9jn8NY42dOg'
@@ -1674,10 +2081,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function resizeCanvas() {
         var w = shell.clientWidth || 1280;
         var h = shell.clientHeight || 720;
-        var scale = isLiteActive() ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.5);
+        var liteNow = isLiteActive();
+        var scale = liteNow ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.5);
         renderer.setPixelRatio(scale);
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
+        camera.far = liteNow ? 130 : 240;
         camera.updateProjectionMatrix();
       }
       resizeCanvas();
@@ -1717,7 +2126,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       // World state (1800 x 600 Open World)
-      var player = { x: 240, y: 390, vx: 0, vy: 0, z: 0, vz: 0, facing: 1, walkPhase: 0, attackTimer: 0, recoil: 0, skillBurst: 0, dashTimer: 0, dashCd: 0, hitFlash: 0, invuln: 0 };
+      var player = { x: 240, y: 390, vx: 0, vy: 0, z: 0, vz: 0, facing: 1, walkPhase: 0, moveSpeed: 0, attackTimer: 0, comboStep: 0, recoil: 0, skillBurst: 0, dashTimer: 0, dashCd: 0, hitFlash: 0, invuln: 0 };
       var playerStats = { lv: 1, xp: 25, maxXp: 100, hp: 100, maxHp: 100 };
       var comboCount = 0, comboTimer = 0;
       var shakeTimer = 0;
@@ -1737,8 +2146,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var particles = [];
       var floatingTexts = [];
       var sakuraPetals = [];
-      for (var sp = 0; sp < 14; sp++) {
-        sakuraPetals.push({ x: Math.random() * 1800, y: Math.random() * 480, vx: -0.6 - Math.random() * 0.6, vy: 0.5 + Math.random() * 0.6, s: 2.5 + Math.random() * 2.5 });
+      for (var sp = 0; sp < 28; sp++) {
+        sakuraPetals.push({ x: Math.random() * 1800, y: Math.random() * 520, vx: -0.75 - Math.random() * 0.7, vy: 0.45 + Math.random() * 0.65, s: 2.5 + Math.random() * 2.5, phase: Math.random() * Math.PI * 2 });
       }
       var clouds = [{ x: 120, y: 70, w: 140 }, { x: 520, y: 55, w: 190 }, { x: 840, y: 95, w: 120 }];
       var timeOfDay = 0.25;
@@ -2010,6 +2419,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (player.z === 0) player.vz = 9.5;
       });
       document.getElementById('btn-attack').addEventListener('click', function () {
+        player.comboStep = (player.comboStep % 3) + 1;
         player.attackTimer = 16;
       });
       document.getElementById('btn-skill-2').addEventListener('click', function () {
@@ -2081,7 +2491,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         if (Math.abs(mx) > 0.05 && player.dashTimer <= 0) player.facing = mx > 0 ? 1 : -1;
         if (len > 0.08 && player.dashTimer <= 0) player.yaw = Math.atan2(mx, my);
-        if (len > 0.08) player.walkPhase += 0.24 * dt; else player.walkPhase *= 0.78;
+        player.moveSpeed += (Math.min(1, len) - player.moveSpeed) * 0.22;
+        if (len > 0.08) player.walkPhase += (0.16 + Math.min(1, len) * 0.14) * dt; else player.walkPhase *= 0.78;
 
         // Smooth Jump
         if (player.z > 0 || player.vz !== 0) {
@@ -2114,12 +2525,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         // Clouds & Sakura Petals
         clouds.forEach(function (c) { c.x = (c.x + 0.25 * dt) % 1400; });
-        if (!isLiteActive()) {
-          sakuraPetals.forEach(function (sp) {
-            sp.x += sp.vx * dt;
-            sp.y += sp.vy * dt;
-            if (sp.y > 560 || sp.x < 0) { sp.x = Math.random() * WORLD_W; sp.y = 40; }
-          });
+        var petalLimit = isLiteActive() ? 10 : sakuraPetals.length;
+        for (var spi = 0; spi < petalLimit; spi++) {
+          var sp = sakuraPetals[spi];
+          sp.phase += 0.04 * dt;
+          sp.x += (sp.vx + Math.sin(sp.phase) * 0.35) * dt;
+          sp.y += sp.vy * dt;
+          if (sp.y > 560 || sp.x < 0) { sp.x = Math.random() * WORLD_W; sp.y = 30; }
         }
 
         // Exploration Discoveries (Hidden Cave, Ancient Ruins, Eastern Shrine, Elder Hana Dialogue)
@@ -2340,297 +2752,246 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function to3DZ(y) { return (y - 400) * 0.08; }
       function to3DY(z) { return z * 0.08; }
 
-      // Build Real 3D Anime Open World Scene
-      var hemiLight = new THREE.HemisphereLight(0x89ceff, 0x14533c, 0.95);
+      // Build Real 3D Cel-Shaded Anime Open World Scene (Modular Low-Poly + Frustum/Distance Culling)
+      var AM = AnimeModels.init(THREE);
+      var toonMat = AM.toonMat;
+      var addAnimeOutline = AM.addOutline;
+      var cullables = [];
+      function registerCull(obj, worldX) {
+        obj.traverse(function (ch) { ch.frustumCulled = true; });
+        cullables.push({ obj: obj, x: worldX });
+      }
+
+      var hemiLight = new THREE.HemisphereLight(0xa5f3fc, 0x166534, 1.05);
       scene.add(hemiLight);
-      var dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+      var dirLight = new THREE.DirectionalLight(0xfffbeb, 1.25);
       dirLight.position.set(18, 34, 22);
       scene.add(dirLight);
-      var ruinsLight = new THREE.PointLight(0xf43f5e, 1.6, 45);
+      var ruinsLight = new THREE.PointLight(0xf43f5e, 1.8, 45);
       ruinsLight.position.set(to3DX(980), 6, to3DZ(405));
       scene.add(ruinsLight);
 
-      // Emerald Meadow Ground & Stone Rim
-      var groundMat = new THREE.MeshLambertMaterial({ color: 0x1e7a52 });
-      var ground = new THREE.Mesh(new THREE.PlaneGeometry(165, 58), groundMat);
+      // Vibrant Anime Emerald Meadow Ground & Path Stripes
+      var ground = new THREE.Mesh(new THREE.PlaneGeometry(165, 58), toonMat(0x22c55e));
       ground.rotation.x = -Math.PI / 2;
       scene.add(ground);
 
-      var rimMat = new THREE.MeshLambertMaterial({ color: 0x6ee7b7 });
-      var rimTop = new THREE.Mesh(new THREE.BoxGeometry(144, 0.5, 0.6), rimMat);
-      rimTop.position.set(0, 0.25, to3DZ(242));
+      var meadowPath = new THREE.Mesh(new THREE.PlaneGeometry(144, 5.5), toonMat(0xfde68a));
+      meadowPath.rotation.x = -Math.PI / 2;
+      meadowPath.position.set(0, 0.02, to3DZ(398));
+      scene.add(meadowPath);
+
+      var rimMat = toonMat(0x6ee7b7);
+      var rimTop = new THREE.Mesh(new THREE.BoxGeometry(144, 0.55, 0.7), rimMat);
+      rimTop.position.set(0, 0.28, to3DZ(242));
       scene.add(rimTop);
       var rimBot = rimTop.clone();
-      rimBot.position.set(0, 0.25, to3DZ(582));
+      rimBot.position.set(0, 0.28, to3DZ(582));
       scene.add(rimBot);
 
-      // Sparkling 3D Crystal River & Arched Bridge
-      var riverMat = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
-      var river = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 58), riverMat);
+      // Sparkling 3D Anime Crystal River & Arched Bridge
+      var river = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 58), toonMat(0x0ea5e9));
       river.rotation.x = -Math.PI / 2;
       river.position.set(to3DX(495), 0.03, 0);
       scene.add(river);
 
-      var bridge = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.55, 5.4), new THREE.MeshLambertMaterial({ color: 0x92400e }));
-      bridge.position.set(to3DX(495), 0.28, to3DZ(397));
+      var bridge = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.6, 5.6), toonMat(0xb45309));
+      bridge.position.set(to3DX(495), 0.3, to3DZ(397));
+      addAnimeOutline(bridge, 1.03);
       scene.add(bridge);
-      var railMat = new THREE.MeshLambertMaterial({ color: 0xfde68a });
-      var rail1 = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.35, 0.25), railMat);
-      rail1.position.set(to3DX(495), 0.72, to3DZ(366));
+      var railMat = toonMat(0xfef08a);
+      var rail1 = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.4, 0.28), railMat);
+      rail1.position.set(to3DX(495), 0.76, to3DZ(366));
       scene.add(rail1);
       var rail2 = rail1.clone();
       rail2.position.z = to3DZ(428);
       scene.add(rail2);
 
-      // 3D Anime Village Guild Hall
-      var guildGroup = new THREE.Group();
+      // 3D Anime Village Guild Hall (Ghar Model)
+      var guildGroup = AM.createHouseModel();
       guildGroup.position.set(to3DX(155), 0, to3DZ(298));
-      var gBody = new THREE.Mesh(new THREE.BoxGeometry(10.4, 4.6, 6.8), new THREE.MeshLambertMaterial({ color: 0xfef3c7 }));
-      gBody.position.y = 2.3;
-      guildGroup.add(gBody);
-      var gRoof = new THREE.Mesh(new THREE.ConeGeometry(7.8, 2.8, 4), new THREE.MeshLambertMaterial({ color: 0xbe123c }));
-      gRoof.rotation.y = Math.PI / 4;
-      gRoof.position.y = 5.9;
-      guildGroup.add(gRoof);
-      var gDoor = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.8, 0.3), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
-      gDoor.position.set(0, 1.4, 3.45);
-      guildGroup.add(gDoor);
       scene.add(guildGroup);
+      registerCull(guildGroup, to3DX(155));
 
       // Secret Sakura Cave (Left side)
       var caveGroup = new THREE.Group();
       caveGroup.position.set(to3DX(76), 0, to3DZ(475));
-      var caveRock = new THREE.Mesh(new THREE.DodecahedronGeometry(3.2, 0), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+      var caveRock = new THREE.Mesh(new THREE.DodecahedronGeometry(3.2, 0), toonMat(0x475569));
       caveRock.position.y = 1.6;
+      addAnimeOutline(caveRock, 1.05);
       caveGroup.add(caveRock);
-      var caveGlow = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      var caveGlow = new THREE.Mesh(new THREE.OctahedronGeometry(0.7, 0), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
       caveGlow.position.set(0, 1.4, 2.3);
+      addAnimeOutline(caveGlow, 1.12);
       caveGroup.add(caveGlow);
       scene.add(caveGroup);
+      registerCull(caveGroup, to3DX(76));
 
       // Eastern Sakura Torii Shrine
       var torii = new THREE.Group();
       torii.position.set(to3DX(1322), 0, to3DZ(290));
-      var toriiMat = new THREE.MeshLambertMaterial({ color: 0xbe123c });
-      var tP1 = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 5.8, 8), toriiMat);
+      var toriiMat = toonMat(0xe11d48);
+      var tP1 = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 5.8, 6), toriiMat);
       tP1.position.set(-2.3, 2.9, 0);
-      var tP2 = tP1.clone(); tP2.position.x = 2.3;
-      var tTop = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.55, 0.8), toriiMat);
+      addAnimeOutline(tP1, 1.07);
+      var tP2 = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 5.8, 6), toriiMat);
+      tP2.position.set(2.3, 2.9, 0);
+      addAnimeOutline(tP2, 1.07);
+      var tTop = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.6, 0.85), toriiMat);
       tTop.position.y = 5.8;
-      var tMid = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.4, 0.5), new THREE.MeshLambertMaterial({ color: 0xfbbf24 }));
+      addAnimeOutline(tTop, 1.04);
+      var tMid = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.42, 0.55), toonMat(0xfbbf24));
       tMid.position.y = 4.6;
-      var shrineOrb = new THREE.Mesh(new THREE.SphereGeometry(0.65, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf472b6 }));
+      var shrineOrb = new THREE.Mesh(new THREE.SphereGeometry(0.68, 8, 8), new THREE.MeshBasicMaterial({ color: 0xf472b6 }));
       shrineOrb.position.set(0, 1.6, 0);
+      addAnimeOutline(shrineOrb, 1.1);
       torii.add(tP1, tP2, tTop, tMid, shrineOrb);
       scene.add(torii);
+      registerCull(torii, to3DX(1322));
 
       // Crystal Ruins Zone (Dark Floor, Rune Circle, 4 Broken Pillars + Torches)
-      var ruinsFloor = new THREE.Mesh(new THREE.PlaneGeometry(32, 26), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
+      var ruinsFloor = new THREE.Mesh(new THREE.PlaneGeometry(32, 26), toonMat(0x1e1b4b));
       ruinsFloor.rotation.x = -Math.PI / 2;
       ruinsFloor.position.set(to3DX(980), 0.04, to3DZ(412));
       scene.add(ruinsFloor);
+      registerCull(ruinsFloor, to3DX(980));
 
-      var runeRing1 = new THREE.Mesh(new THREE.RingGeometry(4.6, 5.1, 32), new THREE.MeshBasicMaterial({ color: 0xa855f7, side: THREE.DoubleSide }));
+      var runeRing1 = new THREE.Mesh(new THREE.RingGeometry(4.6, 5.1, 24), new THREE.MeshBasicMaterial({ color: 0xa855f7, side: THREE.DoubleSide }));
       runeRing1.rotation.x = -Math.PI / 2;
       runeRing1.position.set(to3DX(980), 0.07, to3DZ(405));
       scene.add(runeRing1);
-      var runeRing2 = new THREE.Mesh(new THREE.RingGeometry(2.9, 3.2, 24), new THREE.MeshBasicMaterial({ color: 0x89ceff, side: THREE.DoubleSide }));
+      registerCull(runeRing1, to3DX(980));
+      var runeRing2 = new THREE.Mesh(new THREE.RingGeometry(2.9, 3.2, 20), new THREE.MeshBasicMaterial({ color: 0x89ceff, side: THREE.DoubleSide }));
       runeRing2.rotation.x = -Math.PI / 2;
       runeRing2.position.set(to3DX(980), 0.07, to3DZ(405));
       scene.add(runeRing2);
+      registerCull(runeRing2, to3DX(980));
 
       var torchFlames = [];
       [[795, 290, 5.2], [895, 285, 4.6], [1055, 288, 5.0], [1148, 295, 4.2]].forEach(function (pl) {
-        var pil = new THREE.Mesh(new THREE.BoxGeometry(1.6, pl[2], 1.6), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+        var pil = new THREE.Mesh(new THREE.BoxGeometry(1.6, pl[2], 1.6), toonMat(0x475569));
         pil.position.set(to3DX(pl[0]), pl[2] / 2, to3DZ(pl[1]));
+        addAnimeOutline(pil, 1.05);
         scene.add(pil);
-        var flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+        registerCull(pil, to3DX(pl[0]));
+        var flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.48, 0), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
         flame.position.set(to3DX(pl[0]), pl[2] + 0.55, to3DZ(pl[1]));
         scene.add(flame);
+        registerCull(flame, to3DX(pl[0]));
         torchFlames.push(flame);
       });
 
-      // Distant 3D Anime Mountains + Peak Pagoda + Red Moon
-      var mtnMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+      // Distant 3D Anime Snow-Capped Mountains (Pahad Model) + Fluffy Cel Clouds + Red Moon
       [-52, -26, 0, 28, 56].forEach(function (mxPos, idx) {
         var hM = 14 + (idx % 2) * 8;
-        var mtn = new THREE.Mesh(new THREE.ConeGeometry(16, hM, 5), mtnMat);
-        mtn.position.set(mxPos, hM / 2 - 0.5, -34);
+        var mtn = AM.createMountainModel(hM);
+        mtn.position.set(mxPos, 0, -34);
         scene.add(mtn);
+        registerCull(mtn, mxPos);
       });
-      var redMoon = new THREE.Mesh(new THREE.SphereGeometry(4.2, 16, 16), new THREE.MeshBasicMaterial({ color: 0xe11d48 }));
+      var animeCloudMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+      var cloud3DMeshes = clouds.map(function (c, idx) {
+        var cg = new THREE.Group();
+        var c1 = new THREE.Mesh(new THREE.SphereGeometry(2.4, 7, 6), animeCloudMat);
+        var c2 = new THREE.Mesh(new THREE.SphereGeometry(1.8, 7, 6), animeCloudMat); c2.position.set(-2.1, -0.3, 0);
+        var c3 = new THREE.Mesh(new THREE.SphereGeometry(1.7, 7, 6), animeCloudMat); c3.position.set(2.1, -0.4, 0);
+        cg.add(c1, c2, c3);
+        cg.position.set(to3DX(c.x), 18 + (idx % 2) * 3, -28);
+        scene.add(cg);
+        return cg;
+      });
+      var redMoon = new THREE.Mesh(new THREE.SphereGeometry(4.2, 12, 12), new THREE.MeshBasicMaterial({ color: 0xe11d48 }));
       redMoon.position.set(16, 22, -46);
       redMoon.visible = false;
       scene.add(redMoon);
 
-      // 3D Swaying Sakura & Emerald Trees
+      // 3D Swaying Anime Sakura & Emerald Trees (Ped Model)
       var treeTops = [];
-      var trunkMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
       [330, 740, 860, 1120, 1480, 1640].forEach(function (tx, i) {
         var ty = 290 + (i % 2) * 140;
-        var tg = new THREE.Group();
-        tg.position.set(to3DX(tx), 0, to3DZ(ty));
-        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 2.8, 7), trunkMat);
-        trunk.position.y = 1.4;
-        var crown = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1, 1), new THREE.MeshLambertMaterial({ color: i % 2 === 0 ? 0xf472b6 : 0x34d399 }));
-        crown.position.y = 3.6;
-        tg.add(trunk, crown);
-        scene.add(tg);
-        treeTops.push(crown);
+        var treeRig = AM.createTreeModel(i % 2 === 0);
+        treeRig.group.position.set(to3DX(tx), 0, to3DZ(ty));
+        scene.add(treeRig.group);
+        registerCull(treeRig.group, to3DX(tx));
+        treeTops.push(treeRig.crown);
       });
 
-      // 3D Elemental Crystals (Fire, Water, Storm)
+      // 3D Elemental Crystals (Fire, Water, Storm) with Black Outlines
       var crystalMeshes = ruinsCrystals.map(function (cr) {
-        var cm = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), new THREE.MeshBasicMaterial({ color: cr.color }));
+        var cm = new THREE.Mesh(new THREE.OctahedronGeometry(0.78, 0), new THREE.MeshBasicMaterial({ color: cr.color }));
         cm.position.set(to3DX(cr.x), 1.3, to3DZ(cr.y));
+        addAnimeOutline(cm, 1.12);
         scene.add(cm);
         return cm;
       });
 
       // 3D Treasure Chests + Boss Reward Chest
       var chestMeshes = worldChests.map(function (ch) {
-        var box = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.0, 1.1), new THREE.MeshLambertMaterial({ color: 0xf59e0b }));
+        var box = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.0, 1.1), toonMat(0xf59e0b));
         box.position.set(to3DX(ch.x), 0.5, to3DZ(ch.y));
+        addAnimeOutline(box, 1.07);
         scene.add(box);
         return box;
       });
-      var bossChest3D = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.4, 1.5), new THREE.MeshLambertMaterial({ color: 0xfbbf24 }));
+      var bossChest3D = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.4, 1.5), toonMat(0xfbbf24));
       bossChest3D.position.set(to3DX(980), 0.7, to3DZ(405));
+      addAnimeOutline(bossChest3D, 1.07);
       bossChest3D.visible = false;
       scene.add(bossChest3D);
 
       // Night-only Chest & Wisp
-      var nightChest3D = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 1.2), new THREE.MeshLambertMaterial({ color: 0xfbbf24 }));
+      var nightChest3D = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 1.2), toonMat(0xfbbf24));
       nightChest3D.position.set(to3DX(620), 0.55, to3DZ(440));
+      addAnimeOutline(nightChest3D, 1.07);
       nightChest3D.visible = false;
       scene.add(nightChest3D);
       var nightWisp3D = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 10), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
       nightWisp3D.position.set(to3DX(710), 1.2, to3DZ(410));
+      addAnimeOutline(nightWisp3D, 1.1);
       nightWisp3D.visible = false;
       scene.add(nightWisp3D);
 
-      // Articulated 3D Anime Hero & NPC Factory (Full Haath-Pair Swing + Katana + Cape)
-      function create3DHero(opts) {
-        var g = new THREE.Group();
-        var shadow = new THREE.Mesh(new THREE.CircleGeometry(1.1, 14), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 }));
-        shadow.rotation.x = -Math.PI / 2;
-        shadow.position.y = 0.05;
-        g.add(shadow);
+      // Instantiate Modular Low-Poly Anime 3D Models (Hero, NPC, Pet, Monsters, Boss)
+      var hero3D = AM.createHeroModel({ outfit: heroLook.outfit, hair: heroLook.hair, eye: heroLook.eye, crystal: heroLook.crystalColor });
+      scene.add(hero3D.group);
 
-        var body = new THREE.Group();
-        g.add(body);
+      var elder3D = AM.createNPCModel({ outfit: '#fbbf24', hair: '#f472b6', eye: '#f59e0b', crystal: '#fbbf24' });
+      scene.add(elder3D.group);
+      var questExclaim = elder3D.questExclaim;
+      registerCull(elder3D.group, to3DX(npc.x));
 
-        var legMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
-        var leftLegPivot = new THREE.Group(); leftLegPivot.position.set(-0.34, 1.1, 0);
-        var lLeg = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.1, 0.42), legMat); lLeg.position.y = -0.55;
-        leftLegPivot.add(lLeg);
-        var rightLegPivot = new THREE.Group(); rightLegPivot.position.set(0.34, 1.1, 0);
-        var rLeg = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.1, 0.42), legMat); rLeg.position.y = -0.55;
-        rightLegPivot.add(rLeg);
-        body.add(leftLegPivot, rightLegPivot);
-
-        var torsoMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
-        var torso = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.35, 0.62), torsoMat);
-        torso.position.y = 1.8;
-        body.add(torso);
-
-        var outfitMat = new THREE.MeshLambertMaterial({ color: opts.outfit || '#38bdf8' });
-        var vest = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.9, 0.68), outfitMat);
-        vest.position.y = 1.85;
-        body.add(vest);
-
-        var capeMat = new THREE.MeshLambertMaterial({ color: opts.outfit || '#38bdf8', side: THREE.DoubleSide });
-        var cape = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.45, 0.12), capeMat);
-        cape.position.set(0, 1.65, -0.45);
-        cape.rotation.x = 0.22;
-        body.add(cape);
-
-        var skinMat = new THREE.MeshLambertMaterial({ color: 0xfde6d8 });
-        var leftArmPivot = new THREE.Group(); leftArmPivot.position.set(-0.74, 2.3, 0);
-        var lArm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.05, 0.34), skinMat); lArm.position.y = -0.48;
-        leftArmPivot.add(lArm);
-
-        var rightArmPivot = new THREE.Group(); rightArmPivot.position.set(0.74, 2.3, 0);
-        var rArm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.05, 0.34), skinMat); rArm.position.y = -0.48;
-        rightArmPivot.add(rArm);
-
-        var bladeMat = new THREE.MeshBasicMaterial({ color: opts.crystal || '#89ceff' });
-        var sword = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.9, 0.22), bladeMat);
-        sword.position.set(0, -0.95, 0.85);
-        sword.rotation.x = Math.PI / 2.2;
-        rightArmPivot.add(sword);
-        body.add(leftArmPivot, rightArmPivot);
-
-        var head = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 12), skinMat);
-        head.position.y = 2.95;
-        body.add(head);
-
-        var eyeMat = new THREE.MeshBasicMaterial({ color: opts.eye || '#0ea5e9' });
-        var eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.1), eyeMat);
-        eyeL.position.set(-0.22, 2.95, 0.57);
-        var eyeR = eyeL.clone(); eyeR.position.x = 0.22;
-        body.add(eyeL, eyeR);
-
-        var hairMat = new THREE.MeshLambertMaterial({ color: opts.hair || '#1e3a8a' });
-        var hair = new THREE.Mesh(new THREE.ConeGeometry(0.76, 0.95, 6), hairMat);
-        hair.position.set(0, 3.35, -0.05);
-        body.add(hair);
-
-        var slashArc = new THREE.Mesh(
-          new THREE.RingGeometry(1.4, 2.4, 16, 1, -0.8, 1.6),
-          new THREE.MeshBasicMaterial({ color: opts.crystal || '#89ceff', side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+      // Dash Afterimage Ghost Pool (Skipped in Lite Mode)
+      var dashGhostPool = [];
+      for (var dg = 0; dg < 3; dg++) {
+        var gm = new THREE.Mesh(
+          new THREE.BoxGeometry(1.0, 2.6, 0.65),
+          new THREE.MeshBasicMaterial({ color: 0x89ceff, transparent: true, opacity: 0.32 })
         );
-        slashArc.rotation.x = -Math.PI / 2;
-        slashArc.position.set(0, 1.6, 1.1);
-        slashArc.visible = false;
-        g.add(slashArc);
-
-        scene.add(g);
-        return {
-          group: g, body: body, shadow: shadow,
-          leftLeg: leftLegPivot, rightLeg: rightLegPivot,
-          leftArm: leftArmPivot, rightArm: rightArmPivot,
-          cape: cape, slashArc: slashArc,
-          outfitMat: outfitMat, capeMat: capeMat, hairMat: hairMat, eyeMat: eyeMat, bladeMat: bladeMat
-        };
+        gm.visible = false;
+        scene.add(gm);
+        dashGhostPool.push({ mesh: gm, life: 0 });
       }
 
-      var hero3D = create3DHero({ outfit: heroLook.outfit, hair: heroLook.hair, eye: heroLook.eye, crystal: heroLook.crystalColor });
-      var elder3D = create3DHero({ outfit: '#fbbf24', hair: '#f472b6', eye: '#f59e0b', crystal: '#fbbf24' });
-      var questExclaim = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.9, 6), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
-      questExclaim.rotation.x = Math.PI;
-      questExclaim.position.y = 4.4;
-      elder3D.group.add(questExclaim);
-
-      // 3D Evolving Kitsune Pet
-      var pet3D = new THREE.Group();
-      var petBody = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 10), new THREE.MeshLambertMaterial({ color: 0xf472b6 }));
-      var petEar1 = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.5, 4), new THREE.MeshLambertMaterial({ color: 0xf472b6 }));
-      petEar1.position.set(-0.28, 0.55, 0);
-      var petEar2 = petEar1.clone(); petEar2.position.x = 0.28;
-      pet3D.add(petBody, petEar1, petEar2);
+      // 3D Evolving Anime Kitsune Pet (Articulated Ears + Wagging Tail)
+      var petRig = AM.createPetModel();
+      var pet3D = petRig.group;
+      var petBodyMat = petRig.bodyMat;
       scene.add(pet3D);
 
-      // 3D Roaming Monsters
+      // 3D Roaming Anime Monsters (Type-Specific Models)
       var monsterMeshes = monsters.map(function (m) {
-        var mg = new THREE.Group();
-        var sc = m.r * 0.085;
-        var mBody = new THREE.Mesh(new THREE.SphereGeometry(sc, 10, 10), new THREE.MeshLambertMaterial({ color: m.color }));
-        mBody.position.y = sc;
-        var mEye1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.1), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-        mEye1.position.set(-0.26, sc + 0.1, sc * 0.88);
-        var mEye2 = mEye1.clone(); mEye2.position.x = 0.26;
-        mg.add(mBody, mEye1, mEye2);
-        scene.add(mg);
-        return { group: mg, mat: mBody.material, origColor: m.color };
+        var rig = AM.createMonsterModel(m);
+        scene.add(rig.group);
+        return rig;
       });
 
       // 3D Shadow Wave Pool & Shadow Guardian Boss
       var waveMeshes = [];
       for (var wm = 0; wm < 3; wm++) {
         var wg = new THREE.Group();
-        var wBody = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), new THREE.MeshLambertMaterial({ color: 0x4c1d95 }));
+        var wBody = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), toonMat(0x4c1d95));
         wBody.position.y = 1.25;
+        addAnimeOutline(wBody, 1.08);
         var wEye = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.22, 0.2), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
         wEye.position.set(0, 1.35, 0.95);
         wg.add(wBody, wEye);
@@ -2639,14 +3000,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         waveMeshes.push({ group: wg, mat: wBody.material });
       }
 
-      var boss3D = new THREE.Group();
-      var bossBodyMat = new THREE.MeshLambertMaterial({ color: 0x1e1b4b });
-      var bossBody = new THREE.Mesh(new THREE.DodecahedronGeometry(2.2, 0), bossBodyMat);
-      bossBody.position.y = 2.4;
-      var bossHorn1 = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.4, 5), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
-      bossHorn1.position.set(-1.1, 4.3, 0);
-      var bossHorn2 = bossHorn1.clone(); bossHorn2.position.x = 1.1;
-      boss3D.add(bossBody, bossHorn1, bossHorn2);
+      var bossRig = AM.createBossModel();
+      var boss3D = bossRig.group;
+      var bossBodyMat = bossRig.bodyMat;
       boss3D.visible = false;
       scene.add(boss3D);
 
@@ -2726,16 +3082,65 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var targetYaw = typeof player.yaw === 'number' ? player.yaw : (player.facing > 0 ? Math.PI / 2 : -Math.PI / 2);
         hero3D.group.rotation.y += (targetYaw - hero3D.group.rotation.y) * 0.22;
 
-        var legSwing = Math.sin(player.walkPhase) * 0.85;
-        var armSwing = Math.sin(player.walkPhase) * 0.72;
-        hero3D.leftLeg.rotation.x = player.z > 2 ? -0.45 : legSwing;
-        hero3D.rightLeg.rotation.x = player.z > 2 ? 0.35 : -legSwing;
-        hero3D.leftArm.rotation.x = -armSwing;
-        hero3D.rightArm.rotation.x = player.attackTimer > 0 ? -1.8 + Math.sin(player.attackTimer * 0.4) * 1.1 : armSwing;
-        hero3D.body.position.y = Math.abs(Math.sin(player.walkPhase)) * 0.14;
-        hero3D.cape.rotation.x = 0.22 + Math.abs(legSwing) * 0.35 + (player.dashTimer > 0 ? 0.5 : 0);
+        var spd = player.moveSpeed;
+        var windWave = Math.sin(nowMs / 170);
+        var legSwing = Math.sin(player.walkPhase) * (0.45 + spd * 0.55);
+        var armSwing = Math.sin(player.walkPhase) * (0.4 + spd * 0.5);
+        var isJumping = player.z > 2;
+        var isDashing = player.dashTimer > 0;
+
+        // Smooth Walk / Run / Jump / Dash Body Lean & Limbs
+        hero3D.leftLeg.rotation.x = isDashing ? 0.55 : (isJumping ? -0.65 : legSwing);
+        hero3D.rightLeg.rotation.x = isDashing ? -0.45 : (isJumping ? 0.45 : -legSwing);
+        hero3D.leftArm.rotation.x = isDashing ? 0.85 : (isJumping ? -1.05 : -armSwing);
+        hero3D.leftArm.rotation.z = isJumping ? -0.35 : -0.08;
+
+        // 3-Hit Anime Katana Combo Animation
+        if (player.attackTimer > 0) {
+          var atkProg = (16 - player.attackTimer) / 16;
+          if (player.comboStep === 1) {
+            hero3D.rightArm.rotation.x = -1.6 + atkProg * 2.2;
+            hero3D.rightArm.rotation.z = 0.5 - atkProg * 1.1;
+            hero3D.slashArc.rotation.z = -0.3 + atkProg * 1.8;
+          } else if (player.comboStep === 2) {
+            hero3D.rightArm.rotation.x = 0.6 - atkProg * 2.4;
+            hero3D.rightArm.rotation.z = -0.6 + atkProg * 1.2;
+            hero3D.slashArc.rotation.z = 1.4 - atkProg * 2.0;
+          } else {
+            hero3D.rightArm.rotation.x = -2.2 + atkProg * 2.8;
+            hero3D.rightArm.rotation.z = 0.15;
+            hero3D.slashArc.rotation.z = atkProg * Math.PI * 1.5;
+          }
+        } else {
+          hero3D.rightArm.rotation.x = isDashing ? 0.9 : (isJumping ? -0.9 : armSwing);
+          hero3D.rightArm.rotation.z = isJumping ? 0.35 : 0.08;
+        }
+
+        // Body Lean, Bounce & Wind-Blown 2-Segment Cape + Spiky Hair Tails
+        hero3D.body.rotation.x = isDashing ? 0.38 : (spd * 0.18);
+        hero3D.body.position.y = isJumping ? 0 : (Math.abs(Math.sin(player.walkPhase)) * (0.06 + spd * 0.12) + Math.sin(nowMs / 400) * 0.03);
+        hero3D.cape.rotation.x = 0.18 + spd * 0.45 + (isJumping ? 0.32 : 0) + (isDashing ? 0.72 : 0) + windWave * 0.08;
+        hero3D.capeLower.rotation.x = 0.14 + spd * 0.35 + (isDashing ? 0.4 : 0) - Math.cos(nowMs / 150) * 0.12;
+        hero3D.hairTail.rotation.x = spd * 0.35 + (isDashing ? 0.55 : 0) + windWave * 0.1;
         hero3D.slashArc.visible = player.attackTimer > 0;
-        if (player.attackTimer > 0) hero3D.slashArc.rotation.z = (16 - player.attackTimer) * 0.25;
+        if (player.attackTimer > 0) hero3D.slashArc.scale.setScalar(player.comboStep === 3 ? 1.25 : 1.0);
+
+        // Dash Afterimage Trail (Auto/Ultra)
+        if (isDashing && !lite && player.dashTimer % 3 === 0) {
+          var slot = dashGhostPool.find(function (d) { return d.life <= 0; }) || dashGhostPool[0];
+          slot.mesh.position.set(hx, hy + 1.4, hz);
+          slot.mesh.rotation.y = hero3D.group.rotation.y;
+          slot.mesh.material.color.set(heroLook.crystalColor);
+          slot.mesh.visible = true;
+          slot.life = 10;
+        }
+        dashGhostPool.forEach(function (d) {
+          if (d.life > 0) {
+            d.life--;
+            d.mesh.material.opacity = (d.life / 10) * 0.35;
+            if (d.life <= 0) d.mesh.visible = false;
+          }
+        });
 
         // 3rd-Person Smooth Camera Follow Behind Hero
         var camDist = cameraMode === '3d' ? 13.5 : 19.5;
@@ -2747,21 +3152,36 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         camera.position.z += (hz + camDist - camera.position.z) * 0.12;
         camera.lookAt(hx, hy + 1.6, hz - 1.2);
 
+        // Offscreen Distance Culling (Skip rendering props/trees/mountains far from camera)
+        var cullDist = lite ? 38 : 65;
+        for (var ci = 0; ci < cullables.length; ci++) {
+          var cItem = cullables[ci];
+          cItem.obj.visible = Math.abs(cItem.x - hx) < cullDist;
+        }
+
         // Sync Elder Hana NPC & Quest '!' Marker
         elder3D.group.position.set(to3DX(npc.x), 0, to3DZ(npc.y));
         elder3D.group.rotation.y = npc.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
         elder3D.leftLeg.rotation.x = Math.sin(npc.phase) * 0.5;
         elder3D.rightLeg.rotation.x = -Math.sin(npc.phase) * 0.5;
+        elder3D.leftArm.rotation.x = 0.25 + Math.sin(npc.phase) * 0.12;
+        elder3D.cape.rotation.x = 0.18 + windWave * 0.08;
+        elder3D.hairTail.rotation.x = windWave * 0.1;
         questExclaim.visible = !ruinsQuest.talkedToElder;
-        questExclaim.position.y = 4.4 + Math.sin(nowMs / 220) * 0.25;
+        questExclaim.position.y = 4.65 + Math.sin(nowMs / 220) * 0.25;
 
-        // Sync Evolving 3D Pet
+        // Sync Evolving 3D Anime Kitsune Pet
         pet3D.position.set(hx - Math.sin(targetYaw) * 2.1, hy + 1.0 + Math.sin(nowMs / 260) * 0.28, hz - Math.cos(targetYaw) * 2.1);
+        pet3D.rotation.y += (targetYaw - pet3D.rotation.y) * 0.18;
         var pScale = 0.75 + petStage * 0.2;
         pet3D.scale.set(pScale, pScale, pScale);
-        petBody.material.color.set(petStage === 3 ? '#fef08a' : '#f472b6');
+        petBodyMat.color.set(petStage === 3 ? '#fef08a' : '#f472b6');
+        petRig.tailPivot.rotation.y = Math.sin(nowMs / 120) * 0.55;
 
-        // Sync Trees, Torches, Rune Circle, Crystals & Chests
+        // Sync Clouds, Trees, Torches, Rune Circle, Crystals & Chests
+        cloud3DMeshes.forEach(function (cg, idx) {
+          cg.position.x = to3DX(clouds[idx].x);
+        });
         var sway = Math.sin(nowMs / 500) * 0.15;
         treeTops.forEach(function (c) { c.position.x = sway; });
         torchFlames.forEach(function (f, idx) {
@@ -2791,10 +3211,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         // Sync Roaming Monsters, Shadow Wave Monsters & Shadow Guardian Boss
         monsters.forEach(function (m, idx) {
           var mm = monsterMeshes[idx];
-          mm.group.visible = m.respawn <= 0;
-          if (m.respawn <= 0) {
-            mm.group.position.set(to3DX(m.x), Math.abs(Math.sin(nowMs / 220 + m.baseX)) * 0.3, to3DZ(m.y));
+          var mx3 = to3DX(m.x);
+          mm.group.visible = m.respawn <= 0 && Math.abs(mx3 - hx) < cullDist;
+          if (mm.group.visible) {
+            mm.group.position.set(mx3, Math.abs(Math.sin(nowMs / 220 + m.baseX)) * 0.3, to3DZ(m.y));
             mm.mat.color.set(m.hitFlash > 0 ? '#ffffff' : mm.origColor);
+            if (mm.body) {
+              var sq = 1 + Math.sin(nowMs / 180 + m.baseX) * 0.08;
+              mm.body.scale.set(sq, 2 - sq, sq);
+            }
           }
         });
         waveMeshes.forEach(function (wm, idx) {
@@ -2810,13 +3235,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           boss3D.position.set(to3DX(shadowBoss.x), Math.sin(nowMs / 200) * 0.35, to3DZ(shadowBoss.y));
           boss3D.rotation.y += 0.03;
           bossBodyMat.color.set(shadowBoss.hitFlash > 0 ? '#ffffff' : (shadowBoss.phase === 2 ? '#881337' : '#1e1b4b'));
+          bossRig.armL.rotation.x = Math.sin(nowMs / 240) * 0.45;
+          bossRig.armR.rotation.x = -Math.sin(nowMs / 240) * 0.45;
+          bossRig.halo.rotation.z = nowMs / 400;
         }
         bossSlamRing.visible = shadowBoss.active && shadowBoss.slamState === 'windup';
         if (bossSlamRing.visible) {
           bossSlamRing.position.set(to3DX(shadowBoss.slamX), 0.1, to3DZ(shadowBoss.slamY));
         }
 
-        // Sync Skill Magic Circle, Projectiles & Sakura Petals
+        // Sync Skill Magic Circle, Projectiles & Falling Sakura Petals (Culled Offscreen)
         skillRing3D.visible = player.skillBurst > 0;
         if (player.skillBurst > 0) {
           skillRing3D.position.set(hx, 0.12, hz);
@@ -2831,11 +3259,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             bm.material.color.set(heroLook.crystalColor);
           }
         });
+        var pLimit = lite ? 10 : petalMeshes.length;
         petalMeshes.forEach(function (pm, idx) {
-          pm.visible = !lite;
-          if (!lite) {
-            var sp = sakuraPetals[idx];
-            pm.position.set(to3DX(sp.x), 4.5 - (sp.y / 600) * 4.2, to3DZ(300 + (idx % 6) * 45));
+          var sp = sakuraPetals[idx];
+          var px3 = to3DX(sp.x);
+          pm.visible = idx < pLimit && Math.abs(px3 - hx) < 32;
+          if (pm.visible) {
+            pm.position.set(px3, 5.2 - (sp.y / 600) * 4.8, to3DZ(270 + (idx % 7) * 42));
             pm.rotation.x += 0.04;
             pm.rotation.y += 0.03;
           }
