@@ -703,6 +703,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button type="button" data-gfx="ultra" class="px-2.5 py-1 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant">Ultra</button>
           </div>
         </div>
+
+        <!-- Screen Shake Settings Toggle -->
+        <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-dark-on-surface">Screen Shake</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant">Combat impact &amp; boss slam camera shake</span>
+          </div>
+          <button type="button" id="btn-toggle-shake" class="px-3 py-1 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm">ON</button>
+        </div>
       </div>
     </div>
 
@@ -3069,12 +3078,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }, { passive: false });
 
       // World state (1800 x 600 Open World)
-      var player = { x: 240, y: 390, vx: 0, vy: 0, z: 0, vz: 0, facing: 1, walkPhase: 0, moveSpeed: 0, attackTimer: 0, comboStep: 0, recoil: 0, skillBurst: 0, dashTimer: 0, dashCd: 0, hitFlash: 0, invuln: 0 };
+      var player = { x: 240, y: 390, vx: 0, vy: 0, z: 0, vz: 0, kbx: 0, kby: 0, facing: 1, walkPhase: 0, moveSpeed: 0, attackTimer: 0, comboStep: 0, comboResetTimer: 0, recoil: 0, skillBurst: 0, dashTimer: 0, dashCd: 0, hitFlash: 0, invuln: 0, wasInAir: false, squashTimer: 0, deathTimer: 0 };
       var playerStats = { lv: 1, xp: 25, maxXp: 100, hp: 100, maxHp: 100 };
       var coins = 100;
       var gameOverActive = false;
       var comboCount = 0, comboTimer = 0;
       var shakeTimer = 0;
+      var hitStopTimer = 0;
+      var screenShakeEnabled = true;
       var npc = { x: 185, y: 375, dir: 1, phase: 0 };
       var worldChests = [
         { id: 'c1', x: 78, y: 492, reward: 'Free Starter Crystal + 50 CRYS', opened: false },
@@ -3082,9 +3093,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         { id: 'c3', x: 850, y: 350, reward: 'Ruins Key + 80 CRYS', opened: false }
       ];
       var monsters = [
-        { name: 'Emerald Slime', x: 350, y: 455, baseX: 350, dir: 1, color: '#34d399', r: 13, hp: 2, maxHp: 2, respawn: 0, hitFlash: 0 },
-        { name: 'Moss Golem', x: 660, y: 350, baseX: 660, dir: -1, color: '#64748b', r: 17, hp: 3, maxHp: 3, respawn: 0, hitFlash: 0 },
-        { name: 'Sakura Ronin', x: 1320, y: 380, baseX: 1320, dir: -1, color: '#f43f5e', r: 19, hp: 5, maxHp: 5, respawn: 0, elite: true, hitFlash: 0 }
+        { name: 'Emerald Slime', x: 350, y: 455, baseX: 350, dir: 1, color: '#34d399', r: 13, hp: 2, maxHp: 2, respawn: 0, hitFlash: 0, atkState: 'idle', windupTimer: 0, atkCd: 45, kbx: 0, kby: 0 },
+        { name: 'Moss Golem', x: 660, y: 350, baseX: 660, dir: -1, color: '#64748b', r: 17, hp: 3, maxHp: 3, respawn: 0, hitFlash: 0, atkState: 'idle', windupTimer: 0, atkCd: 55, kbx: 0, kby: 0 },
+        { name: 'Sakura Ronin', x: 1320, y: 380, baseX: 1320, dir: -1, color: '#f43f5e', r: 19, hp: 5, maxHp: 5, respawn: 0, elite: true, hitFlash: 0, atkState: 'idle', windupTimer: 0, atkCd: 40, kbx: 0, kby: 0 }
       ];
       var discovered = { cave: false, ruins: false, hana: false, shrine: false };
       var bullets = [];
@@ -3138,9 +3149,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             petStage: petStage,
             heroLook: heroLook,
             ruinsQuest: ruinsQuest,
-            crystals: ruinsCrystals.map(function (c) { return c.collected; })
+            crystals: ruinsCrystals.map(function (c) { return c.collected; }),
+            screenShakeEnabled: screenShakeEnabled
           }));
         } catch (e) {}
+      }
+      function syncShakeButtonUI() {
+        var b = document.getElementById('btn-toggle-shake');
+        if (!b) return;
+        b.textContent = screenShakeEnabled ? 'ON' : 'OFF';
+        b.className = screenShakeEnabled
+          ? 'px-3 py-1 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm'
+          : 'px-3 py-1 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm';
+      }
+      var btnToggleShake = document.getElementById('btn-toggle-shake');
+      if (btnToggleShake) {
+        btnToggleShake.addEventListener('click', function () {
+          screenShakeEnabled = !screenShakeEnabled;
+          syncShakeButtonUI();
+          saveGameProgress();
+        });
       }
       function loadGameProgress() {
         try {
@@ -3155,6 +3183,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (typeof data.welcomeClaimed === 'boolean') welcomeClaimed = data.welcomeClaimed;
           if (data.petStage) petStage = data.petStage;
           if (data.heroLook) Object.assign(heroLook, data.heroLook);
+          if (typeof data.screenShakeEnabled === 'boolean') screenShakeEnabled = data.screenShakeEnabled;
           if (data.ruinsQuest) {
             Object.assign(ruinsQuest, data.ruinsQuest);
             if (ruinsQuest.wave === 1 || ruinsQuest.wave === 2) ruinsQuest.wave = 0;
@@ -3196,20 +3225,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (gm) gm.hidden = false;
       }
 
-      function damagePlayer(amount) {
-        if (player.invuln > 0 || player.dashTimer > 0 || gameOverActive) return;
+      function damagePlayer(amount, srcX, srcY) {
+        if (player.invuln > 0 || player.dashTimer > 0 || gameOverActive || player.deathTimer > 0) return;
         playerStats.hp = Math.max(0, playerStats.hp - amount);
         player.hitFlash = 14;
-        player.invuln = 34;
+        player.invuln = 36;
+        if (typeof srcX === 'number' && typeof srcY === 'number') {
+          var kdx = player.x - srcX, kdy = player.y - srcY;
+          var kd = Math.hypot(kdx, kdy) || 1;
+          player.kbx = (kdx / kd) * 6.5;
+          player.kby = (kdy / kd) * 6.5;
+        }
+        if (screenShakeEnabled && !isLiteActive()) shakeTimer = 7;
         addFloatingText(player.x, player.y - 54, '-' + amount + ' HP', '#f43f5e');
         updateHpHud();
         if (playerStats.hp <= 0) {
-          triggerGameOver();
+          player.deathTimer = 1;
         }
       }
 
       document.getElementById('btn-gameover-retry').addEventListener('click', function () {
         gameOverActive = false;
+        player.deathTimer = 0;
+        player.kbx = 0;
+        player.kby = 0;
         playerStats.hp = playerStats.maxHp;
         player.invuln = 75;
         player.x = ruinsQuest.crystalsCollected >= 3 ? 760 : 240;
@@ -3359,7 +3398,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           shadowWaveMonsters.push({
             name: waveNum === 1 ? 'Shadow Stalker' : 'Abyssal Wraith',
             x: xs[i], y: 360 + (i % 2) * 95, r: 15, hp: waveNum === 1 ? 2 : 3, maxHp: waveNum === 1 ? 2 : 3,
-            speed: waveNum === 1 ? 1.15 : 1.45, hitFlash: 0, atkCd: 60
+            speed: waveNum === 1 ? 1.15 : 1.45, hitFlash: 0, atkCd: 60, atkState: 'idle', windupTimer: 0, kbx: 0, kby: 0
           });
         }
         showThrillerBanner(waveNum === 1 ? 'Shadow Wave Incoming!' : 'Shadow Wave 2 Incoming!');
@@ -3397,6 +3436,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         bossProjectiles = [];
         shadowBoss.active = false;
         gameOverActive = false;
+        player.deathTimer = 0;
+        player.kbx = 0;
+        player.kby = 0;
         discovered.hana = false;
         playerStats.hp = playerStats.maxHp;
         player.x = 240; player.y = 390;
@@ -3447,7 +3489,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             showDiscovery('Level Up! You reached LV ' + String(playerStats.lv).padStart(2, '0') + '!');
           }
         }
-        if (leveled) syncUnlockSystem();
+        if (leveled) {
+          syncUnlockSystem();
+          var lvBurst = isLiteActive() ? 6 : 12;
+          for (var lp = 0; lp < lvBurst; lp++) {
+            var la = (Math.PI * 2 * lp) / lvBurst;
+            spawnParticle({ x: player.x, y: player.y - 24 - player.z, vx: Math.cos(la) * 4.5, vy: Math.sin(la) * 3.5 - 1.5, life: 26, type: 'plasma' });
+          }
+        }
         var lvBadge = document.getElementById('hud-level-badge');
         var xpBar = document.getElementById('hud-xp-bar');
         var comboPill = document.getElementById('combo-pill');
@@ -3464,6 +3513,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         saveGameProgress();
       }
       loadGameProgress();
+      syncShakeButtonUI();
       syncCurrencyUI();
       syncUnlockSystem();
       updateHpHud();
@@ -3526,8 +3576,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (player.z === 0) player.vz = 9.5;
       });
       document.getElementById('btn-attack').addEventListener('click', function () {
+        if (player.deathTimer > 0 || gameOverActive) return;
         player.comboStep = (player.comboStep % 3) + 1;
         player.attackTimer = 16;
+        player.comboResetTimer = 50;
+        var sYaw = typeof player.yaw === 'number' ? player.yaw : (player.facing > 0 ? Math.PI / 2 : -Math.PI / 2);
+        var sCount = isLiteActive() ? 3 : 6;
+        for (var sp = 0; sp < sCount; sp++) {
+          var spread = sYaw + (Math.random() - 0.5) * 1.1;
+          spawnParticle({
+            x: player.x + Math.sin(sYaw) * 20,
+            y: player.y - 20 - player.z + Math.cos(sYaw) * 14,
+            vx: Math.sin(spread) * (2.6 + Math.random() * 2.2),
+            vy: Math.cos(spread) * (2.6 + Math.random() * 2.2),
+            life: 14,
+            type: 'plasma'
+          });
+        }
       });
       document.getElementById('btn-skill-2').addEventListener('click', function () {
         if (!isFeatureUnlocked(4, 'Crystal Rifle')) return;
@@ -3571,6 +3636,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           return;
         }
 
+        if (hitStopTimer > 0) {
+          hitStopTimer--;
+          render();
+          requestAnimationFrame(tick);
+          return;
+        }
+
+        if (player.deathTimer > 0) {
+          player.deathTimer++;
+          if (player.deathTimer >= 26) triggerGameOver();
+          render();
+          requestAnimationFrame(tick);
+          return;
+        }
+
         // Auto-detect frame drops on low-end devices
         if (gfxMode === 'auto' && !autoLite) {
           if (elapsed > 28) slowFrames++; else slowFrames = Math.max(0, slowFrames - 1);
@@ -3604,8 +3684,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (shakeTimer > 0) shakeTimer--;
 
         var speed = 3.4 * dt;
-        var nx = player.x + wmx * speed;
-        var ny = player.y + wmy * speed;
+        var nx = player.x + wmx * speed + player.kbx * dt;
+        var ny = player.y + wmy * speed + player.kby * dt;
+        player.kbx *= 0.78;
+        player.kby *= 0.78;
+        if (Math.abs(player.kbx) < 0.08) player.kbx = 0;
+        if (Math.abs(player.kby) < 0.08) player.kby = 0;
         if (!isBlocked(nx, player.y)) player.x = nx;
         if (!isBlocked(player.x, ny)) player.y = ny;
 
@@ -3623,13 +3707,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         player.moveSpeed += (Math.min(1, len) - player.moveSpeed) * 0.22;
         if (len > 0.08) player.walkPhase += (0.16 + Math.min(1, len) * 0.14) * dt; else player.walkPhase *= 0.78;
 
-        // Smooth Jump
+        // Smooth Jump + Landing Squash-and-Stretch
         if (player.z > 0 || player.vz !== 0) {
           player.z += player.vz * dt;
           player.vz -= 0.65 * dt;
           if (player.z <= 0) { player.z = 0; player.vz = 0; }
         }
+        var inAirNow = player.z > 2;
+        if (player.wasInAir && !inAirNow) {
+          player.squashTimer = 10;
+        }
+        player.wasInAir = inAirNow;
+        if (player.squashTimer > 0) player.squashTimer--;
+
         if (player.attackTimer > 0) player.attackTimer--;
+        if (player.comboResetTimer > 0) {
+          player.comboResetTimer--;
+          if (player.comboResetTimer === 0 && player.attackTimer === 0) player.comboStep = 0;
+        }
         if (player.recoil > 0) player.recoil--;
         if (player.skillBurst > 0) player.skillBurst--;
 
@@ -3647,10 +3742,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           updateHpHud();
         }
 
-        // NPC patrol
-        npc.x += npc.dir * 0.6 * dt;
-        npc.phase += 0.1 * dt;
-        if (npc.x > 260 || npc.x < 140) npc.dir *= -1;
+        // NPC patrol (pauses & faces hero while dialogue is open)
+        if (elderDialogOpen) {
+          npc.dir = player.x >= npc.x ? 1 : -1;
+        } else {
+          npc.x += npc.dir * 0.6 * dt;
+          npc.phase += 0.1 * dt;
+          if (npc.x > 260 || npc.x < 140) npc.dir *= -1;
+        }
 
         // Clouds & Sakura Petals
         clouds.forEach(function (c) { c.x = (c.x + 0.25 * dt) % 1400; });
@@ -3711,15 +3810,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           shadowWaveMonsters.forEach(function (sm) {
             if (sm.hp <= 0) return;
             if (sm.hitFlash > 0) sm.hitFlash--;
+            if (sm.kbx || sm.kby) {
+              sm.x += sm.kbx * dt;
+              sm.y += sm.kby * dt;
+              sm.kbx *= 0.78;
+              sm.kby *= 0.78;
+            }
             var dx = player.x - sm.x, dy = player.y - sm.y;
             var d = Math.hypot(dx, dy) || 1;
-            if (d > 24) {
+            if (sm.atkState === 'windup') {
+              sm.windupTimer -= dt;
+              if (sm.windupTimer <= 0) {
+                sm.atkState = 'idle';
+                sm.atkCd = 55;
+                if (d < 42) damagePlayer(12, sm.x, sm.y);
+              }
+            } else if (d > 26) {
               sm.x += (dx / d) * sm.speed * dt;
               sm.y += (dy / d) * sm.speed * dt;
-            } else {
-              if (sm.atkCd <= 0) { damagePlayer(12); sm.atkCd = 55; }
+            } else if (sm.atkCd <= 0) {
+              sm.atkState = 'windup';
+              sm.windupTimer = 24;
+              addFloatingText(sm.x, sm.y - 34, '!', '#f43f5e');
             }
-            if (sm.atkCd > 0) sm.atkCd--;
+            if (sm.atkCd > 0) sm.atkCd -= dt;
 
             var hitMelee = (player.attackTimer === 14 || player.skillBurst === 20) && d < 70;
             var hitBullet = false;
@@ -3729,10 +3843,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             if (hitMelee || hitBullet) {
               sm.hp -= (player.skillBurst === 20 ? 2 : 1);
               sm.hitFlash = 8;
+              sm.kbx = -(dx / d) * 4.5;
+              sm.kby = -(dy / d) * 4.5;
+              if (hitMelee) hitStopTimer = 2;
               addFloatingText(sm.x, sm.y - 26, player.skillBurst === 20 ? '-48 CRIT!' : '-24', '#FFB3B6');
               registerComboAndXp(12);
               for (var p = 0; p < 5; p++) spawnParticle({ x: sm.x, y: sm.y - 10, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, life: 16, type: 'plasma' });
               if (sm.hp <= 0) {
+                for (var dp = 0; dp < (isLiteActive() ? 5 : 10); dp++) {
+                  var da = (Math.PI * 2 * dp) / (isLiteActive() ? 5 : 10);
+                  spawnParticle({ x: sm.x, y: sm.y - 10, vx: Math.cos(da) * 3.8, vy: Math.sin(da) * 3.8, life: 22, type: 'plasma' });
+                }
                 addFloatingText(sm.x, sm.y - 36, '+30 COINS', '#89CEFF');
                 registerComboAndXp(0, 30);
               }
@@ -3772,13 +3893,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             if (shadowBoss.slamTimer <= 0) {
               shadowBoss.slamState = 'idle';
               shadowBoss.slamTimer = shadowBoss.phase === 2 ? 65 : 95;
-              if (!isLiteActive()) shakeTimer = 10;
+              if (screenShakeEnabled && !isLiteActive()) shakeTimer = 10;
               for (var sp2 = 0; sp2 < (isLiteActive() ? 6 : 14); sp2++) {
                 var ang2 = (Math.PI * 2 * sp2) / (isLiteActive() ? 6 : 14);
                 spawnParticle({ x: shadowBoss.slamX, y: shadowBoss.slamY, vx: Math.cos(ang2) * 4.5, vy: Math.sin(ang2) * 2.5, life: 20, type: 'plasma' });
               }
               if (Math.hypot(player.x - shadowBoss.slamX, player.y - shadowBoss.slamY) < shadowBoss.slamR) {
-                damagePlayer(shadowBoss.phase === 2 ? 26 : 18);
+                damagePlayer(shadowBoss.phase === 2 ? 26 : 18, shadowBoss.slamX, shadowBoss.slamY);
               }
             }
           }
@@ -3810,6 +3931,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             var bdmg = player.skillBurst === 20 ? 2 : 1;
             shadowBoss.hp = Math.max(0, shadowBoss.hp - bdmg);
             shadowBoss.hitFlash = 8;
+            if (bossMelee) hitStopTimer = 3;
             addFloatingText(shadowBoss.x, shadowBoss.y - 44, player.skillBurst === 20 ? '-52 CRIT!' : '-26', '#fbbf24');
             registerComboAndXp(15);
             var bFill = document.getElementById('ruins-boss-hp-fill');
@@ -3820,6 +3942,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               var bPh = document.getElementById('ruins-boss-phase');
               if (bPh) bPh.textContent = 'ENRAGED · PHASE 2';
               showThrillerBanner('Guardian Enraged!');
+              addFloatingText(shadowBoss.x, shadowBoss.y - 62, 'ROAR! PHASE 2!', '#f43f5e');
+              if (screenShakeEnabled && !isLiteActive()) shakeTimer = 14;
+              hitStopTimer = 4;
+              for (var rp2 = 0; rp2 < (isLiteActive() ? 6 : 12); rp2++) {
+                var ra2 = (Math.PI * 2 * rp2) / (isLiteActive() ? 6 : 12);
+                spawnParticle({ x: shadowBoss.x, y: shadowBoss.y - 18, vx: Math.cos(ra2) * 5.2, vy: Math.sin(ra2) * 4.2, life: 24, type: 'plasma' });
+              }
             }
             if (shadowBoss.hp <= 0) {
               shadowBoss.active = false;
@@ -3860,13 +3989,34 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           }
         });
 
-        // Roaming Monsters, Bullets & Combat Drops
+        // Roaming Monsters, Wind-up Telegraphs, Knockback & Combat Drops
         monsters.forEach(function (m) {
           if (m.respawn > 0) { m.respawn--; return; }
           if (m.hitFlash > 0) m.hitFlash--;
-          m.x += m.dir * (m.elite ? 1.05 : 0.75) * dt;
-          if (m.x > m.baseX + 55 || m.x < m.baseX - 55) m.dir *= -1;
-          var hitByMelee = (player.attackTimer === 14 || player.skillBurst === 20) && Math.hypot(player.x - m.x, player.y - m.y) < 68;
+          if (m.atkCd > 0) m.atkCd -= dt;
+          if (m.kbx || m.kby) {
+            m.x += m.kbx * dt;
+            m.y = (m.y || 380) + m.kby * dt;
+            m.kbx *= 0.78;
+            m.kby *= 0.78;
+          }
+          var md = Math.hypot(player.x - m.x, player.y - m.y);
+          if (m.atkState === 'windup') {
+            m.windupTimer -= dt;
+            if (m.windupTimer <= 0) {
+              m.atkState = 'idle';
+              m.atkCd = 60;
+              if (md < 46) damagePlayer(m.elite ? 14 : 8, m.x, m.y);
+            }
+          } else if (md < 38 && m.atkCd <= 0 && player.deathTimer === 0) {
+            m.atkState = 'windup';
+            m.windupTimer = 26;
+            addFloatingText(m.x, m.y - m.r - 24, '!', '#f43f5e');
+          } else {
+            m.x += m.dir * (m.elite ? 1.05 : 0.75) * dt;
+            if (m.x > m.baseX + 55 || m.x < m.baseX - 55) m.dir *= -1;
+          }
+          var hitByMelee = (player.attackTimer === 14 || player.skillBurst === 20) && md < 68;
           var hitByBullet = false;
           bullets.forEach(function (b) {
             if (b.life > 0 && Math.hypot(b.x - m.x, b.y - (m.y - m.r)) < m.r + 14) {
@@ -3878,6 +4028,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             var dmg = player.skillBurst === 20 ? 2 : 1;
             m.hp -= dmg;
             m.hitFlash = 8;
+            var kDist = md || 1;
+            m.kbx = ((m.x - player.x) / kDist) * 4.2;
+            m.kby = ((m.y - player.y) / kDist) * 2.2;
+            if (hitByMelee) hitStopTimer = 2;
             var dmgLabel = player.skillBurst === 20 ? '-48 CRIT!' : '-24';
             addFloatingText(m.x, m.y - m.r - 18, dmgLabel, player.skillBurst === 20 ? '#fbbf24' : '#FFB3B6');
             registerComboAndXp(10);
@@ -3885,8 +4039,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               spawnParticle({ x: m.x, y: m.y - 10, vx: (Math.random() - 0.5) * 5, vy: (Math.random() - 0.5) * 5, life: 18, type: 'plasma' });
             }
             if (m.hp <= 0) {
+              for (var mp = 0; mp < (isLiteActive() ? 5 : 10); mp++) {
+                var ma = (Math.PI * 2 * mp) / (isLiteActive() ? 5 : 10);
+                spawnParticle({ x: m.x, y: m.y - 10, vx: Math.cos(ma) * 4.0, vy: Math.sin(ma) * 4.0, life: 22, type: 'plasma' });
+              }
               m.respawn = m.elite ? 240 : 180;
               m.hp = m.maxHp;
+              m.atkState = 'idle';
+              m.x = m.baseX;
               var crys = m.elite ? 60 : 25;
               var xp = m.elite ? 80 : 40;
               registerComboAndXp(xp, crys);
@@ -3905,7 +4065,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           bp.life -= dt;
           if (bp.life > 0 && Math.hypot(bp.x - player.x, bp.y - (player.y - 18 - player.z)) < 20) {
             bp.life = 0;
-            damagePlayer(14);
+            damagePlayer(14, bp.x, bp.y);
           }
           return bp.life > 0;
         });
@@ -4402,8 +4562,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ctx2d.fillRect(Math.round(ch.x - camX - 11), ch.y - 14, 22, 14);
         });
 
-        // Pixel Elder Hana NPC
-        var nx = Math.round(npc.x - camX), ny = npc.y;
+        // Pixel Elder Hana NPC (breathing + talking bob)
+        var nx = Math.round(npc.x - camX), ny = npc.y + (elderDialogOpen ? Math.round(Math.sin(nowMs / 110) * 3) : Math.round(Math.sin(nowMs / 360) * 1.5));
         ctx2d.fillStyle = '#fbbf24'; ctx2d.fillRect(nx - 9, ny - 34, 18, 24);
         ctx2d.fillStyle = '#fde6d8'; ctx2d.fillRect(nx - 9, ny - 52, 18, 18);
         ctx2d.fillStyle = '#f472b6'; ctx2d.fillRect(nx - 10, ny - 56, 20, 8);
@@ -4412,17 +4572,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ctx2d.fillText('!', nx - 3, ny - 62 + Math.sin(nowMs / 200) * 4);
         }
 
-        // Pixel Monsters, Shadow Waves & Boss
+        // Pixel Monsters, Shadow Waves & Boss (walk bob + windup telegraph)
         monsters.forEach(function (m) {
           if (m.respawn > 0) return;
-          var mx = Math.round(m.x - camX);
-          ctx2d.fillStyle = m.hitFlash > 0 ? '#ffffff' : m.color;
-          ctx2d.fillRect(mx - m.r, m.y - m.r * 2, m.r * 2, m.r * 2);
-          ctx2d.fillStyle = '#ffffff'; ctx2d.fillRect(mx - 5, m.y - m.r - 3, 4, 4); ctx2d.fillRect(mx + 2, m.y - m.r - 3, 4, 4);
+          var mBob = Math.round(Math.abs(Math.sin(nowMs / 170 + m.baseX)) * 4);
+          var mShake = m.atkState === 'windup' ? Math.round(Math.sin(nowMs / 28) * 3) : 0;
+          var mx = Math.round(m.x - camX) + mShake;
+          var my = m.y - mBob;
+          ctx2d.fillStyle = m.hitFlash > 0 ? '#ffffff' : (m.atkState === 'windup' && Math.floor(nowMs / 90) % 2 === 0 ? '#f43f5e' : m.color);
+          ctx2d.fillRect(mx - m.r, my - m.r * 2, m.r * 2, m.r * 2);
+          ctx2d.fillStyle = '#ffffff'; ctx2d.fillRect(mx - 5, my - m.r - 3, 4, 4); ctx2d.fillRect(mx + 2, my - m.r - 3, 4, 4);
         });
         shadowWaveMonsters.forEach(function (sm) {
-          ctx2d.fillStyle = sm.hitFlash > 0 ? '#ffffff' : '#4c1d95';
-          ctx2d.fillRect(Math.round(sm.x - camX - 12), sm.y - 28, 24, 28);
+          var smShake = sm.atkState === 'windup' ? Math.round(Math.sin(nowMs / 28) * 3) : 0;
+          ctx2d.fillStyle = sm.hitFlash > 0 ? '#ffffff' : (sm.atkState === 'windup' && Math.floor(nowMs / 90) % 2 === 0 ? '#f43f5e' : '#4c1d95');
+          ctx2d.fillRect(Math.round(sm.x - camX - 12) + smShake, sm.y - 28, 24, 28);
         });
         if (shadowBoss.active) {
           var bx = Math.round(shadowBoss.x - camX), by = shadowBoss.y;
@@ -4439,20 +4603,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ctx2d.fillRect(px2 - 9, py2 - 8, 18, 14);
         }
 
-        // Clearly Visible Pixel Hero Character
-        var legOff = Math.round(Math.sin(player.walkPhase) * 6 * player.moveSpeed);
+        // Clearly Visible Pixel Hero Character (invuln blink + death fall)
+        var hideBlink = player.invuln > 0 && player.invuln % 4 < 2 && player.deathTimer === 0;
         ctx2d.fillStyle = 'rgba(7,14,29,0.35)';
         ctx2d.fillRect(hx2 - 14, player.y - 2, 28, 8);
-        ctx2d.fillStyle = heroLook.outfit;
-        ctx2d.fillRect(hx2 - player.facing * 14, hy2 - 34, 12, 24);
-        ctx2d.fillStyle = '#1e293b'; ctx2d.fillRect(hx2 - 7 + legOff, hy2 - 14, 6, 14); ctx2d.fillRect(hx2 + 1 - legOff, hy2 - 14, 6, 14);
-        ctx2d.fillStyle = heroLook.outfit; ctx2d.fillRect(hx2 - 10, hy2 - 36, 20, 22);
-        ctx2d.fillStyle = '#fde6d8'; ctx2d.fillRect(hx2 - 10, hy2 - 56, 20, 20);
-        ctx2d.fillStyle = heroLook.hair;
-        ctx2d.fillRect(hx2 - 12, hy2 - 60, 24, 9);
-        ctx2d.fillStyle = heroLook.eye; ctx2d.fillRect(hx2 + player.facing * 4, hy2 - 48, 4, 5);
-        ctx2d.fillStyle = heroLook.crystalColor;
-        ctx2d.fillRect(hx2 + player.facing * 10, hy2 - (player.attackTimer > 0 ? 18 : 34), player.facing * 18, 4);
+        if (!hideBlink) {
+          ctx2d.save();
+          if (player.deathTimer > 0) {
+            ctx2d.translate(hx2, hy2);
+            ctx2d.rotate(Math.min(Math.PI / 2, (player.deathTimer / 22) * (Math.PI / 2)));
+            ctx2d.translate(-hx2, -hy2);
+          }
+          var legOff = Math.round(Math.sin(player.walkPhase) * 6 * player.moveSpeed);
+          ctx2d.fillStyle = heroLook.outfit;
+          ctx2d.fillRect(hx2 - player.facing * 14, hy2 - 34, 12, 24);
+          ctx2d.fillStyle = '#1e293b'; ctx2d.fillRect(hx2 - 7 + legOff, hy2 - 14, 6, 14); ctx2d.fillRect(hx2 + 1 - legOff, hy2 - 14, 6, 14);
+          ctx2d.fillStyle = heroLook.outfit; ctx2d.fillRect(hx2 - 10, hy2 - 36, 20, 22);
+          ctx2d.fillStyle = '#fde6d8'; ctx2d.fillRect(hx2 - 10, hy2 - 56, 20, 20);
+          ctx2d.fillStyle = heroLook.hair;
+          ctx2d.fillRect(hx2 - 12, hy2 - 60, 24, 9);
+          ctx2d.fillStyle = heroLook.eye; ctx2d.fillRect(hx2 + player.facing * 4, hy2 - 48, 4, 5);
+          ctx2d.fillStyle = heroLook.crystalColor;
+          ctx2d.fillRect(hx2 + player.facing * 10, hy2 - (player.attackTimer > 0 ? 18 : 34), player.facing * 18, 4);
+          ctx2d.restore();
+        }
 
         // Sakura Petals & Pixel Bullets
         ctx2d.fillStyle = '#fbcfe8';
@@ -4591,8 +4765,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           hero3D.rightArm.rotation.z = isJumping ? 0.35 : 0.08;
         }
 
-        // Body Lean, Bounce & Wind-Blown 2-Segment Cape + Spiky Hair Tails
-        hero3D.body.rotation.x = isDashing ? 0.38 : (spd * 0.18);
+        // Upright Run/Walk, Squash-and-Stretch, Death Fall & Invulnerability Blink
+        if (player.deathTimer > 0) {
+          hero3D.body.rotation.x = Math.min(Math.PI / 2, (player.deathTimer / 22) * (Math.PI / 2));
+        } else {
+          hero3D.body.rotation.x = isDashing ? 0.24 : 0;
+        }
+        if (player.squashTimer > 0) {
+          var sqAmt = (player.squashTimer / 10) * 0.18;
+          hero3D.body.scale.set(1 + sqAmt, 1 - sqAmt * 0.9, 1 + sqAmt);
+        } else if (player.z > 4 && player.vz > 1) {
+          hero3D.body.scale.set(0.92, 1.1, 0.92);
+        } else {
+          hero3D.body.scale.set(1, 1, 1);
+        }
+        hero3D.body.visible = !(player.invuln > 0 && player.invuln % 4 < 2 && player.deathTimer === 0);
         hero3D.body.position.y = isJumping ? 0 : (Math.abs(Math.sin(player.walkPhase)) * (0.06 + spd * 0.12) + Math.sin(nowMs / 400) * 0.03);
         hero3D.cape.rotation.x = 0.18 + spd * 0.45 + (isJumping ? 0.32 : 0) + (isDashing ? 0.72 : 0) + windWave * 0.08;
         hero3D.capeLower.rotation.x = 0.14 + spd * 0.35 + (isDashing ? 0.4 : 0) - Math.cos(nowMs / 150) * 0.12;
@@ -4624,8 +4811,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var activeYaw = onStart ? Math.sin(nowMs / 3600) * 0.25 : camOrbitYaw;
         var horizDist = Math.cos(activePitch) * activeDist;
         var vertDist = Math.sin(activePitch) * activeDist;
-        var shakeX = (shakeTimer > 0 && !lite) ? (Math.random() - 0.5) * 0.6 : 0;
-        var shakeY = (shakeTimer > 0 && !lite) ? (Math.random() - 0.5) * 0.4 : 0;
+        var shakeX = (shakeTimer > 0 && screenShakeEnabled && !lite) ? (Math.random() - 0.5) * 0.6 : 0;
+        var shakeY = (shakeTimer > 0 && screenShakeEnabled && !lite) ? (Math.random() - 0.5) * 0.4 : 0;
         var targetCamX = hx + Math.sin(activeYaw) * horizDist + shakeX;
         var targetCamY = hy + 1.5 + vertDist + shakeY;
         var targetCamZ = hz + Math.cos(activeYaw) * horizDist;
@@ -4651,13 +4838,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           cItem.obj.visible = inRange;
         }
 
-        // Sync Elder Hana NPC & Quest '!' Marker
+        // Sync Elder Hana NPC (breathing + talking bob/gesture) & Quest '!' Marker
         if (elder3D.group.visible) {
           elder3D.group.position.set(to3DX(npc.x), 0, to3DZ(npc.y));
           elder3D.group.rotation.y = npc.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-          elder3D.leftLeg.rotation.x = Math.sin(npc.phase) * 0.5;
-          elder3D.rightLeg.rotation.x = -Math.sin(npc.phase) * 0.5;
-          elder3D.leftArm.rotation.x = 0.25 + Math.sin(npc.phase) * 0.12;
+          if (elderDialogOpen) {
+            elder3D.body.position.y = Math.abs(Math.sin(nowMs / 110)) * 0.12;
+            elder3D.leftLeg.rotation.x = 0;
+            elder3D.rightLeg.rotation.x = 0;
+            elder3D.leftArm.rotation.x = -0.35 + Math.sin(nowMs / 105) * 0.35;
+            if (elder3D.rightArm) elder3D.rightArm.rotation.x = -0.25 - Math.sin(nowMs / 105) * 0.3;
+          } else {
+            elder3D.body.position.y = Math.sin(nowMs / 360) * 0.04;
+            elder3D.leftLeg.rotation.x = Math.sin(npc.phase) * 0.5;
+            elder3D.rightLeg.rotation.x = -Math.sin(npc.phase) * 0.5;
+            elder3D.leftArm.rotation.x = 0.25 + Math.sin(npc.phase) * 0.12;
+            if (elder3D.rightArm) elder3D.rightArm.rotation.x = -Math.sin(npc.phase) * 0.12;
+          }
           elder3D.cape.rotation.x = 0.18 + windWave * 0.08;
           elder3D.hairTail.rotation.x = windWave * 0.1;
           questExclaim.visible = !ruinsQuest.talkedToElder;
@@ -4700,6 +4897,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (!cr.collected) {
             crystalMeshes[idx].rotation.y = nowMs / 450 + idx;
             crystalMeshes[idx].position.y = 1.3 + Math.sin(nowMs / 240 + cr.x) * 0.28;
+            crystalMeshes[idx].scale.setScalar(1 + Math.sin(nowMs / 180 + idx) * 0.12);
           }
         });
         worldChests.forEach(function (ch, idx) {
@@ -4713,7 +4911,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         nightWisp3D.visible = daylight <= 0.45;
         if (daylight <= 0.45) nightWisp3D.position.y = 1.2 + Math.sin(nowMs / 260) * 0.35;
 
-        // Sync Roaming Monsters, Shadow Wave Monsters & Shadow Guardian Boss
+        // Sync Roaming Monsters, Shadow Wave Monsters & Shadow Guardian Boss (Walk Bob + Windup Telegraph)
         monsters.forEach(function (m, idx) {
           var mm = monsterMeshes[idx];
           var mx3 = to3DX(m.x);
@@ -4722,18 +4920,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           var mVis = m.respawn <= 0 && (mdx * mdx + mdz * mdz) <= cullDistSq && ((mx3 - camera.position.x) * camFwdX + (mz3 - camera.position.z) * camFwdZ) > -10;
           mm.group.visible = mVis;
           if (mVis) {
-            mm.group.position.set(mx3, mm.isSlime ? Math.abs(Math.sin(nowMs / 220 + m.baseX)) * 0.3 : 0, mz3);
-            mm.mat.color.set(m.hitFlash > 0 ? '#ffffff' : mm.origColor);
+            var mWalkBob = mm.isSlime ? Math.abs(Math.sin(nowMs / 220 + m.baseX)) * 0.3 : Math.abs(Math.sin(nowMs / 170 + m.baseX)) * 0.2;
+            var mWindShake = m.atkState === 'windup' ? Math.sin(nowMs / 28) * 0.14 : 0;
+            mm.group.position.set(mx3 + mWindShake, mWalkBob, mz3);
+            mm.mat.color.set(m.hitFlash > 0 ? '#ffffff' : (m.atkState === 'windup' && Math.floor(nowMs / 90) % 2 === 0 ? '#f43f5e' : mm.origColor));
             if (mm.isSlime && mm.body) {
               var sq = 1 + Math.sin(nowMs / 180 + m.baseX) * 0.08;
               mm.body.scale.set(sq, 2 - sq, sq);
             } else if (mm.armL && mm.armR) {
-              var mSwing = Math.sin(nowMs / 200 + m.baseX) * 0.45;
+              var mSwing = m.atkState === 'windup' ? -1.1 : Math.sin(nowMs / 200 + m.baseX) * 0.45;
               mm.armL.rotation.x = mSwing;
-              mm.armR.rotation.x = -mSwing;
+              mm.armR.rotation.x = m.atkState === 'windup' ? -1.1 : -mSwing;
               if (mm.legL && mm.legR) {
-                mm.legL.rotation.x = -mSwing * 0.7;
-                mm.legR.rotation.x = mSwing * 0.7;
+                mm.legL.rotation.x = m.atkState === 'windup' ? 0 : -mSwing * 0.7;
+                mm.legR.rotation.x = m.atkState === 'windup' ? 0 : mSwing * 0.7;
               }
             }
           }
@@ -4742,8 +4942,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           var sm = shadowWaveMonsters[idx];
           wm.group.visible = !!sm;
           if (sm) {
-            wm.group.position.set(to3DX(sm.x), Math.abs(Math.sin(nowMs / 180 + sm.x)) * 0.35, to3DZ(sm.y));
-            wm.mat.color.set(sm.hitFlash > 0 ? '#ffffff' : '#4c1d95');
+            var smWindShake = sm.atkState === 'windup' ? Math.sin(nowMs / 28) * 0.14 : 0;
+            wm.group.position.set(to3DX(sm.x) + smWindShake, Math.abs(Math.sin(nowMs / 180 + sm.x)) * 0.35, to3DZ(sm.y));
+            wm.mat.color.set(sm.hitFlash > 0 ? '#ffffff' : (sm.atkState === 'windup' && Math.floor(nowMs / 90) % 2 === 0 ? '#f43f5e' : '#4c1d95'));
           }
         });
         boss3D.visible = shadowBoss.active;
