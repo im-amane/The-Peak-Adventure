@@ -2301,6 +2301,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       var use2DFallback = (typeof THREE === 'undefined' || typeof AnimeModels === 'undefined');
       var renderer = null, scene = null, camera = null, ctx2d = null;
+      var canvas2d = canvas;
+      function ensure2DCanvas() {
+        if (ctx2d) return ctx2d;
+        ctx2d = canvas2d.getContext('2d');
+        if (!ctx2d) {
+          canvas2d = document.createElement('canvas');
+          canvas2d.id = 'world-canvas-2d';
+          canvas2d.className = 'absolute inset-0 w-full h-full block';
+          if (canvas.parentNode) canvas.parentNode.insertBefore(canvas2d, canvas.nextSibling);
+          canvas.style.display = 'none';
+          ctx2d = canvas2d.getContext('2d');
+        }
+        return ctx2d;
+      }
       if (!use2DFallback) {
         try {
           renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !isLiteActive(), powerPreference: 'high-performance' });
@@ -2312,7 +2326,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           canvas.addEventListener('webglcontextlost', function (e) {
             e.preventDefault();
             use2DFallback = true;
-            ctx2d = canvas.getContext('2d');
+            renderer = null;
+            ensure2DCanvas();
             resizeCanvas();
           });
         } catch (err) {
@@ -2321,7 +2336,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       }
       if (use2DFallback) {
-        ctx2d = canvas.getContext('2d');
+        ensure2DCanvas();
       }
 
       function resizeCanvas() {
@@ -2330,8 +2345,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var liteNow = isLiteActive();
         var scale = liteNow ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.5);
         if (use2DFallback || !renderer) {
-          canvas.width = Math.round(w * scale);
-          canvas.height = Math.round(h * scale);
+          ensure2DCanvas();
+          canvas2d.width = Math.round(w * scale);
+          canvas2d.height = Math.round(h * scale);
           return;
         }
         renderer.setPixelRatio(scale);
@@ -3297,15 +3313,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         } catch (err) {
           use2DFallback = true;
           renderer = null;
-          ctx2d = canvas.getContext('2d');
+          ensure2DCanvas();
+          resizeCanvas();
         }
       }
 
       function render2D(nowMs, inRuinsThriller, daylight) {
-        if (!ctx2d) ctx2d = canvas.getContext('2d');
+        if (!ctx2d) ensure2DCanvas();
         if (!ctx2d) return;
-        var cw = canvas.width || 1280;
-        var ch = canvas.height || 720;
+        var cw = canvas2d.width || 1280;
+        var ch = canvas2d.height || 720;
         var sx = cw / 1000;
         var sy = ch / 600;
         ctx2d.save();
