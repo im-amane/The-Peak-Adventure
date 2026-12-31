@@ -1900,13 +1900,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script>
     (function () {
       var shell = document.getElementById('game-shell');
+      var fsAttempted = false;
+      function tryLockLandscapeFullscreen() {
+        try {
+          if (window.Telegram && window.Telegram.WebApp) {
+            if (window.Telegram.WebApp.expand) window.Telegram.WebApp.expand();
+            if (window.Telegram.WebApp.isVersionAtLeast && window.Telegram.WebApp.isVersionAtLeast('8.0')) {
+              if (window.Telegram.WebApp.requestFullscreen) window.Telegram.WebApp.requestFullscreen();
+              if (window.Telegram.WebApp.lockOrientation) window.Telegram.WebApp.lockOrientation();
+            }
+          }
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().then(function () {
+              if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock('landscape').catch(function () {});
+              }
+            }).catch(function () {});
+          } else if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(function () {});
+          }
+        } catch (e) {}
+      }
       function fitStageToViewport() {
         var vw = window.innerWidth || document.documentElement.clientWidth || 1280;
         var vh = window.innerHeight || document.documentElement.clientHeight || 720;
-        var scale = Math.min(vw / 1280, vh / 720);
-        shell.style.transform = 'translate(-50%, -50%) scale(' + scale.toFixed(4) + ')';
+        var isPortrait = vw < vh;
+        var effW = isPortrait ? vh : vw;
+        var effH = isPortrait ? vw : vh;
+        var scale = Math.min(effW / 1280, effH / 720);
+        var stageW = Math.max(1280, Math.round(effW / scale));
+        var stageH = Math.max(720, Math.round(effH / scale));
+        window.__autoLandscapeRotated = isPortrait;
+        window.__stageScale = scale;
+        shell.style.width = stageW + 'px';
+        shell.style.height = stageH + 'px';
+        shell.style.transform = 'translate(-50%, -50%)' + (isPortrait ? ' rotate(90deg)' : '') + ' scale(' + scale.toFixed(4) + ')';
+        if (typeof window.__resizeGameCanvas === 'function') window.__resizeGameCanvas();
       }
       fitStageToViewport();
+      tryLockLandscapeFullscreen();
+      window.addEventListener('pointerdown', function () {
+        if (!fsAttempted) {
+          fsAttempted = true;
+          tryLockLandscapeFullscreen();
+        }
+      }, { passive: true });
       window.addEventListener('resize', fitStageToViewport);
       window.addEventListener('orientationchange', function () {
         setTimeout(fitStageToViewport, 120);
@@ -2822,6 +2860,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         camera.far = liteNow ? 130 : 240;
         camera.updateProjectionMatrix();
       }
+      window.__resizeGameCanvas = resizeCanvas;
       resizeCanvas();
       window.addEventListener('resize', resizeCanvas);
 
@@ -3109,10 +3148,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var dragging = false;
       function updateJoy(clientX, clientY) {
         var r = joyZone.getBoundingClientRect();
-        var dx = clientX - (r.left + r.width / 2);
-        var dy = clientY - (r.top + r.height / 2);
+        var sx = clientX - (r.left + r.width / 2);
+        var sy = clientY - (r.top + r.height / 2);
+        var sc = window.__stageScale || 1;
+        var dx = (window.__autoLandscapeRotated ? sy : sx) / sc;
+        var dy = (window.__autoLandscapeRotated ? -sx : sy) / sc;
+        var maxD = 36;
         var dist = Math.hypot(dx, dy);
-        var maxD = r.width / 2 - 20;
         if (dist > maxD) { dx = dx / dist * maxD; dy = dy / dist * maxD; }
         joyKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
         joyX = dx / maxD;
