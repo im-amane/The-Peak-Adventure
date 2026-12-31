@@ -234,6 +234,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
 
+      <!-- SCREEN-EDGE DANGER VIGNETTE (Low HP Thriller Effect) -->
+      <div id="danger-vignette" hidden class="pointer-events-none absolute inset-0 border-[10px] border-dark-secondary-container/70 shadow-[inset_0_0_60px_rgba(204,0,60,0.65)]"></div>
+
+      <!-- MIDDLE HUD: Quest Tracker (Left) + Boss HP Bar & Thriller Banner (Center) -->
+      <div class="flex items-start justify-between gap-gutter-md my-auto">
+        <!-- Crystal Ruins Story Quest Tracker -->
+        <div id="quest-tracker" class="pointer-events-none w-56 rounded bg-dark-surface-container/85 border border-dark-outline-variant p-gutter-xs flex flex-col gap-1">
+          <div class="flex items-center justify-between border-b border-dark-outline-variant pb-1">
+            <span class="font-mono text-[11px] text-dark-tertiary tracking-wide">CRYSTAL RUINS</span>
+            <span id="qt-progress" class="font-mono text-[11px] text-dark-primary tabular-nums">0/3</span>
+          </div>
+          <div id="qt-step-1" class="flex items-center gap-1.5 font-body text-[12px] text-dark-on-surface">
+            <span class="material-symbols-outlined text-[14px] text-dark-tertiary" aria-hidden="true">radio_button_unchecked</span>
+            <span>Talk to Elder Hana</span>
+          </div>
+          <div id="qt-step-2" class="flex items-center gap-1.5 font-body text-[12px] text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">radio_button_unchecked</span>
+            <span id="qt-crystals-label">Collect 3 Crystals (0/3)</span>
+          </div>
+          <div id="qt-step-3" class="flex items-center gap-1.5 font-body text-[12px] text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">radio_button_unchecked</span>
+            <span>Defeat Shadow Guardian</span>
+          </div>
+        </div>
+
+        <!-- Center Boss HP Bar + Thriller Warning Banner -->
+        <div class="flex-1 flex flex-col items-center gap-gutter-sm max-w-[400px] mx-auto">
+          <div id="ruins-boss-bar" hidden class="w-full rounded bg-dark-surface-container/95 border border-dark-secondary-container p-gutter-xs flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-headline text-label-sm text-dark-secondary tracking-wider">SHADOW GUARDIAN</span>
+              <span id="ruins-boss-phase" class="font-mono text-[11px] text-dark-tertiary">PHASE 1</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-dark-surface-container-lowest border border-dark-outline-variant overflow-hidden">
+              <div id="ruins-boss-hp-fill" class="h-full w-full bg-dark-secondary-container transition-all duration-state-change"></div>
+            </div>
+          </div>
+
+          <div id="thriller-banner" hidden class="px-gutter-lg py-gutter-xs rounded-full bg-dark-secondary-container/95 border border-dark-secondary text-dark-on-secondary-container font-headline text-title-md tracking-wide shadow-lg">
+            Shadow Wave Incoming!
+          </div>
+        </div>
+
+        <div class="w-56 shrink-0 hidden sm:block"></div>
+      </div>
+
       <!-- BOTTOM HUD ROW: Joystick (Left) + Jump / Attack / Skills (Right) -->
       <div class="flex items-end justify-between gap-gutter-md">
         <!-- Virtual Joystick -->
@@ -271,6 +316,53 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div id="discovery-toast" hidden class="pointer-events-none self-center mb-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container/95 border border-dark-tertiary flex items-center gap-gutter-xs shadow-lg">
         <span class="material-symbols-outlined text-[18px] text-dark-tertiary" aria-hidden="true">explore</span>
         <span id="discovery-toast-text" class="font-body text-body-sm text-dark-on-surface">Discovered Hidden Sakura Cave!</span>
+      </div>
+    </div>
+
+    <!-- ELDER HANA ANIME DIALOGUE BOX (Starts Crystal Ruins Thriller Quest) -->
+    <div id="elder-dialogue" hidden class="absolute inset-x-0 bottom-gutter-md z-30 flex justify-center px-gutter-md pointer-events-auto">
+      <div class="w-full max-w-[640px] rounded-lg bg-dark-surface-container/95 border border-dark-tertiary p-gutter-md flex items-center gap-gutter-md shadow-xl">
+        <div class="w-14 h-14 rounded-lg bg-dark-tertiary-container border-2 border-dark-tertiary flex items-center justify-center shrink-0">
+          <span class="font-display text-headline-lg text-dark-on-tertiary-container">H</span>
+        </div>
+        <div class="flex-1 flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-label-sm text-dark-tertiary">ELDER HANA · SAKURA PEAK</span>
+            <span id="elder-dialogue-step" class="font-mono text-[11px] text-dark-primary">1 / 2</span>
+          </div>
+          <p id="elder-dialogue-text" class="font-body text-body-md text-dark-on-surface text-pretty min-h-[40px]"></p>
+        </div>
+        <button id="btn-elder-next" type="button" class="min-h-[44px] px-gutter-md rounded bg-dark-primary text-dark-on-primary font-label text-label-lg shrink-0 active:scale-95 transition-transform duration-state-change">
+          Next
+        </button>
+      </div>
+    </div>
+
+    <!-- CHAPTER COMPLETE VICTORY BANNER MODAL -->
+    <div id="modal-chapter-victory" hidden class="absolute inset-0 z-40 bg-dark-surface/85 flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[460px] rounded-lg bg-dark-surface-container border-2 border-dark-tertiary p-gutter-lg flex flex-col items-center gap-gutter-md text-center">
+        <div class="flex items-center gap-gutter-sm text-dark-tertiary">
+          <span class="material-symbols-outlined text-[34px]" aria-hidden="true">star</span>
+          <span class="material-symbols-outlined text-[42px]" aria-hidden="true">star</span>
+          <span class="material-symbols-outlined text-[34px]" aria-hidden="true">star</span>
+        </div>
+        <h2 class="font-display text-headline-lg text-dark-on-surface tracking-wide">Chapter Complete!</h2>
+        <p class="font-body text-body-md text-dark-on-surface-variant text-pretty">
+          You purified the Crystal Ruins and defeated the Shadow Guardian under the Red Moon!
+        </p>
+        <div class="w-full rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex items-center justify-around font-mono text-label-sm">
+          <span class="text-dark-tertiary">+250 COINS</span>
+          <span class="text-dark-primary">+120 GEMS</span>
+          <span class="text-dark-secondary">SHADOW CRYSTAL</span>
+        </div>
+        <div class="w-full grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+          <button id="btn-chapter-replay" type="button" class="min-h-[44px] rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-lg">
+            Play Again
+          </button>
+          <button id="btn-chapter-freeroam" type="button" class="min-h-[44px] rounded bg-dark-primary text-dark-on-primary font-label text-label-lg">
+            Free Roam
+          </button>
+        </div>
       </div>
     </div>
 
@@ -833,7 +925,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   </div>
 
-  <script data-stitch-original-script="fc5ddfd934338b30===../../images/anime_hero_rig_sheet.jpg|||7a815d13d3e5d2bc===../../images/anime_world_overworld_16x9.jpg|||099081bb3285e46e===../../images/anime_boss_monster_16x9.jpg|||a025b62f560b1ef8===../../images/anime_pets_npc_sheet.jpg">
+  <script data-stitch-original-script="ef169a4e9d50ad1f===../../images/anime_hero_rig_sheet.jpg|||7a815d13d3e5d2bc===../../images/anime_world_overworld_16x9.jpg|||099081bb3285e46e===../../images/anime_boss_monster_16x9.jpg|||a025b62f560b1ef8===../../images/anime_pets_npc_sheet.jpg">
     (function () {
       var shell = document.getElementById('game-shell');
       var startScreen = document.getElementById('start-screen');
@@ -844,7 +936,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       // Preload Heroes, Monsters, Pets & World Art in memory so combat never stutters
       var preloadAssets = [
-        'https://lh3.googleusercontent.com/aida/ALJJyrDCEIcsa4ANHXWMyp0Mx_b2s_JX79mjC7DlmJC8acNEIT0rQLZUrxZfp2Z0ijbkEKO0Z8XSCr_PaFftff1XIWkROB0JzZthTbMiPaTyWYLYTfvSZG_yapBvLFXtnmS37fxoD4B9mBK2USUYsDKj-N3UDnAwgu2UPT-b_6WoWE45zSynsA8fDrXzbPzPUTGrYW3PD_jgdU8odG7zTXRKG4YqZtYa4rZvsiwyVsYzM4MlLJTASeoP7TEPRVKQ4PvKUA',
+        'https://lh3.googleusercontent.com/aida/ALJJyrDaRm8TJ29_YsXV3FJNEd7unp082SD7kBDR8YjGF1TwVKWt9Uvd7oUwE_tu0KFNPmLKnl71IgEVq3xFo3KL0FRC9_i6DRXy9oXaBq9FTibr4vkcl-Hb-allo1nYCPuLz_bo36uCbzW0d71sBqzs-MFI91X7oXhMPxNF0aLY_nYTT95i2oac99m__9sYWay9_z0TPll-sA1N-jJ8lHw-D-woCiHvNQa4hAeXfsYrVWdTp4fjmWjVRVvH1LKc9Rj_9Q',
         'https://lh3.googleusercontent.com/aida/ALJJyrCH9AvnijchugqaQBvdJzQViLhd05sKwQA4W4oYFl38JO7kwm8-ZXEJ1WBgH-RfP-IW888KEyuhNublKwG42Pu5GYnW7_eFIwrJdw-06aO_ezVoQ7UAyHgZlzIN20UzoPZ9udphPmehKCZFnBSqLGPEAOmtKcd-Jg2lQDb5XsoAn7xUxr1knVYdHtntO87cNHA2TTKRf-jawX3kk88QW9SFEPEsz8gjEnTk-s987jiypbRMeuaYg1sVkco9Wecan_g2iSaE',
         'https://lh3.googleusercontent.com/aida/ALJJyrC_IPErQBkm-MUDrnfOAS652TrOe-mtA6JRTm_3DK2Bl5AKqF4DxxTUVd7fK8W_kythUnt8BgDVrAS7IItIdJB1c4rk_xqWsegymbqCEIHkuSLlRiD1EXzacB14g-6AKfWWrrmD67wmlkQWrT-2CN7GiwWzMjDSHJY9XCDhiyaV95hF2gJzzI5qQje6V-IA5gbvRShrM78BpRczUWir7Yl_00Ttje-G778EovRhQJMydZWJhn24teniBiDsneCtlFIz',
         'https://lh3.googleusercontent.com/aida/ALJJyrD0wuK-V6uQOKOR2lRX1cR7TDsmc3uTCQ2X5SsVNfQ7ZQsi1pAq8M6vt-uLLtzJ_hYSFIIlSPc-waj-mIerPq24aFTjZLjnUFmW_BSEXTCByjvEosn_XdBHBh3PD5cw5zMVIgCr478dQ7zRxrjHNEyW1WqFrFa5W0wZDXaCDltWCgUs9yb-waCkrxCSLZxXs6by3E8Jy4262GZ4KkENzV8rwcpUfAsEZ_wStcnkAuYX-oXOKsayJK0A52Un6DPPYA'
@@ -1532,9 +1624,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       // World state (1800 x 600 Open World)
-      var player = { x: 240, y: 390, vx: 0, vy: 0, z: 0, vz: 0, facing: 1, walkPhase: 0, attackTimer: 0, recoil: 0, skillBurst: 0, dashTimer: 0, dashCd: 0 };
+      var player = { x: 240, y: 390, vx: 0, vy: 0, z: 0, vz: 0, facing: 1, walkPhase: 0, attackTimer: 0, recoil: 0, skillBurst: 0, dashTimer: 0, dashCd: 0, hitFlash: 0, invuln: 0 };
       var playerStats = { lv: 1, xp: 25, maxXp: 100, hp: 100, maxHp: 100 };
       var comboCount = 0, comboTimer = 0;
+      var shakeTimer = 0;
       var npc = { x: 185, y: 375, dir: 1, phase: 0 };
       var worldChests = [
         { id: 'c1', x: 78, y: 492, reward: 'Free Starter Crystal + 50 CRYS', opened: false },
@@ -1542,9 +1635,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         { id: 'c3', x: 850, y: 350, reward: 'Ruins Key + 80 CRYS', opened: false }
       ];
       var monsters = [
-        { name: 'Emerald Slime', x: 350, y: 455, baseX: 350, dir: 1, color: '#34d399', r: 13, hp: 2, maxHp: 2, respawn: 0 },
-        { name: 'Moss Golem', x: 660, y: 350, baseX: 660, dir: -1, color: '#64748b', r: 17, hp: 3, maxHp: 3, respawn: 0 },
-        { name: 'Sakura Ronin', x: 1320, y: 380, baseX: 1320, dir: -1, color: '#f43f5e', r: 19, hp: 5, maxHp: 5, respawn: 0, elite: true }
+        { name: 'Emerald Slime', x: 350, y: 455, baseX: 350, dir: 1, color: '#34d399', r: 13, hp: 2, maxHp: 2, respawn: 0, hitFlash: 0 },
+        { name: 'Moss Golem', x: 660, y: 350, baseX: 660, dir: -1, color: '#64748b', r: 17, hp: 3, maxHp: 3, respawn: 0, hitFlash: 0 },
+        { name: 'Sakura Ronin', x: 1320, y: 380, baseX: 1320, dir: -1, color: '#f43f5e', r: 19, hp: 5, maxHp: 5, respawn: 0, elite: true, hitFlash: 0 }
       ];
       var discovered = { cave: false, ruins: false, hana: false, shrine: false };
       var bullets = [];
@@ -1557,6 +1650,180 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var clouds = [{ x: 120, y: 70, w: 140 }, { x: 520, y: 55, w: 190 }, { x: 840, y: 95, w: 120 }];
       var timeOfDay = 0.25;
       var joyX = 0, joyY = 0;
+
+      // Crystal Ruins - Night Thriller Chapter State
+      var ruinsQuest = {
+        talkedToElder: false,
+        crystalsCollected: 0,
+        wave: 0, // 0 = not started, 1 = wave 1, 2 = wave 2, 3 = boss, 4 = chest/done
+        bossDefeated: false,
+        chestSpawned: false,
+        chestOpened: false
+      };
+      var ruinsCrystals = [
+        { id: 'fire', name: 'Fire Crystal', x: 830, y: 485, color: '#f43f5e', glow: '#fb7185', collected: false },
+        { id: 'water', name: 'Water Crystal', x: 980, y: 310, color: '#38bdf8', glow: '#7dd3fc', collected: false },
+        { id: 'storm', name: 'Storm Crystal', x: 1130, y: 465, color: '#fbbf24', glow: '#fde047', collected: false }
+      ];
+      var shadowWaveMonsters = [];
+      var shadowBoss = {
+        active: false, name: 'Shadow Guardian', x: 1020, y: 400, r: 26,
+        hp: 14, maxHp: 14, phase: 1, hitFlash: 0,
+        slamState: 'idle', slamTimer: 90, slamX: 1020, slamY: 400, slamR: 72
+      };
+
+      function showThrillerBanner(msg) {
+        var b = document.getElementById('thriller-banner');
+        if (!b) return;
+        b.textContent = msg;
+        b.hidden = false;
+        clearTimeout(b._t);
+        b._t = setTimeout(function () { b.hidden = true; }, 2600);
+      }
+
+      function updateHpHud() {
+        var hpBar = document.getElementById('hud-hp-bar');
+        var vig = document.getElementById('danger-vignette');
+        var pct = Math.max(0, Math.min(100, Math.round((playerStats.hp / playerStats.maxHp) * 100)));
+        if (hpBar) hpBar.style.width = pct + '%';
+        if (vig) vig.hidden = pct > 35;
+      }
+
+      function damagePlayer(amount) {
+        if (player.invuln > 0 || player.dashTimer > 0) return;
+        playerStats.hp = Math.max(10, playerStats.hp - amount);
+        player.hitFlash = 14;
+        player.invuln = 34;
+        addFloatingText(player.x, player.y - 54, '-' + amount + ' HP', '#f43f5e');
+        updateHpHud();
+      }
+
+      function updateQuestTracker() {
+        var doneCount = (ruinsQuest.talkedToElder ? 1 : 0) + (ruinsQuest.crystalsCollected >= 3 ? 1 : 0) + (ruinsQuest.bossDefeated ? 1 : 0);
+        var qp = document.getElementById('qt-progress');
+        if (qp) qp.textContent = doneCount + '/3';
+        var s1 = document.getElementById('qt-step-1');
+        var s2 = document.getElementById('qt-step-2');
+        var s3 = document.getElementById('qt-step-3');
+        var cl = document.getElementById('qt-crystals-label');
+        if (cl) cl.textContent = 'Collect 3 Crystals (' + ruinsQuest.crystalsCollected + '/3)';
+        if (s1) {
+          s1.querySelector('.material-symbols-outlined').textContent = ruinsQuest.talkedToElder ? 'check_circle' : 'radio_button_unchecked';
+          s1.className = 'flex items-center gap-1.5 font-body text-[12px] ' + (ruinsQuest.talkedToElder ? 'text-dark-primary line-through opacity-75' : 'text-dark-on-surface');
+        }
+        if (s2) {
+          var q2Done = ruinsQuest.crystalsCollected >= 3;
+          s2.querySelector('.material-symbols-outlined').textContent = q2Done ? 'check_circle' : 'radio_button_unchecked';
+          s2.className = 'flex items-center gap-1.5 font-body text-[12px] ' + (q2Done ? 'text-dark-primary line-through opacity-75' : (ruinsQuest.talkedToElder ? 'text-dark-on-surface' : 'text-dark-on-surface-variant'));
+        }
+        if (s3) {
+          s3.querySelector('.material-symbols-outlined').textContent = ruinsQuest.bossDefeated ? 'check_circle' : 'radio_button_unchecked';
+          s3.className = 'flex items-center gap-1.5 font-body text-[12px] ' + (ruinsQuest.bossDefeated ? 'text-dark-primary line-through opacity-75' : (ruinsQuest.crystalsCollected >= 3 ? 'text-dark-tertiary' : 'text-dark-on-surface-variant'));
+        }
+      }
+
+      // Elder Hana Anime Typewriter Dialogue
+      var elderLines = [
+        'A Red Moon has risen over the Crystal Ruins! Shadow monsters are awakening in the mist.',
+        'Head east across the bridge, gather the Fire, Water, and Storm Crystals, and defeat the Shadow Guardian!'
+      ];
+      var elderIdx = 0;
+      var elderTypeTimer = null;
+      var elderDialogOpen = false;
+      function openElderDialogue() {
+        if (elderDialogOpen) return;
+        elderDialogOpen = true;
+        elderIdx = 0;
+        document.getElementById('elder-dialogue').hidden = false;
+        typeElderLine(elderLines[0]);
+      }
+      function typeElderLine(line) {
+        clearInterval(elderTypeTimer);
+        var el = document.getElementById('elder-dialogue-text');
+        var step = document.getElementById('elder-dialogue-step');
+        var btn = document.getElementById('btn-elder-next');
+        if (step) step.textContent = (elderIdx + 1) + ' / ' + elderLines.length;
+        if (btn) btn.textContent = elderIdx === elderLines.length - 1 ? 'Accept Quest' : 'Next';
+        var i = 0;
+        el.textContent = '';
+        elderTypeTimer = setInterval(function () {
+          i++;
+          el.textContent = line.slice(0, i);
+          if (i >= line.length) clearInterval(elderTypeTimer);
+        }, 16);
+      }
+      document.getElementById('btn-elder-next').addEventListener('click', function () {
+        clearInterval(elderTypeTimer);
+        if (elderIdx < elderLines.length - 1) {
+          elderIdx++;
+          typeElderLine(elderLines[elderIdx]);
+        } else {
+          elderDialogOpen = false;
+          document.getElementById('elder-dialogue').hidden = true;
+          if (!ruinsQuest.talkedToElder) {
+            ruinsQuest.talkedToElder = true;
+            updateQuestTracker();
+            showDiscovery('Quest Started: Crystal Ruins — Collect 3 Elemental Crystals!');
+          }
+        }
+      });
+
+      function spawnShadowWave(waveNum) {
+        ruinsQuest.wave = waveNum;
+        shadowWaveMonsters = [];
+        var count = waveNum === 1 ? 2 : 3;
+        var xs = waveNum === 1 ? [870, 1090] : [830, 980, 1130];
+        for (var i = 0; i < count; i++) {
+          shadowWaveMonsters.push({
+            name: waveNum === 1 ? 'Shadow Stalker' : 'Abyssal Wraith',
+            x: xs[i], y: 360 + (i % 2) * 95, r: 15, hp: waveNum === 1 ? 2 : 3, maxHp: waveNum === 1 ? 2 : 3,
+            speed: waveNum === 1 ? 1.15 : 1.45, hitFlash: 0, atkCd: 60
+          });
+        }
+        showThrillerBanner(waveNum === 1 ? 'Shadow Wave Incoming!' : 'Shadow Wave 2 Incoming!');
+      }
+
+      function spawnShadowGuardianBoss() {
+        ruinsQuest.wave = 3;
+        shadowBoss.active = true;
+        shadowBoss.x = 1020;
+        shadowBoss.y = 400;
+        shadowBoss.hp = shadowBoss.maxHp;
+        shadowBoss.phase = 1;
+        shadowBoss.slamState = 'idle';
+        shadowBoss.slamTimer = 90;
+        var bar = document.getElementById('ruins-boss-bar');
+        var fill = document.getElementById('ruins-boss-hp-fill');
+        var ph = document.getElementById('ruins-boss-phase');
+        if (bar) bar.hidden = false;
+        if (fill) fill.style.width = '100%';
+        if (ph) ph.textContent = 'PHASE 1';
+        showThrillerBanner('Shadow Guardian Awakens!');
+      }
+
+      function resetCrystalRuinsChapter() {
+        ruinsQuest.talkedToElder = true;
+        ruinsQuest.crystalsCollected = 0;
+        ruinsQuest.wave = 0;
+        ruinsQuest.bossDefeated = false;
+        ruinsQuest.chestSpawned = false;
+        ruinsQuest.chestOpened = false;
+        ruinsCrystals.forEach(function (c) { c.collected = false; });
+        shadowWaveMonsters = [];
+        shadowBoss.active = false;
+        playerStats.hp = playerStats.maxHp;
+        player.x = 800; player.y = 400;
+        document.getElementById('ruins-boss-bar').hidden = true;
+        document.getElementById('modal-chapter-victory').hidden = true;
+        updateHpHud();
+        updateQuestTracker();
+        showDiscovery('Crystal Ruins Chapter Reset — Collect the 3 Crystals!');
+      }
+      document.getElementById('btn-chapter-replay').addEventListener('click', resetCrystalRuinsChapter);
+      document.getElementById('btn-chapter-freeroam').addEventListener('click', function () {
+        document.getElementById('modal-chapter-victory').hidden = true;
+      });
+      updateQuestTracker();
 
       function spawnParticle(p) {
         var cap = isLiteActive() ? 28 : 72;
@@ -1698,6 +1965,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           player.dashTimer--;
         }
         if (player.dashCd > 0) player.dashCd--;
+        if (player.hitFlash > 0) player.hitFlash--;
+        if (player.invuln > 0) player.invuln--;
+        if (shakeTimer > 0) shakeTimer--;
 
         var speed = 3.4 * dt;
         var nx = player.x + mx * speed;
@@ -1722,7 +1992,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (player.recoil > 0) player.recoil--;
         if (player.skillBurst > 0) player.skillBurst--;
 
-        // Combo Decay
+        // Combo Decay & Passive HP Regen outside boss danger
         if (comboTimer > 0) {
           comboTimer--;
           if (comboTimer === 0) {
@@ -1730,6 +2000,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             var cp = document.getElementById('combo-pill');
             if (cp) cp.hidden = true;
           }
+        }
+        if (!shadowBoss.active && playerStats.hp < playerStats.maxHp && Math.random() < 0.02) {
+          playerStats.hp = Math.min(playerStats.maxHp, playerStats.hp + 1);
+          updateHpHud();
         }
 
         // NPC patrol
@@ -1747,7 +2021,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           });
         }
 
-        // Exploration Discoveries (Hidden Cave, Ancient Ruins, Eastern Shrine, Elder Hana Story)
+        // Exploration Discoveries (Hidden Cave, Ancient Ruins, Eastern Shrine, Elder Hana Dialogue)
         if (!discovered.cave && Math.hypot(player.x - 78, player.y - 475) < 48) {
           discovered.cave = true;
           registerComboAndXp(20);
@@ -1756,16 +2030,150 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (!discovered.ruins && Math.hypot(player.x - 850, player.y - 315) < 55) {
           discovered.ruins = true;
           registerComboAndXp(20);
-          showDiscovery('Ruins Discovered: Sunken Starlight Ruins — Open Menu > Ruins!');
+          showDiscovery('Entered Crystal Ruins — Night Thriller Mode Active!');
         }
         if (!discovered.shrine && Math.hypot(player.x - 1320, player.y - 315) < 60) {
           discovered.shrine = true;
           registerComboAndXp(30);
           showDiscovery('Eastern Sakura Shrine Discovered! Defeat Sakura Ronin!');
         }
-        if (!discovered.hana && Math.hypot(player.x - npc.x, player.y - npc.y) < 38) {
+        if (!discovered.hana && Math.hypot(player.x - npc.x, player.y - npc.y) < 42) {
           discovered.hana = true;
           completeStoryChapter(0);
+          openElderDialogue();
+        }
+
+        // Crystal Ruins: 3 Elemental Crystal Pickups
+        ruinsCrystals.forEach(function (cr) {
+          if (!cr.collected && Math.hypot(player.x - cr.x, player.y - cr.y) < 34) {
+            cr.collected = true;
+            if (!ruinsQuest.talkedToElder) ruinsQuest.talkedToElder = true;
+            ruinsQuest.crystalsCollected++;
+            registerComboAndXp(35);
+            addFloatingText(cr.x, cr.y - 22, '+' + cr.name + '!', cr.glow);
+            showDiscovery('Collected ' + cr.name + ' (' + ruinsQuest.crystalsCollected + '/3) · +40 CRYS!');
+            updateQuestTracker();
+            for (var k = 0; k < (isLiteActive() ? 6 : 12); k++) {
+              spawnParticle({ x: cr.x, y: cr.y - 6, vx: (Math.random() - 0.5) * 5, vy: (Math.random() - 0.5) * 5, life: 24, type: 'plasma' });
+            }
+            if (ruinsQuest.crystalsCollected === 3 && ruinsQuest.wave === 0) {
+              spawnShadowWave(1);
+            }
+          }
+        });
+
+        // Crystal Ruins: 2 Shadow Monster Waves
+        if (shadowWaveMonsters.length > 0) {
+          shadowWaveMonsters.forEach(function (sm) {
+            if (sm.hp <= 0) return;
+            if (sm.hitFlash > 0) sm.hitFlash--;
+            var dx = player.x - sm.x, dy = player.y - sm.y;
+            var d = Math.hypot(dx, dy) || 1;
+            if (d > 24) {
+              sm.x += (dx / d) * sm.speed * dt;
+              sm.y += (dy / d) * sm.speed * dt;
+            } else {
+              if (sm.atkCd <= 0) { damagePlayer(12); sm.atkCd = 55; }
+            }
+            if (sm.atkCd > 0) sm.atkCd--;
+
+            var hitMelee = (player.attackTimer === 14 || player.skillBurst === 20) && d < 70;
+            var hitBullet = false;
+            bullets.forEach(function (b) {
+              if (b.life > 0 && Math.hypot(b.x - sm.x, b.y - (sm.y - sm.r)) < sm.r + 14) { b.life = 0; hitBullet = true; }
+            });
+            if (hitMelee || hitBullet) {
+              sm.hp -= (player.skillBurst === 20 ? 2 : 1);
+              sm.hitFlash = 8;
+              addFloatingText(sm.x, sm.y - 26, player.skillBurst === 20 ? '-48 CRIT!' : '-24', '#FFB3B6');
+              registerComboAndXp(12);
+              for (var p = 0; p < 5; p++) spawnParticle({ x: sm.x, y: sm.y - 10, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, life: 16, type: 'plasma' });
+              if (sm.hp <= 0) {
+                addFloatingText(sm.x, sm.y - 36, '+30 CRYS', '#89CEFF');
+              }
+            }
+          });
+          shadowWaveMonsters = shadowWaveMonsters.filter(function (sm) { return sm.hp > 0; });
+          if (shadowWaveMonsters.length === 0) {
+            if (ruinsQuest.wave === 1) spawnShadowWave(2);
+            else if (ruinsQuest.wave === 2) spawnShadowGuardianBoss();
+          }
+        }
+
+        // Crystal Ruins: Shadow Guardian Boss (2 Phases + Telegraphed Slam Attack)
+        if (shadowBoss.active) {
+          if (shadowBoss.hitFlash > 0) shadowBoss.hitFlash--;
+          var bdx = player.x - shadowBoss.x, bdy = player.y - shadowBoss.y;
+          var bd = Math.hypot(bdx, bdy) || 1;
+          var bossSpd = shadowBoss.phase === 2 ? 1.85 : 1.15;
+
+          if (shadowBoss.slamState === 'idle') {
+            if (bd > 40) {
+              shadowBoss.x += (bdx / bd) * bossSpd * dt;
+              shadowBoss.y += (bdy / bd) * bossSpd * dt;
+            }
+            shadowBoss.slamTimer -= dt;
+            if (shadowBoss.slamTimer <= 0) {
+              shadowBoss.slamState = 'windup';
+              shadowBoss.slamTimer = shadowBoss.phase === 2 ? 36 : 48;
+              shadowBoss.slamX = player.x;
+              shadowBoss.slamY = player.y;
+            }
+          } else if (shadowBoss.slamState === 'windup') {
+            shadowBoss.slamTimer -= dt;
+            if (shadowBoss.slamTimer <= 0) {
+              shadowBoss.slamState = 'idle';
+              shadowBoss.slamTimer = shadowBoss.phase === 2 ? 65 : 95;
+              if (!isLiteActive()) shakeTimer = 10;
+              for (var sp2 = 0; sp2 < (isLiteActive() ? 6 : 14); sp2++) {
+                var ang2 = (Math.PI * 2 * sp2) / (isLiteActive() ? 6 : 14);
+                spawnParticle({ x: shadowBoss.slamX, y: shadowBoss.slamY, vx: Math.cos(ang2) * 4.5, vy: Math.sin(ang2) * 2.5, life: 20, type: 'plasma' });
+              }
+              if (Math.hypot(player.x - shadowBoss.slamX, player.y - shadowBoss.slamY) < shadowBoss.slamR) {
+                damagePlayer(shadowBoss.phase === 2 ? 26 : 18);
+              }
+            }
+          }
+
+          var bossMelee = (player.attackTimer === 14 || player.skillBurst === 20) && bd < 78;
+          var bossBullet = false;
+          bullets.forEach(function (b) {
+            if (b.life > 0 && Math.hypot(b.x - shadowBoss.x, b.y - (shadowBoss.y - 24)) < shadowBoss.r + 16) { b.life = 0; bossBullet = true; }
+          });
+          if (bossMelee || bossBullet) {
+            var bdmg = player.skillBurst === 20 ? 2 : 1;
+            shadowBoss.hp = Math.max(0, shadowBoss.hp - bdmg);
+            shadowBoss.hitFlash = 8;
+            addFloatingText(shadowBoss.x, shadowBoss.y - 44, player.skillBurst === 20 ? '-52 CRIT!' : '-26', '#fbbf24');
+            registerComboAndXp(15);
+            var bFill = document.getElementById('ruins-boss-hp-fill');
+            if (bFill) bFill.style.width = Math.round((shadowBoss.hp / shadowBoss.maxHp) * 100) + '%';
+
+            if (shadowBoss.phase === 1 && shadowBoss.hp <= shadowBoss.maxHp / 2 && shadowBoss.hp > 0) {
+              shadowBoss.phase = 2;
+              var bPh = document.getElementById('ruins-boss-phase');
+              if (bPh) bPh.textContent = 'ENRAGED · PHASE 2';
+              showThrillerBanner('Guardian Enraged!');
+            }
+            if (shadowBoss.hp <= 0) {
+              shadowBoss.active = false;
+              ruinsQuest.bossDefeated = true;
+              ruinsQuest.wave = 4;
+              ruinsQuest.chestSpawned = true;
+              document.getElementById('ruins-boss-bar').hidden = true;
+              updateQuestTracker();
+              registerComboAndXp(100);
+              showDiscovery('Shadow Guardian Defeated! Open the Glowing Reward Chest!');
+            }
+          }
+        }
+
+        // Boss Reward Chest Pickup -> Chapter Complete!
+        if (ruinsQuest.chestSpawned && !ruinsQuest.chestOpened && Math.hypot(player.x - 980, player.y - 405) < 38) {
+          ruinsQuest.chestOpened = true;
+          addFloatingText(980, 380, '+250 COINS · +120 GEMS!', '#fbbf24');
+          showDiscovery('Quest Complete: Crystal Ruins Purified!');
+          document.getElementById('modal-chapter-victory').hidden = false;
         }
 
         // World Treasure Chests
@@ -1784,6 +2192,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         // Roaming Monsters, Bullets & Combat Drops
         monsters.forEach(function (m) {
           if (m.respawn > 0) { m.respawn--; return; }
+          if (m.hitFlash > 0) m.hitFlash--;
           m.x += m.dir * (m.elite ? 1.05 : 0.75) * dt;
           if (m.x > m.baseX + 55 || m.x < m.baseX - 55) m.dir *= -1;
           var hitByMelee = (player.attackTimer === 14 || player.skillBurst === 20) && Math.hypot(player.x - m.x, player.y - m.y) < 68;
@@ -1797,6 +2206,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (hitByMelee || hitByBullet) {
             var dmg = player.skillBurst === 20 ? 2 : 1;
             m.hp -= dmg;
+            m.hitFlash = 8;
             var dmgLabel = player.skillBurst === 20 ? '-48 CRIT!' : '-24';
             addFloatingText(m.x, m.y - m.r - 18, dmgLabel, player.skillBurst === 20 ? '#fbbf24' : '#FFB3B6');
             registerComboAndXp(10);
@@ -1829,20 +2239,36 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var W = canvas.width, H = canvas.height;
         var sx = W / 1000, sy = H / 600;
         var lite = isLiteActive();
+        var inRuinsThriller = (player.x >= 760 && player.x <= 1210) || shadowBoss.active || shadowWaveMonsters.length > 0;
         ctx.save();
         ctx.scale(sx, sy);
+        if (shakeTimer > 0 && !lite) {
+          ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+        }
 
-        // Vibrant Anime Day/Night Sky (Solid fill in Lite mode for 60FPS)
-        var daylight = Math.max(0.2, Math.sin(timeOfDay * Math.PI));
+        // Vibrant Anime Day/Night Sky (Switches to Darker Red-Moon Thriller Sky in Crystal Ruins)
+        var daylight = inRuinsThriller ? 0.15 : Math.max(0.2, Math.sin(timeOfDay * Math.PI));
         if (lite) {
-          ctx.fillStyle = daylight > 0.45 ? '#3b82f6' : '#0f172a';
+          ctx.fillStyle = inRuinsThriller ? '#090d1a' : (daylight > 0.45 ? '#3b82f6' : '#0f172a');
         } else {
           var skyGrad = ctx.createLinearGradient(0, 0, 0, 260);
-          skyGrad.addColorStop(0, daylight > 0.45 ? '#2563eb' : '#0f172a');
-          skyGrad.addColorStop(1, daylight > 0.45 ? '#7dd3fc' : '#1e1b4b');
+          skyGrad.addColorStop(0, inRuinsThriller ? '#090d1a' : (daylight > 0.45 ? '#2563eb' : '#0f172a'));
+          skyGrad.addColorStop(1, inRuinsThriller ? '#3b0722' : (daylight > 0.45 ? '#7dd3fc' : '#1e1b4b'));
           ctx.fillStyle = skyGrad;
         }
         ctx.fillRect(0, 0, 1000, 260);
+
+        // Glowing Red Moon inside Crystal Ruins Thriller Mode
+        if (inRuinsThriller) {
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+          ctx.beginPath();
+          ctx.arc(820, 74, 42, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#e11d48';
+          ctx.beginPath();
+          ctx.arc(820, 74, 24, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
         // Soft Cel-Shaded Anime Clouds & Parallax Mountains (Far chunk)
         if (streamStage >= 3) {
@@ -1950,17 +2376,88 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ctx.fill();
         }
 
-        // Ancient Starlight Ruins Landmark (Right side: x 790..910)
-        if (streamStage >= 2) {
+        // Crystal Ruins Zone (x: 780..1180) — Broken Pillars, Rune Circle, Torches & Fog
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+        ctx.fillRect(780, 250, 400, 325);
+        ctx.strokeStyle = 'rgba(168, 85, 247, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(780, 250, 400, 325);
+
+        // Glowing Rune Circle in Center of Ruins (x: 980, y: 405)
+        ctx.save();
+        ctx.translate(980, 405);
+        ctx.scale(1, 0.45);
+        ctx.strokeStyle = shadowBoss.active && shadowBoss.phase === 2 ? 'rgba(244, 63, 94, 0.7)' : 'rgba(168, 85, 247, 0.6)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 76, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 52, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Broken Pillars + Flickering Torches
+        [[795, 258, 72], [895, 252, 64], [1055, 256, 70], [1148, 264, 58]].forEach(function (pl, idx) {
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(pl[0], pl[1], 22, pl[2]);
           ctx.fillStyle = '#475569';
-          ctx.fillRect(790, 260, 120, 72);
-          ctx.fillStyle = '#64748b';
-          ctx.fillRect(798, 240, 18, 92);
-          ctx.fillRect(884, 246, 18, 86);
-          ctx.fillStyle = '#a855f7';
+          ctx.fillRect(pl[0] - 3, pl[1] + pl[2] - 8, 28, 8);
+          // Torch flame
+          var fSize = 5 + Math.sin(Date.now() / 120 + idx) * 1.5;
+          ctx.fillStyle = '#f97316';
           ctx.beginPath();
-          ctx.arc(850, 296, 8 + Math.sin(Date.now() / 300) * 2, 0, Math.PI * 2);
+          ctx.arc(pl[0] + 11, pl[1] - 4, fSize, 0, Math.PI * 2);
           ctx.fill();
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(pl[0] + 11, pl[1] - 4, fSize * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Eerie Drifting Fog inside Crystal Ruins (skipped in Lite mode)
+        if (!lite && inRuinsThriller) {
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+          var fogOff = (Date.now() / 55) % 80;
+          ctx.fillRect(790 + fogOff, 330, 140, 26);
+          ctx.fillRect(960 - fogOff * 0.6, 480, 160, 28);
+        }
+
+        // 3 Glowing Elemental Crystal Pickups (Fire, Water, Storm)
+        ruinsCrystals.forEach(function (cr) {
+          if (cr.collected) return;
+          var cbob = Math.sin(Date.now() / 240 + cr.x) * 4;
+          ctx.fillStyle = cr.glow;
+          ctx.globalAlpha = 0.28;
+          ctx.beginPath();
+          ctx.arc(cr.x, cr.y - 8 + cbob, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = cr.color;
+          ctx.beginPath();
+          ctx.moveTo(cr.x, cr.y - 22 + cbob);
+          ctx.lineTo(cr.x + 10, cr.y - 8 + cbob);
+          ctx.lineTo(cr.x, cr.y + 4 + cbob);
+          ctx.lineTo(cr.x - 10, cr.y - 8 + cbob);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+
+        // Boss Reward Chest after Shadow Guardian is defeated
+        if (ruinsQuest.chestSpawned) {
+          var pulse = 0.6 + 0.4 * Math.sin(Date.now() / 200);
+          ctx.fillStyle = 'rgba(251, 191, 36, ' + (0.28 * pulse) + ')';
+          ctx.beginPath();
+          ctx.arc(980, 405, 32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = ruinsQuest.chestOpened ? '#475569' : '#f59e0b';
+          ctx.fillRect(964, 393, 32, 22);
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(964, 393, 32, 22);
         }
 
         // Secret Sakura Cave Landmark (Left side: x 42..106, y 440..505)
@@ -1990,7 +2487,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         monsters.forEach(function (m) {
           if (m.respawn > 0) return;
           var mbob = Math.sin(Date.now() / 220 + m.baseX) * 3;
-          ctx.fillStyle = m.color;
+          ctx.fillStyle = m.hitFlash > 0 ? '#ffffff' : m.color;
           ctx.beginPath();
           ctx.arc(m.x, m.y - m.r + mbob, m.r, 0, Math.PI * 2);
           ctx.fill();
@@ -2010,6 +2507,67 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             ctx.fillRect(m.x - bw / 2, m.y - m.r * 2 - 10 + mbob, bw * Math.max(0, m.hp / m.maxHp), 4);
           }
         });
+
+        // Shadow Wave Monsters (Crystal Ruins Thriller)
+        shadowWaveMonsters.forEach(function (sm) {
+          var sbob = Math.sin(Date.now() / 180 + sm.x) * 3;
+          ctx.fillStyle = sm.hitFlash > 0 ? '#ffffff' : '#311042';
+          ctx.beginPath();
+          ctx.arc(sm.x, sm.y - sm.r + sbob, sm.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#a855f7';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#f43f5e';
+          ctx.fillRect(sm.x - 5, sm.y - sm.r - 2 + sbob, 3, 4);
+          ctx.fillRect(sm.x + 2, sm.y - sm.r - 2 + sbob, 3, 4);
+          ctx.fillStyle = 'rgba(7, 14, 29, 0.85)';
+          ctx.fillRect(sm.x - 14, sm.y - sm.r * 2 - 8 + sbob, 28, 4);
+          ctx.fillStyle = '#a855f7';
+          ctx.fillRect(sm.x - 14, sm.y - sm.r * 2 - 8 + sbob, 28 * Math.max(0, sm.hp / sm.maxHp), 4);
+        });
+
+        // Shadow Guardian Boss + Telegraphed Slam Red Ground Circle Warning
+        if (shadowBoss.active) {
+          if (shadowBoss.slamState === 'windup') {
+            var maxWindup = shadowBoss.phase === 2 ? 36 : 48;
+            var pctW = 1 - Math.max(0, shadowBoss.slamTimer / maxWindup);
+            ctx.save();
+            ctx.translate(shadowBoss.slamX, shadowBoss.slamY);
+            ctx.scale(1, 0.45);
+            ctx.fillStyle = 'rgba(225, 29, 72, 0.25)';
+            ctx.beginPath();
+            ctx.arc(0, 0, shadowBoss.slamR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#f43f5e';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
+            ctx.beginPath();
+            ctx.arc(0, 0, shadowBoss.slamR * pctW, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          var bbob = Math.sin(Date.now() / 200) * 4;
+          if (shadowBoss.phase === 2) {
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.32)';
+            ctx.beginPath();
+            ctx.arc(shadowBoss.x, shadowBoss.y - shadowBoss.r + bbob, shadowBoss.r + 10, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = shadowBoss.hitFlash > 0 ? '#ffffff' : '#1e1b4b';
+          ctx.beginPath();
+          ctx.arc(shadowBoss.x, shadowBoss.y - shadowBoss.r + bbob, shadowBoss.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = shadowBoss.phase === 2 ? '#f43f5e' : '#a855f7';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          // Glowing Boss Eyes & Horns
+          ctx.fillStyle = shadowBoss.phase === 2 ? '#fbbf24' : '#f43f5e';
+          ctx.fillRect(shadowBoss.x - 9, shadowBoss.y - shadowBoss.r - 4 + bbob, 6, 5);
+          ctx.fillRect(shadowBoss.x + 3, shadowBoss.y - shadowBoss.r - 4 + bbob, 6, 5);
+        }
 
         // Night-Exclusive Shadow Monsters & Moonlit Treasure Chests
         if (daylight <= 0.45) {
@@ -2054,8 +2612,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ctx.restore();
         }
 
-        // Draw Articulated Anime NPC (Elder Hana)
+        // Draw Articulated Anime NPC (Elder Hana) + Quest '!' Marker
         drawHero(npc.x, npc.y, 0, npc.dir, npc.phase, 0, 0, '#fbbf24', '#f472b6', '#f59e0b');
+        if (!ruinsQuest.talkedToElder) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = '700 16px Armata, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('!', npc.x, npc.y - 68 + Math.sin(Date.now() / 220) * 3);
+          ctx.textAlign = 'start';
+        }
 
         // Draw Evolving Anime Pet following Hero
         drawPet(player.x - player.facing * 28, player.y - 12 + Math.sin(Date.now() / 280) * 4, petStage, heroLook.crystalColor);
@@ -2068,8 +2633,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ctx.restore();
         }
 
-        // Draw Articulated Customised Anime Player Hero
-        drawHero(player.x, player.y, player.z, player.facing, player.walkPhase, player.attackTimer, player.recoil, heroLook.outfit, heroLook.hair, heroLook.eye, heroLook.crystalColor);
+        // Draw Articulated Customised Anime Player Hero (with Hit Flash)
+        var pOutfit = player.hitFlash > 0 && player.hitFlash % 4 < 2 ? '#ffffff' : heroLook.outfit;
+        var pHair = player.hitFlash > 0 && player.hitFlash % 4 < 2 ? '#ffffff' : heroLook.hair;
+        drawHero(player.x, player.y, player.z, player.facing, player.walkPhase, player.attackTimer, player.recoil, pOutfit, pHair, heroLook.eye, heroLook.crystalColor);
 
         // Bullets & Anime Elemental Particles
         ctx.fillStyle = heroLook.crystalColor;
