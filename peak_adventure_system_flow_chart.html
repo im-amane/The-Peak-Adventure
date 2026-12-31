@@ -1,0 +1,256 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peak Adventure — System &amp; Flow Chart</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#0EA5E9',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'light-primary': '#006591',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0EA5E9',
+        'light-on-primary-container': '#003751',
+        'light-secondary': '#BA0035',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E21E49',
+        'light-on-secondary-container': '#FFFBFF',
+        'light-tertiary': '#8A5100',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#DE8712',
+        'light-on-tertiary-container': '#4D2B00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9FF',
+        'light-on-background': '#141B2B',
+        'light-surface': '#F9F9FF',
+        'light-surface-dim': '#D3DAEF',
+        'light-surface-bright': '#F9F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F3FF',
+        'light-surface-container': '#E9EDFF',
+        'light-surface-container-high': '#E1E8FD',
+        'light-surface-container-highest': '#DCE2F7',
+        'light-on-surface': '#141B2B',
+        'light-surface-variant': '#DAE4EE',
+        'light-on-surface-variant': '#3E4850',
+        'light-outline': '#6E7881',
+        'light-outline-variant': '#BEC8D2',
+        'light-inverse-surface': '#293040',
+        'light-inverse-on-surface': '#EDF0FF',
+        'light-inverse-primary': '#89CEFF',
+        'dark-primary': '#89CEFF',
+        'dark-on-primary': '#00344D',
+        'dark-primary-container': '#0EA5E9',
+        'dark-on-primary-container': '#003751',
+        'dark-secondary': '#FFB3B6',
+        'dark-on-secondary': '#68001A',
+        'dark-secondary-container': '#CC003C',
+        'dark-on-secondary-container': '#FFDCDC',
+        'dark-tertiary': '#FFB86E',
+        'dark-on-tertiary': '#492900',
+        'dark-tertiary-container': '#DE8712',
+        'dark-on-tertiary-container': '#4D2B00',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0C1322',
+        'dark-on-background': '#DCE2F7',
+        'dark-surface': '#0C1322',
+        'dark-surface-dim': '#0C1322',
+        'dark-surface-bright': '#323949',
+        'dark-surface-container-lowest': '#070E1D',
+        'dark-surface-container-low': '#141B2B',
+        'dark-surface-container': '#191F2F',
+        'dark-surface-container-high': '#232A3A',
+        'dark-surface-container-highest': '#2E3545',
+        'dark-on-surface': '#DCE2F7',
+        'dark-surface-variant': '#3E4850',
+        'dark-on-surface-variant': '#BEC8D2',
+        'dark-outline': '#88929B',
+        'dark-outline-variant': '#3E4850',
+        'dark-inverse-surface': '#DCE2F7',
+        'dark-inverse-on-surface': '#293040',
+        'dark-inverse-primary': '#006591',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Armata"', 'sans-serif'],
+        'headline': ['"Armata"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '90ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Armata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body p-gutter-lg">
+  <div class="w-full max-w-[920px] mx-auto flex flex-col gap-gutter-lg">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-gutter-md border-b border-dark-outline-variant pb-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-mono text-label-sm text-dark-primary uppercase tracking-wider">Architecture Blueprint · 16:9</span>
+        <h1 class="font-headline text-headline-lg text-dark-on-surface">Peak Adventure — Game Loop &amp; System Flow</h1>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-outline-variant font-mono text-label-sm text-dark-tertiary">25 Levels</span>
+        <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-outline-variant font-mono text-label-sm text-dark-primary">3D + 2D Engine</span>
+      </div>
+    </header>
+
+    <!-- Row 1: Entry & Core Flow -->
+    <section class="grid grid-cols-4 gap-gutter-md items-stretch">
+      <div class="rounded bg-dark-surface-container border border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs text-dark-primary">
+          <span class="material-symbols-outlined text-[18px]">send</span>
+          <span class="font-mono text-label-sm">01 · ENTRY</span>
+        </div>
+        <h2 class="font-title text-title-md text-dark-on-surface">Telegram Mini App</h2>
+        <p class="font-body text-body-sm text-dark-on-surface-variant">Launches in both Bot DM (solo) &amp; Group Chat (party/duel) in 16:9.</p>
+      </div>
+
+      <div class="rounded bg-dark-surface-container border border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs text-dark-primary">
+          <span class="material-symbols-outlined text-[18px]">power_settings_new</span>
+          <span class="font-mono text-label-sm">02 · BOOT</span>
+        </div>
+        <h2 class="font-title text-title-md text-dark-on-surface">Start &amp; Loading</h2>
+        <p class="font-body text-body-sm text-dark-on-surface-variant">Atmospheric title screen, BGM/Voice init, and lore loading bar.</p>
+      </div>
+
+      <div class="rounded bg-dark-surface-container border border-dark-primary p-gutter-md flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs text-dark-primary">
+          <span class="material-symbols-outlined text-[18px]">auto_stories</span>
+          <span class="font-mono text-label-sm">03 · SPINE</span>
+        </div>
+        <h2 class="font-title text-title-md text-dark-on-surface">Story-First Gate</h2>
+        <p class="font-body text-body-sm text-dark-on-surface-variant">Emotional chapters, voiced NPCs, and compact Quest icon button.</p>
+      </div>
+
+      <div class="rounded bg-dark-surface-container border border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs text-dark-tertiary">
+          <span class="material-symbols-outlined text-[18px]">map</span>
+          <span class="font-mono text-label-sm">04 · PROGRESSION</span>
+        </div>
+        <h2 class="font-title text-title-md text-dark-on-surface">25-Level World Map</h2>
+        <p class="font-body text-body-sm text-dark-on-surface-variant">5 Sci-Fi Worlds × 5 Levels each with escalating monsters &amp; bosses.</p>
+      </div>
+    </section>
+
+    <!-- Row 2: Dual-Dimension Engine Split -->
+    <section class="grid grid-cols-2 gap-gutter-md">
+      <div class="rounded-lg bg-dark-surface-container-low border border-dark-primary p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-headline text-title-lg text-dark-primary">3D Overworld Exploration</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high font-mono text-label-sm text-dark-primary">OUTSIDE</span>
+        </div>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-dark-on-surface-variant">
+          <li>• Articulated skeletal hero: upright posture, independent arm/leg swing</li>
+          <li>• Strict terrain colliders: no clipping, no walking on water or air</li>
+          <li>• Grounded sci-fi buildings with borders, animations &amp; glowing portals</li>
+        </ul>
+      </div>
+
+      <div class="rounded-lg bg-dark-surface-container-low border border-dark-secondary-container p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-headline text-title-lg text-dark-secondary">2D Interiors &amp; Boss Combat</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high font-mono text-label-sm text-dark-secondary">INSIDE / FIGHT</span>
+        </div>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-dark-on-surface-variant">
+          <li>• Darkrise-style 2D side-scrolling combat with elemental skills &amp; dodges</li>
+          <li>• Interactive building interiors: Armory, Guild Hall, Mini-Game Lounge</li>
+          <li>• Multi-phase World Bosses &amp; real-time 1v1 Telegram Friend Duels</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Row 3: Deep Systems & Verified Economy -->
+    <section class="grid grid-cols-3 gap-gutter-md">
+      <div class="rounded bg-dark-surface-container border border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-mono text-label-sm text-dark-tertiary">RPG SYSTEMS</span>
+        <h3 class="font-title text-title-md text-dark-on-surface">Gear, Pets &amp; Crystals</h3>
+        <p class="font-body text-body-sm text-dark-on-surface-variant">Exo-armor customisation, 4 elements (Plasma/Cryo/Void/Terra), magical items &amp; pets.</p>
+      </div>
+
+      <div class="rounded bg-dark-surface-container border border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-mono text-label-sm text-dark-primary">MINI-GAME LOUNGE</span>
+        <h3 class="font-title text-title-md text-dark-on-surface">5 In-World Games</h3>
+        <p class="font-body text-body-sm text-dark-on-surface-variant">Mines, Cards, Ludo, Chess, and Waifu/Husbando companion bond system.</p>
+      </div>
+
+      <div class="rounded bg-dark-surface-container border border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-mono text-label-sm text-dark-secondary">REAL ECONOMY</span>
+        <h3 class="font-title text-title-md text-dark-on-surface">Server-Verified Vault</h3>
+        <p class="font-body text-body-sm text-dark-on-surface-variant">Anti-cheat combat &amp; drop validation—zero fake fast results, real-value ready.</p>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,2008 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Peak Adventure</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#0EA5E9',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'light-primary': '#006591',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0EA5E9',
+        'light-on-primary-container': '#003751',
+        'light-secondary': '#BA0035',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E21E49',
+        'light-on-secondary-container': '#FFFBFF',
+        'light-tertiary': '#8A5100',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#DE8712',
+        'light-on-tertiary-container': '#4D2B00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9FF',
+        'light-on-background': '#141B2B',
+        'light-surface': '#F9F9FF',
+        'light-surface-dim': '#D3DAEF',
+        'light-surface-bright': '#F9F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F3FF',
+        'light-surface-container': '#E9EDFF',
+        'light-surface-container-high': '#E1E8FD',
+        'light-surface-container-highest': '#DCE2F7',
+        'light-on-surface': '#141B2B',
+        'light-surface-variant': '#DAE4EE',
+        'light-on-surface-variant': '#3E4850',
+        'light-outline': '#6E7881',
+        'light-outline-variant': '#BEC8D2',
+        'light-inverse-surface': '#293040',
+        'light-inverse-on-surface': '#EDF0FF',
+        'light-inverse-primary': '#89CEFF',
+        'dark-primary': '#89CEFF',
+        'dark-on-primary': '#00344D',
+        'dark-primary-container': '#0EA5E9',
+        'dark-on-primary-container': '#003751',
+        'dark-secondary': '#FFB3B6',
+        'dark-on-secondary': '#68001A',
+        'dark-secondary-container': '#CC003C',
+        'dark-on-secondary-container': '#FFDCDC',
+        'dark-tertiary': '#FFB86E',
+        'dark-on-tertiary': '#492900',
+        'dark-tertiary-container': '#DE8712',
+        'dark-on-tertiary-container': '#4D2B00',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0C1322',
+        'dark-on-background': '#DCE2F7',
+        'dark-surface': '#0C1322',
+        'dark-surface-dim': '#0C1322',
+        'dark-surface-bright': '#323949',
+        'dark-surface-container-lowest': '#070E1D',
+        'dark-surface-container-low': '#141B2B',
+        'dark-surface-container': '#191F2F',
+        'dark-surface-container-high': '#232A3A',
+        'dark-surface-container-highest': '#2E3545',
+        'dark-on-surface': '#DCE2F7',
+        'dark-surface-variant': '#3E4850',
+        'dark-on-surface-variant': '#BEC8D2',
+        'dark-outline': '#88929B',
+        'dark-outline-variant': '#3E4850',
+        'dark-inverse-surface': '#DCE2F7',
+        'dark-inverse-on-surface': '#293040',
+        'dark-inverse-primary': '#006591',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Armata"', 'sans-serif'],
+        'headline': ['"Armata"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '90ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Armata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .game-frame-16-9 { width: 100%; max-width: 1280px; aspect-ratio: 16 / 9; min-height: 720px; }
+    .game-frame-9-16 { width: 390px; max-width: 100%; aspect-ratio: 9 / 16; min-height: 694px; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased flex items-center justify-center min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Main Aspect-Ratio Game Frame (Defaults to 16:9) -->
+  <div id="game-shell" class="game-frame-16-9 relative bg-dark-surface-container-lowest border border-dark-outline-variant overflow-hidden select-none">
+
+    <!-- Live Open-World & Combat Canvas -->
+    <canvas id="world-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+
+    <!-- HUD OVERLAY (Active after Start -> Loading) -->
+    <div id="hud-layer" hidden class="absolute inset-0 pointer-events-none flex flex-col justify-between p-gutter-md">
+
+      <!-- TOP HUD ROW -->
+      <div class="flex items-start justify-between gap-gutter-sm">
+        <!-- Top-Left: Live Minimap + Compact Vitals -->
+        <div class="flex items-start gap-gutter-sm pointer-events-auto">
+          <div class="relative w-24 h-20 rounded bg-dark-surface-container-lowest/90 border border-dark-primary overflow-hidden shrink-0">
+            <canvas id="minimap-canvas" width="96" height="80" class="w-full h-full block"></canvas>
+          </div>
+          <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
+            <div class="w-28 h-2.5 rounded-full bg-dark-surface-container-high border border-dark-outline-variant overflow-hidden">
+              <div class="h-full w-4/5 bg-dark-secondary-container"></div>
+            </div>
+            <div class="w-24 h-2 rounded-full bg-dark-surface-container-high border border-dark-outline-variant overflow-hidden">
+              <div class="h-full w-3/4 bg-dark-primary"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top-Right: Icon-Only Controls (Stars Shop, Rewards, Quest symbol, Map, Camera, Rotate 16:9/9:16, Menu) -->
+        <div class="flex items-center gap-gutter-xs pointer-events-auto flex-wrap justify-end">
+          <button id="btn-shop-hud" type="button" aria-label="Telegram Stars Shop" class="h-11 px-gutter-sm rounded bg-dark-surface-container/90 border border-dark-tertiary text-dark-tertiary hover:bg-dark-surface-container-high flex items-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">star</span>
+            <span id="hud-stars-count" class="font-mono text-label-sm tabular-nums">240</span>
+          </button>
+
+          <button id="btn-rewards" type="button" aria-label="Daily Rewards &amp; Premium Pass" class="relative w-11 h-11 rounded bg-dark-surface-container/90 border border-dark-primary text-dark-primary hover:bg-dark-surface-container-high flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">redeem</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-dark-tertiary" aria-hidden="true"></span>
+          </button>
+
+          <!-- Quest: ONLY small symbol button, no text -->
+          <button id="btn-quest" type="button" aria-label="Quest" class="relative w-11 h-11 rounded bg-dark-surface-container/90 border border-dark-tertiary text-dark-tertiary hover:bg-dark-surface-container-high flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">priority_high</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-dark-secondary-container" aria-hidden="true"></span>
+          </button>
+
+          <button id="btn-map" type="button" aria-label="World Map" class="w-11 h-11 rounded bg-dark-surface-container/90 border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">map</span>
+          </button>
+
+          <button id="btn-camera" type="button" aria-label="Camera View" class="w-11 h-11 rounded bg-dark-surface-container/90 border border-dark-outline-variant text-dark-primary hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+            <span id="icon-camera" class="material-symbols-outlined text-[22px]" aria-hidden="true">videocam</span>
+          </button>
+
+          <button id="btn-daynight" type="button" aria-label="Toggle Day and Night" class="w-11 h-11 rounded bg-dark-surface-container/90 border border-dark-outline-variant text-dark-tertiary hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+            <span id="icon-daynight" class="material-symbols-outlined text-[22px]" aria-hidden="true">wb_sunny</span>
+          </button>
+
+          <button id="btn-rotate" type="button" aria-label="Switch 16:9 and 9:16" class="w-11 h-11 rounded bg-dark-surface-container/90 border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">screen_rotation</span>
+          </button>
+
+          <button id="btn-menu" type="button" aria-label="Game Menu" class="w-11 h-11 rounded bg-dark-primary text-dark-on-primary border border-dark-primary-container hover:bg-dark-primary-container flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- BOTTOM HUD ROW: Joystick (Left) + Jump / Attack / Skills (Right) -->
+      <div class="flex items-end justify-between gap-gutter-md">
+        <!-- Virtual Joystick -->
+        <div id="joystick-zone" class="pointer-events-auto relative w-28 h-28 rounded-full bg-dark-surface-container/70 border border-dark-outline-variant flex items-center justify-center touch-none">
+          <div id="joystick-knob" class="w-12 h-12 rounded-full bg-dark-primary/90 border border-dark-on-primary flex items-center justify-center text-dark-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">open_with</span>
+          </div>
+        </div>
+
+        <!-- Combat & Jump Icon Cluster -->
+        <div class="pointer-events-auto grid grid-cols-2 gap-gutter-sm items-end">
+          <button id="btn-skill-1" type="button" aria-label="Element Skill" class="w-12 h-12 rounded-full bg-dark-surface-container/90 border border-dark-primary text-dark-primary hover:bg-dark-surface-container-high flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bolt</span>
+          </button>
+
+          <button id="btn-jump" type="button" aria-label="Jump" class="w-12 h-12 rounded-full bg-dark-surface-container/90 border border-dark-tertiary text-dark-tertiary hover:bg-dark-surface-container-high flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_upward</span>
+          </button>
+
+          <button id="btn-skill-2" type="button" aria-label="Fire Rifle" class="w-12 h-12 rounded-full bg-dark-surface-container/90 border border-dark-secondary text-dark-secondary hover:bg-dark-surface-container-high flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">my_location</span>
+          </button>
+
+          <button id="btn-attack" type="button" aria-label="Attack" class="w-14 h-14 rounded-full bg-dark-secondary-container text-dark-on-secondary-container border border-dark-secondary hover:opacity-95 flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[26px]" aria-hidden="true">swords</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STORY & EXPLORATION DISCOVERY TOAST -->
+      <div id="discovery-toast" hidden class="pointer-events-none self-center mb-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container/95 border border-dark-tertiary flex items-center gap-gutter-xs shadow-lg">
+        <span class="material-symbols-outlined text-[18px] text-dark-tertiary" aria-hidden="true">explore</span>
+        <span id="discovery-toast-text" class="font-body text-body-sm text-dark-on-surface">Discovered Hidden Sakura Cave!</span>
+      </div>
+    </div>
+
+    <!-- START SCREEN (Default on Launch) -->
+    <div id="start-screen" class="absolute inset-0 z-20 flex flex-col items-center justify-between p-gutter-xl bg-dark-surface">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBZzYOmwglvxbb5LrQKuuSOR1JrXrvB10zRNqRjghUVMpvfIxQUz_qMbU_A8QbDjHt2LhRCOqsEpbstj9KPyNTjwtmYXmmaIw4x920PHv8jobSZmfXFdZb1xtTz1ucsVahYPSRcqto-lx4sQ0wSHpkwNqsfGA3iD0GObNyK5kRv-AEnMN-6GYcYg1_dHwK-wtHvxu9F_GT4tC7LpNnb_WM60CI7pobv3Mc_NWSgRWUTldGTpR1-ql2_uF4hgrMIqYXShERq" alt="Peak Adventure vibrant anime open-world" class="absolute inset-0 w-full h-full object-cover opacity-55">
+      <div class="absolute inset-0 bg-gradient-to-t from-dark-surface via-dark-surface/40 to-dark-surface/60"></div>
+      <div class="relative z-10 w-full flex items-center justify-end gap-gutter-xs">
+        <button id="btn-start-audio" type="button" aria-label="Toggle Sound" class="w-10 h-10 rounded bg-dark-surface-container/90 border border-dark-primary/50 text-dark-on-surface flex items-center justify-center">
+          <span id="icon-start-audio" class="material-symbols-outlined text-[20px]" aria-hidden="true">volume_up</span>
+        </button>
+        <button id="btn-start-voice" type="button" aria-label="Toggle Voice" class="w-10 h-10 rounded bg-dark-surface-container/90 border border-dark-primary/50 text-dark-on-surface flex items-center justify-center">
+          <span id="icon-start-voice" class="material-symbols-outlined text-[20px]" aria-hidden="true">record_voice_over</span>
+        </button>
+      </div>
+
+      <div class="relative z-10 flex flex-col items-center gap-gutter-lg text-center">
+        <h1 class="font-display text-display-lg text-dark-on-surface tracking-wider drop-shadow" data-design-text-token="display-lg">PEAK ADVENTURE</h1>
+        <button id="btn-play" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md min-h-12 rounded-full bg-dark-primary text-dark-on-primary border-2 border-dark-on-surface/30 hover:bg-dark-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">play_arrow</span>
+          <span class="font-headline text-headline-md" data-design-text-token="headline-md">PLAY</span>
+        </button>
+      </div>
+
+      <div class="relative z-10">
+        <span class="font-mono text-label-sm text-dark-primary tracking-widest" data-design-text-token="label-sm">ANIME ACTION RPG</span>
+      </div>
+    </div>
+
+    <!-- LOADING SCREEN (Shown after tapping PLAY) -->
+    <div id="loading-screen" hidden class="absolute inset-0 z-30 bg-dark-surface flex flex-col items-center justify-between p-gutter-xl overflow-hidden">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCEOba9L4c4D-8PJqEbUJny2YQ-kqEDqZKYMqJPqyFIhaQm6pOaukwyVHnUeY67zJWcIg7CBoOJR9ifPsu3VU4UbkAm5SBu_B97h4cKTculfhRwmRR1rwQEUha60qOLvxj-0kUdAbiGxlsHGAp3KiSL31ENtem3zG6KKhMVvfXEQS-6vgDPL99O_XW3UiUOZgpwlzJPOG9A3RWaClQDiG9RmdZDN8sIhmuvs9wNZsW2aj3nGaDSuIv2EgPmY9Sgwg" alt="Peak Adventure anime character art" class="absolute inset-0 w-full h-full object-cover opacity-40">
+      <div class="absolute inset-0 bg-gradient-to-t from-dark-surface via-dark-surface/65 to-dark-surface/75"></div>
+
+      <div class="relative z-10 w-full flex items-center justify-between">
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container/90 border border-dark-primary/40">
+          <span class="w-2 h-2 rounded-full bg-dark-primary animate-pulse" aria-hidden="true"></span>
+          <span id="load-status" class="font-mono text-label-sm text-dark-primary">Connecting to World...</span>
+        </div>
+        <button id="btn-load-audio" type="button" aria-label="Toggle Loading Music" class="w-10 h-10 rounded bg-dark-surface-container/90 border border-dark-primary/50 text-dark-on-surface flex items-center justify-center">
+          <span id="icon-load-audio" class="material-symbols-outlined text-[20px]" aria-hidden="true">music_note</span>
+        </button>
+      </div>
+
+      <div class="relative z-10 w-full max-w-[460px] rounded-lg bg-dark-surface-container/90 border border-dark-primary/50 p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">PEAK ADVENTURE</span>
+          <span id="load-pct" class="font-mono text-mono-md text-dark-primary tabular-nums" data-design-text-token="mono-md">0%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-dark-surface-container-high border border-dark-primary/40 overflow-hidden">
+          <div id="load-bar" class="h-full w-0 bg-dark-primary transition-all duration-state-change"></div>
+        </div>
+        <p id="load-tip" class="font-body text-body-sm text-dark-on-surface-variant text-center text-pretty" data-design-text-token="body-sm">
+          Preloading heroes, monsters, and combat effects so fights never stutter.
+        </p>
+      </div>
+    </div>
+
+    <!-- MINI AREA-TRANSITION LOADING OVERLAY (New Area / Level Switch) -->
+    <div id="area-transition" hidden class="absolute inset-0 z-30 bg-dark-surface/90 flex flex-col items-center justify-center p-gutter-xl gap-gutter-md">
+      <div class="w-full max-w-[400px] rounded-lg bg-dark-surface-container border border-dark-tertiary p-gutter-lg flex flex-col gap-gutter-sm text-center">
+        <span id="area-title" class="font-headline text-title-lg text-dark-tertiary">Entering New Area...</span>
+        <div class="w-full h-2 rounded-full bg-dark-surface-container-high overflow-hidden">
+          <div id="area-bar" class="h-full w-0 bg-dark-tertiary transition-all duration-state-change"></div>
+        </div>
+        <p id="area-tip" class="font-body text-body-sm text-dark-on-surface-variant text-pretty">
+          Story: Sora&#39;s starlight ribbon was last seen beyond the Sakura Bridge.
+        </p>
+      </div>
+    </div>
+
+    <!-- WORLD 1 STORY CHAPTERS MODAL (Opens on tapping Quest symbol button) -->
+    <div id="modal-quest" hidden class="absolute inset-0 z-40 bg-dark-surface/85 flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[540px] rounded-lg bg-dark-surface-container border border-dark-tertiary p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
+          <div class="flex items-center gap-gutter-xs text-dark-tertiary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_stories</span>
+            <h2 id="story-ch-title" class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Ch. 01 · Echoes of Sakura Peak</h2>
+          </div>
+          <button type="button" data-close="modal-quest" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- 5 Story Chapter Tabs -->
+        <div class="grid grid-cols-5 gap-gutter-xs" id="story-ch-tabs"></div>
+
+        <!-- Story Dialogue & Objective -->
+        <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span id="story-ch-speaker" class="font-mono text-label-sm text-dark-primary">ELDER HANA · WORLD 1</span>
+            <span id="story-ch-status" class="font-mono text-label-sm text-dark-tertiary">ACTIVE</span>
+          </div>
+          <p id="story-ch-dialogue" class="font-body text-body-md text-dark-on-surface text-pretty" data-design-text-token="body-md">
+            &#34;Sora&#39;s starlight ribbon drifted beyond the Sakura Bridge. Take this lantern blade, awaken your first crystal, and restore the Peak Shrine.&#34;
+          </p>
+          <span id="story-ch-obj" class="font-body text-body-sm text-dark-on-surface-variant">
+            Objective: Speak with Elder Hana at the Village Guild Hall.
+          </span>
+        </div>
+
+        <div class="flex items-center justify-between pt-gutter-sm border-t border-dark-outline-variant">
+          <span id="story-ch-reward" class="font-mono text-label-sm text-dark-tertiary tabular-nums">Reward: 80 CRYS · Novice Blade</span>
+          <button type="button" id="btn-story-action" class="px-gutter-md py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-lg">Complete Chapter</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENU MODAL (Character, Gear, Shop, Pet, Settings, Friends, Duel) -->
+    <div id="modal-menu" hidden class="absolute inset-0 z-40 bg-dark-surface/80 flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[460px] rounded-lg bg-dark-surface-container border border-dark-primary p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
+          <h2 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Command Menu</h2>
+          <button type="button" data-close="modal-menu" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-4 gap-gutter-sm">
+          <button type="button" class="p-gutter-sm rounded bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-primary flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[22px] text-dark-primary" aria-hidden="true">person</span>
+            <span class="font-label text-label-sm text-dark-on-surface">Character</span>
+          </button>
+          <button type="button" class="p-gutter-sm rounded bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-primary flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[22px] text-dark-primary" aria-hidden="true">shield</span>
+            <span class="font-label text-label-sm text-dark-on-surface">Gear</span>
+          </button>
+          <button type="button" id="btn-menu-shop" class="p-gutter-sm rounded bg-dark-surface-container-high border border-dark-tertiary hover:border-dark-primary flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[22px] text-dark-tertiary" aria-hidden="true">storefront</span>
+            <span class="font-label text-label-sm text-dark-on-surface">Stars Shop</span>
+          </button>
+          <button type="button" id="btn-menu-rewards" class="p-gutter-sm rounded bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-primary flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[22px] text-dark-primary" aria-hidden="true">redeem</span>
+            <span class="font-label text-label-sm text-dark-on-surface">Pass &amp; Daily</span>
+          </button>
+          <button type="button" id="btn-menu-invite" class="p-gutter-sm rounded bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-primary flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[22px] text-dark-primary" aria-hidden="true">group_add</span>
+            <span class="font-label text-label-sm text-dark-on-surface">Invite</span>
+          </button>
+          <button type="button" id="btn-menu-duel" class="p-gutter-sm rounded bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-secondary flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[22px] text-dark-secondary" aria-hidden="true">swords</span>
+            <span class="font-label text-label-sm text-dark-on-surface">Duel</span>
+          </button>
+          <button type="button" id="btn-menu-arcade" class="p-gutter-sm rounded bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-primary flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[22px] text-dark-tertiary" aria-hidden="true">casino</span>
+            <span class="font-label text-label-sm text-dark-on-surface">Arcade</span>
+          </button>
+          <button type="button" class="p-gutter-sm rounded bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-primary flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[22px] text-dark-on-surface-variant" aria-hidden="true">settings</span>
+            <span class="font-label text-label-sm text-dark-on-surface">Settings</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 25-LEVEL MAP MODAL -->
+    <div id="modal-map" hidden class="absolute inset-0 z-40 bg-dark-surface/80 flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[460px] rounded-lg bg-dark-surface-container border border-dark-primary p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
+          <div class="flex flex-col">
+            <h2 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">25-Level Frontier</h2>
+            <span class="font-mono text-label-sm text-dark-primary">LV 01–05 EASY &amp; FREE DROPS · LV 15–25 RARE MYTHIC</span>
+          </div>
+          <button type="button" data-close="modal-map" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-5 gap-gutter-xs" id="level-grid"></div>
+      </div>
+    </div>
+
+    <!-- TELEGRAM STARS COSMETIC SHOP MODAL (Style & Look Only, Zero Pay-to-Win) -->
+    <div id="modal-shop" hidden class="absolute inset-0 z-40 bg-dark-surface/85 flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[680px] rounded-lg bg-dark-surface-container border border-dark-tertiary p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant pb-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[22px] text-dark-tertiary" aria-hidden="true">star</span>
+            <div class="flex flex-col">
+              <h2 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Starlight Style Shop</h2>
+              <span class="font-mono text-label-sm text-dark-primary">FREE &amp; CHEAP STARTER LOOKS · SPECIAL TIERS AT LV 12+</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span id="shop-stars-balance" class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high border border-dark-tertiary font-mono text-mono-md text-dark-tertiary tabular-nums">★ 240</span>
+            <button type="button" data-close="modal-shop" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Shop Category Tabs -->
+        <div class="grid grid-cols-3 gap-gutter-xs">
+          <button type="button" data-shop-tab="outfits" class="shop-tab-btn py-gutter-xs px-gutter-sm rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-label text-label-sm">Outfits &amp; Gear</button>
+          <button type="button" data-shop-tab="pets" class="shop-tab-btn py-gutter-xs px-gutter-sm rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Anime Pets</button>
+          <button type="button" data-shop-tab="effects" class="shop-tab-btn py-gutter-xs px-gutter-sm rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Magical FX</button>
+        </div>
+
+        <!-- Shop Items Grid -->
+        <div id="shop-items-grid" class="grid grid-cols-3 gap-gutter-sm"></div>
+
+        <!-- Telegram Stars Top-Up Bar -->
+        <div class="pt-gutter-sm border-t border-dark-outline-variant flex items-center justify-between gap-gutter-sm flex-wrap">
+          <span class="font-body text-body-sm text-dark-on-surface-variant">Pay securely with Telegram Stars</span>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" data-topup="100" class="topup-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-tertiary text-dark-tertiary font-mono text-label-sm">+100 ★</button>
+            <button type="button" data-topup="500" class="topup-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-tertiary text-dark-tertiary font-mono text-label-sm">+500 ★</button>
+            <button type="button" data-topup="1200" class="topup-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-tertiary text-dark-on-tertiary font-mono text-label-sm">+1,200 ★</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAILY, LEVEL & MISSION REWARDS + PREMIUM PASS MODAL -->
+    <div id="modal-rewards" hidden class="absolute inset-0 z-40 bg-dark-surface/85 flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[680px] rounded-lg bg-dark-surface-container border border-dark-primary p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
+          <div class="flex items-center gap-gutter-xs text-dark-primary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">redeem</span>
+            <h2 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Rewards &amp; Sakura Pass</h2>
+          </div>
+          <button type="button" data-close="modal-rewards" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Daily Login Streak -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-dark-on-surface-variant">DAILY LOGIN STREAK (COME BACK EVERY DAY)</span>
+            <span id="daily-status" class="font-mono text-label-sm text-dark-tertiary">Day 3 Ready</span>
+          </div>
+          <div class="grid grid-cols-7 gap-gutter-xs" id="daily-streak-grid"></div>
+        </div>
+
+        <!-- Level & Mission Milestones + Premium Pass -->
+        <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-dark-outline-variant">
+          <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex flex-col justify-between gap-gutter-xs">
+            <span class="font-mono text-label-sm text-dark-primary">LEVEL &amp; MISSION REWARDS</span>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-body text-body-sm text-dark-on-surface">Reach Lv 05 · Sakura Crown</span>
+              <button type="button" id="btn-claim-level" class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm">Claim</button>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-body text-body-sm text-dark-on-surface">Clear Ch. 01 · 80 CRYS</span>
+              <button type="button" id="btn-claim-mission" class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-label text-label-sm">Claim</button>
+            </div>
+          </div>
+
+          <div class="rounded bg-dark-surface-container-low border border-dark-tertiary p-gutter-sm flex flex-col justify-between gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-label-sm text-dark-tertiary">SAKURA PREMIUM PASS</span>
+              <span id="pass-badge" class="font-mono text-label-sm text-dark-secondary">SEASON 01</span>
+            </div>
+            <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty">
+              Unlock exclusive Astral Ronin skin, Kitsune Aura, and 2x daily cosmetic chests.
+            </p>
+            <button type="button" id="btn-buy-pass" class="w-full py-gutter-xs rounded-sm bg-dark-tertiary text-dark-on-tertiary font-label text-label-lg">
+              Unlock Pass · ★ 250 Stars
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVITE FRIENDS & EARN MODAL -->
+    <div id="modal-invite" hidden class="absolute inset-0 z-40 bg-dark-surface/85 flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[480px] rounded-lg bg-dark-surface-container border border-dark-primary p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
+          <div class="flex items-center gap-gutter-xs text-dark-primary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">group_add</span>
+            <h2 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Invite Friends &amp; Earn</h2>
+          </div>
+          <button type="button" data-close="modal-invite" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty">
+          Invite friends to Telegram DM or Group Chat. Both of you earn exclusive cosmetics and Crystals!
+        </p>
+
+        <div class="grid grid-cols-3 gap-gutter-xs">
+          <div class="rounded-sm bg-dark-surface-container-low border border-dark-outline-variant p-gutter-xs flex flex-col items-center text-center">
+            <span class="font-mono text-label-sm text-dark-primary">1 FRIEND</span>
+            <span class="font-body text-body-sm text-dark-on-surface">150 CRYS</span>
+          </div>
+          <div class="rounded-sm bg-dark-surface-container-low border border-dark-outline-variant p-gutter-xs flex flex-col items-center text-center">
+            <span class="font-mono text-label-sm text-dark-tertiary">3 FRIENDS</span>
+            <span class="font-body text-body-sm text-dark-on-surface">Sakura Trail</span>
+          </div>
+          <div class="rounded-sm bg-dark-surface-container-low border border-dark-primary p-gutter-xs flex flex-col items-center text-center">
+            <span class="font-mono text-label-sm text-dark-secondary">5 FRIENDS</span>
+            <span class="font-body text-body-sm text-dark-on-surface">Ronin Outfit</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-gutter-xs rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-sm py-gutter-xs">
+          <span id="invite-link-text" class="font-mono text-label-sm text-dark-primary truncate">t.me/PeakAdventureBot?start=ref_8492</span>
+          <button type="button" id="btn-copy-invite" class="px-gutter-md py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm shrink-0">Copy Link</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMISE HERO, 6-ELEMENT CRYSTALS & PET EVOLUTION MODAL -->
+    <div id="modal-customise" hidden class="absolute inset-0 z-40 bg-dark-surface/85 flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[700px] rounded-lg bg-dark-surface-container border border-dark-primary p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
+          <div class="flex items-center gap-gutter-xs text-dark-primary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">palette</span>
+            <h2 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Hero Customise · Crystals · Pet</h2>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span id="custom-weapon-pwr" class="font-mono text-mono-md text-dark-tertiary tabular-nums">WPN PWR 420</span>
+            <button type="button" data-close="modal-customise" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. Hero Hair, Eyes, Outfit & Weapon Style -->
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-mono text-label-sm text-dark-primary">HAIR &amp; EYE STYLE</span>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-body text-body-sm text-dark-on-surface-variant">Hair</span>
+              <div class="flex gap-gutter-xs">
+                <button type="button" data-hair="#1e3a8a" class="hair-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-label text-label-sm">Cobalt</button>
+                <button type="button" data-hair="#be123c" class="hair-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Crimson</button>
+                <button type="button" data-hair="#f8fafc" class="hair-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Silver</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-body text-body-sm text-dark-on-surface-variant">Eyes</span>
+              <div class="flex gap-gutter-xs">
+                <button type="button" data-eye="#0ea5e9" class="eye-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-label text-label-sm">Azure</button>
+                <button type="button" data-eye="#f59e0b" class="eye-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Gold</button>
+                <button type="button" data-eye="#f43f5e" class="eye-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Ruby</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+            <span class="font-mono text-label-sm text-dark-primary">OUTFIT &amp; WEAPON STYLE</span>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-body text-body-sm text-dark-on-surface-variant">Outfit</span>
+              <div class="flex gap-gutter-xs">
+                <button type="button" data-outfit="#38bdf8" class="outfit-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-label text-label-sm">Sky</button>
+                <button type="button" data-outfit="#f43f5e" class="outfit-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Sakura</button>
+                <button type="button" data-outfit="#a855f7" class="outfit-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Shadow</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-body text-body-sm text-dark-on-surface-variant">Weapon</span>
+              <div class="flex gap-gutter-xs">
+                <button type="button" data-wpn="Katana" class="wpn-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-label text-label-sm">Katana</button>
+                <button type="button" data-wpn="Greatsword" class="wpn-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Great</button>
+                <button type="button" data-wpn="Twin" class="wpn-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Twin</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 6-Element Magical Crystal System -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-mono text-label-sm text-dark-tertiary">MAGICAL ELEMENT CRYSTALS (CHANGES WEAPON LOOK, POWER &amp; MAGIC CIRCLE)</span>
+          <div class="grid grid-cols-6 gap-gutter-xs">
+            <button type="button" data-crystal="Fire" data-color="#f97316" data-pwr="540" class="crystal-btn py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-mono text-label-sm">Fire</button>
+            <button type="button" data-crystal="Water" data-color="#38bdf8" data-pwr="490" class="crystal-btn py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-mono text-label-sm">Water</button>
+            <button type="button" data-crystal="Lightning" data-color="#facc15" data-pwr="580" class="crystal-btn py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-mono text-label-sm">Bolt</button>
+            <button type="button" data-crystal="Wind" data-color="#34d399" data-pwr="470" class="crystal-btn py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-mono text-label-sm">Wind</button>
+            <button type="button" data-crystal="Dark" data-color="#a855f7" data-pwr="610" class="crystal-btn py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-mono text-label-sm">Dark</button>
+            <button type="button" data-crystal="Light" data-color="#fef08a" data-pwr="630" class="crystal-btn py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-mono text-label-sm">Light</button>
+          </div>
+        </div>
+
+        <!-- 3. Pet Evolution Bar -->
+        <div class="rounded bg-dark-surface-container-low border border-dark-tertiary p-gutter-sm flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col">
+            <span id="pet-evo-title" class="font-title text-body-sm text-dark-on-surface">Pet Stage 1 · Kitsune Pup</span>
+            <span id="pet-evo-desc" class="font-body text-body-sm text-dark-on-surface-variant">Follows hero · +5% Crystal Find</span>
+          </div>
+          <button type="button" id="btn-evolve-pet" class="px-gutter-md py-gutter-xs rounded-sm bg-dark-tertiary text-dark-on-tertiary font-label text-label-lg shrink-0">
+            Evolve Pet (Stage 2)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANCIENT RUINS & HIDDEN DUNGEON MODAL -->
+    <div id="modal-ruins" hidden class="absolute inset-0 z-40 bg-dark-surface/85 flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[500px] rounded-lg bg-dark-surface-container border border-dark-tertiary p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
+          <div class="flex items-center gap-gutter-xs text-dark-tertiary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">temple_buddhist</span>
+            <h2 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Sunken Starlight Ruins</h2>
+          </div>
+          <button type="button" data-close="modal-ruins" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty">
+          Ancient Lore: Beneath these mossy pillars sleeps the Forgotten Guardian. Unlock the hidden dungeon to claim Starlight Relics and lost story fragments.
+        </p>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" id="btn-ruins-chest" class="p-gutter-sm rounded bg-dark-surface-container-low border border-dark-tertiary text-left flex flex-col gap-gutter-xs hover:bg-dark-surface-container-high">
+            <span class="font-mono text-label-sm text-dark-tertiary">ANCIENT TREASURE</span>
+            <span id="ruins-chest-label" class="font-title text-body-sm text-dark-on-surface">Open Relic Chest</span>
+          </button>
+          <button type="button" id="btn-ruins-boss" class="p-gutter-sm rounded bg-dark-secondary-container text-dark-on-secondary-container border border-dark-secondary text-left flex flex-col gap-gutter-xs">
+            <span class="font-mono text-label-sm">DUNGEON BOSS</span>
+            <span class="font-title text-body-sm">Enter Boss Chamber</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEW PLAYER WELCOME REWARD MODAL (Free Starter Gear, Outfit, Pet & Crystal) -->
+    <div id="modal-welcome" hidden class="absolute inset-0 z-40 bg-dark-surface/85 flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[520px] rounded-lg bg-dark-surface-container border border-dark-tertiary p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
+          <div class="flex items-center gap-gutter-xs text-dark-tertiary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">celebration</span>
+            <h2 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Welcome Gift · Adventurer Pack</h2>
+          </div>
+          <button type="button" data-close="modal-welcome" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty">
+          Begin your journey across Sakura Peak with free starter gear, an anime companion, and elemental power. First 5 levels are easy &amp; full of hidden treasures!
+        </p>
+        <div class="grid grid-cols-4 gap-gutter-xs">
+          <div class="rounded-sm bg-dark-surface-container-low border border-dark-primary p-gutter-xs flex flex-col items-center text-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[20px] text-dark-primary" aria-hidden="true">swords</span>
+            <span class="font-mono text-label-sm text-dark-primary">FREE GEAR</span>
+            <span class="font-body text-body-sm text-dark-on-surface">Novice Blade</span>
+          </div>
+          <div class="rounded-sm bg-dark-surface-container-low border border-dark-primary p-gutter-xs flex flex-col items-center text-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[20px] text-dark-primary" aria-hidden="true">checkroom</span>
+            <span class="font-mono text-label-sm text-dark-primary">FREE OUTFIT</span>
+            <span class="font-body text-body-sm text-dark-on-surface">Traveler Haori</span>
+          </div>
+          <div class="rounded-sm bg-dark-surface-container-low border border-dark-tertiary p-gutter-xs flex flex-col items-center text-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[20px] text-dark-tertiary" aria-hidden="true">pets</span>
+            <span class="font-mono text-label-sm text-dark-tertiary">FREE PET</span>
+            <span class="font-body text-body-sm text-dark-on-surface">Kitsune Pup</span>
+          </div>
+          <div class="rounded-sm bg-dark-surface-container-low border border-dark-tertiary p-gutter-xs flex flex-col items-center text-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[20px] text-dark-tertiary" aria-hidden="true">diamond</span>
+            <span class="font-mono text-label-sm text-dark-tertiary">FREE CRYSTAL</span>
+            <span class="font-body text-body-sm text-dark-on-surface">Water + 150</span>
+          </div>
+        </div>
+        <button type="button" id="btn-claim-welcome" class="w-full py-gutter-sm rounded-sm bg-dark-tertiary text-dark-on-tertiary font-label text-label-lg">
+          Claim Free Welcome Pack &amp; Explore
+        </button>
+      </div>
+    </div>
+
+    <!-- 2D INTERIOR & BOSS COMBAT ARENA MODAL -->
+    <div id="modal-boss-arena" hidden class="absolute inset-0 z-40 bg-dark-surface/90 flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[700px] rounded-lg bg-dark-surface-container border border-dark-secondary p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
+          <div class="flex items-center gap-gutter-xs text-dark-secondary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">swords</span>
+            <h2 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">2D Boss Chamber · Crimson Oni</h2>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span id="boss-phase-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-mono text-label-sm">PHASE 1</span>
+            <button type="button" data-close="modal-boss-arena" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2D Arena Viewport -->
+        <div class="relative w-full h-56 rounded bg-dark-surface-container-lowest border border-dark-outline-variant overflow-hidden flex flex-col justify-between p-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAZOCXTw37-UyBbLm5OLJ2n7XGnyFQQ0bs0i5z5WFSMUheBli0okDzvE_zDKylRmlUk_VsVgNmRcnwRSLcyBcYd5G9t5U70UJ5KdckPsDB6UxI0oVQ1tK8Blpn7V2y-Zrlhh-HuNbQ6h2I3xXczq26VHi8l-Kg143PQHO-6Aco5bQ65SQ5M6orFkykQL8IahiIL7HWprao875JDCh8etNZYITqS6OZ4Jjco23BjCgPyqYNX51No001bG_GSHuQWl-iF" alt="Anime Boss Monster Arena" class="absolute inset-0 w-full h-full object-cover opacity-55">
+          <div class="relative z-10 flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs w-64">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-body-sm text-dark-on-surface">Kurogane, Ruins Guardian</span>
+                <span id="boss-hp-text" class="font-mono text-label-sm text-dark-secondary tabular-nums">1000 / 1000</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-dark-surface-container-high border border-dark-secondary/40 overflow-hidden">
+                <div id="boss-hp-bar" class="h-full w-full bg-dark-secondary-container transition-all duration-state-change"></div>
+              </div>
+            </div>
+            <span id="boss-combo-badge" class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container/90 border border-dark-primary font-mono text-label-sm text-dark-primary">CRYSTAL: WATER</span>
+          </div>
+          <div class="relative z-10 flex items-center justify-between">
+            <span id="boss-battle-log" class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container/90 font-body text-body-sm text-dark-on-surface">
+              2D Side-View Combat active — unleash Elemental Burst for 2x damage!
+            </span>
+          </div>
+        </div>
+
+        <!-- Combat Actions -->
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <button type="button" id="btn-boss-slash" class="py-gutter-sm rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-label text-label-lg">
+            Slash Combo
+          </button>
+          <button type="button" id="btn-boss-burst" class="py-gutter-sm rounded-sm bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-lg">
+            Elemental Burst (2x)
+          </button>
+          <button type="button" id="btn-boss-reset" class="py-gutter-sm rounded-sm bg-dark-tertiary text-dark-on-tertiary font-label text-label-lg">
+            Reset / Next Boss
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAVERN MINI-GAMES ARCADE MODAL (Mines, Cards, Ludo, Chess, Waifu/Husbando) -->
+    <div id="modal-arcade" hidden class="absolute inset-0 z-40 bg-dark-surface/90 flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[680px] rounded-lg bg-dark-surface-container border border-dark-primary p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
+          <div class="flex items-center gap-gutter-xs text-dark-tertiary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">casino</span>
+            <h2 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Tavern Arcade · Mini-Games</h2>
+          </div>
+          <button type="button" data-close="modal-arcade" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- 5 Mini-Game Modes -->
+        <div class="grid grid-cols-5 gap-gutter-xs">
+          <button type="button" data-minigame="Mines" class="mg-tab-btn p-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-label text-label-sm">Mines</button>
+          <button type="button" data-minigame="Cards" class="mg-tab-btn p-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Cards</button>
+          <button type="button" data-minigame="Ludo" class="mg-tab-btn p-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Ludo</button>
+          <button type="button" data-minigame="Chess" class="mg-tab-btn p-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Chess</button>
+          <button type="button" data-minigame="Waifu / Husbando" class="mg-tab-btn p-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Waifu/Husbando</button>
+        </div>
+
+        <!-- Quick Playable Board -->
+        <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span id="mg-title" class="font-title text-body-sm text-dark-on-surface">Starlight Mines (Quick Play)</span>
+            <span id="mg-status" class="font-body text-body-sm text-dark-on-surface-variant">Tap tiles to uncover hidden Crystals!</span>
+            <button type="button" id="btn-mg-reset" class="self-start mt-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm">New Round</button>
+          </div>
+          <div id="mg-grid" class="grid grid-cols-3 gap-gutter-xs"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script data-stitch-original-script="a320fef7b0146501===../../images/anime_hero_rig_sheet.jpg|||de519065b83c3630===../../images/anime_world_overworld_16x9.jpg|||cf64757a74ecb3fc===../../images/anime_boss_monster_16x9.jpg|||f7a1dbfe12c10771===../../images/anime_pets_npc_sheet.jpg">
+    (function () {
+      var shell = document.getElementById('game-shell');
+      var startScreen = document.getElementById('start-screen');
+      var loadingScreen = document.getElementById('loading-screen');
+      var hudLayer = document.getElementById('hud-layer');
+      var loadBar = document.getElementById('load-bar');
+      var loadPct = document.getElementById('load-pct');
+
+      // Preload Heroes, Monsters, Pets & World Art in memory so combat never stutters
+      var preloadAssets = [
+        'https://lh3.googleusercontent.com/aida/ALJJyrCEOba9L4c4D-8PJqEbUJny2YQ-kqEDqZKYMqJPqyFIhaQm6pOaukwyVHnUeY67zJWcIg7CBoOJR9ifPsu3VU4UbkAm5SBu_B97h4cKTculfhRwmRR1rwQEUha60qOLvxj-0kUdAbiGxlsHGAp3KiSL31ENtem3zG6KKhMVvfXEQS-6vgDPL99O_XW3UiUOZgpwlzJPOG9A3RWaClQDiG9RmdZDN8sIhmuvs9wNZsW2aj3nGaDSuIv2EgPmY9Sgwg',
+        'https://lh3.googleusercontent.com/aida/ALJJyrBZzYOmwglvxbb5LrQKuuSOR1JrXrvB10zRNqRjghUVMpvfIxQUz_qMbU_A8QbDjHt2LhRCOqsEpbstj9KPyNTjwtmYXmmaIw4x920PHv8jobSZmfXFdZb1xtTz1ucsVahYPSRcqto-lx4sQ0wSHpkwNqsfGA3iD0GObNyK5kRv-AEnMN-6GYcYg1_dHwK-wtHvxu9F_GT4tC7LpNnb_WM60CI7pobv3Mc_NWSgRWUTldGTpR1-ql2_uF4hgrMIqYXShERq',
+        'https://lh3.googleusercontent.com/aida/ALJJyrAZOCXTw37-UyBbLm5OLJ2n7XGnyFQQ0bs0i5z5WFSMUheBli0okDzvE_zDKylRmlUk_VsVgNmRcnwRSLcyBcYd5G9t5U70UJ5KdckPsDB6UxI0oVQ1tK8Blpn7V2y-Zrlhh-HuNbQ6h2I3xXczq26VHi8l-Kg143PQHO-6Aco5bQ65SQ5M6orFkykQL8IahiIL7HWprao875JDCh8etNZYITqS6OZ4Jjco23BjCgPyqYNX51No001bG_GSHuQWl-iF',
+        'https://lh3.googleusercontent.com/aida/ALJJyrCJNsnRcMZOdHfBM6yHAz7gwjDEcYMj7Nouc7aRybXJJT9R65ZqR9NnW8CZCC0tdmlnOfscF2-JwdO7iI1Sc7uRrOpiTw19mIhkAeB0_clrxrbBffzaDXoGW6_eDkI4l-_kjzYI_SVOQ4wh-4bQhvSf2tzwTErXWSCQcwNZ09rUCSEFsjQWqBfDrvlnGCfQChVukQoFBmcGp7ElFl0EYyq_HB5olg0i31O3cXEVkIq-q27zlG-mwL8XXy4_mEQFcg'
+      ];
+      preloadAssets.forEach(function (src) {
+        var img = new Image();
+        img.src = src;
+      });
+
+      // Background World Chunk Streaming Stage (1 = Near Village, 2 = Mid Trees, 3 = Far Mountains)
+      var streamStage = 1;
+
+      // Gentle Web Audio BGM during Loading & Gameplay
+      var bgmEnabled = true;
+      var audioCtx = null;
+      var bgmTimer = null;
+      function startBgm() {
+        if (!bgmEnabled || bgmTimer) return;
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          var notes = [261.63, 329.63, 392.00, 523.25];
+          var step = 0;
+          bgmTimer = setInterval(function () {
+            if (!bgmEnabled || !audioCtx) return;
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = notes[step % notes.length];
+            gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.55);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.55);
+            step++;
+          }, 650);
+        } catch (e) {}
+      }
+      function stopBgm() {
+        if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+      }
+      document.getElementById('btn-load-audio').addEventListener('click', function () {
+        bgmEnabled = !bgmEnabled;
+        document.getElementById('icon-load-audio').textContent = bgmEnabled ? 'music_note' : 'music_off';
+        if (bgmEnabled) startBgm(); else stopBgm();
+      });
+
+      // Mini Area-Transition Loading (Triggered when entering a new sector/level)
+      var areaOverlay = document.getElementById('area-transition');
+      var areaBar = document.getElementById('area-bar');
+      var areaTitle = document.getElementById('area-title');
+      var areaTip = document.getElementById('area-tip');
+      var storyTips = [
+        "Story: Sora's starlight ribbon was last seen beyond the Sakura Bridge.",
+        "Tip: Use Elemental Burst when surrounded by multiple monsters.",
+        "Story: Elder Hana guards the ancient key to the Frostpeak Shrine.",
+        "Tip: Cross the river only on the bridge — water currents are too strong."
+      ];
+      function enterArea(levelNum) {
+        document.getElementById('modal-map').setAttribute('hidden', '');
+        areaTitle.textContent = 'Entering Sector ' + (levelNum < 10 ? '0' : '') + levelNum + '...';
+        areaTip.textContent = storyTips[levelNum % storyTips.length];
+        areaBar.style.width = '0%';
+        areaOverlay.removeAttribute('hidden');
+        var ap = 0;
+        var at = setInterval(function () {
+          ap += 20;
+          areaBar.style.width = ap + '%';
+          if (ap >= 100) {
+            clearInterval(at);
+            areaOverlay.setAttribute('hidden', '');
+          }
+        }, 90);
+      }
+
+      // Populate 25-level grid
+      var levelGrid = document.getElementById('level-grid');
+      for (var i = 1; i <= 25; i++) {
+        (function (lv) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = (lv < 10 ? '0' : '') + lv;
+          btn.className = lv === 1
+            ? 'py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-mono text-label-sm tabular-nums'
+            : (lv <= 3
+              ? 'py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-mono text-label-sm tabular-nums'
+              : 'py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant opacity-60 font-mono text-label-sm tabular-nums');
+          btn.addEventListener('click', function () { enterArea(lv); });
+          levelGrid.appendChild(btn);
+        })(i);
+      }
+
+      // Start -> Connection-Aware Progressive Loading -> Background Streaming HUD
+      var loadStatus = document.getElementById('load-status');
+      var loadTip = document.getElementById('load-tip');
+      document.getElementById('btn-play').addEventListener('click', function () {
+        startScreen.setAttribute('hidden', '');
+        loadingScreen.removeAttribute('hidden');
+        startBgm();
+        var pct = 0;
+        var timer = setInterval(function () {
+          pct += 8;
+          if (pct > 100) pct = 100;
+          loadBar.style.width = pct + '%';
+          loadPct.textContent = pct + '%';
+          if (pct < 35) {
+            loadStatus.textContent = 'Preloading Heroes, Monsters & Items...';
+          } else if (pct < 65) {
+            loadStatus.textContent = 'Loading Nearby Village Chunk...';
+            loadTip.textContent = storyTips[0];
+          } else if (pct < 85) {
+            loadStatus.textContent = 'Connecting to World Server...';
+            loadTip.textContent = 'Slow connection detected — syncing world state...';
+          } else {
+            loadStatus.textContent = 'Streaming Distant Mountains...';
+            loadTip.textContent = storyTips[1];
+          }
+          if (pct >= 100) {
+            clearInterval(timer);
+            loadingScreen.setAttribute('hidden', '');
+            hudLayer.removeAttribute('hidden');
+            resizeCanvas();
+            streamStage = 1;
+            setTimeout(function () { streamStage = 2; }, 450);
+            setTimeout(function () { streamStage = 3; }, 950);
+            if (!welcomeClaimed) {
+              setTimeout(function () {
+                document.getElementById('modal-welcome').removeAttribute('hidden');
+              }, 350);
+            }
+          }
+        }, 85);
+      });
+
+      var welcomeClaimed = false;
+      var toastTimer = null;
+      function showDiscovery(msg) {
+        var toast = document.getElementById('discovery-toast');
+        document.getElementById('discovery-toast-text').textContent = msg;
+        toast.removeAttribute('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.setAttribute('hidden', '');
+        }, 3200);
+      }
+
+      document.getElementById('btn-claim-welcome').addEventListener('click', function () {
+        welcomeClaimed = true;
+        document.getElementById('modal-welcome').setAttribute('hidden', '');
+        showDiscovery('Welcome Pack Claimed: Novice Blade, Traveler Haori, Kitsune Pup & 150 CRYS!');
+      });
+
+      // Aspect ratio toggle (16:9 <-> 9:16)
+      var isPortrait = false;
+      document.getElementById('btn-rotate').addEventListener('click', function () {
+        isPortrait = !isPortrait;
+        if (isPortrait) {
+          shell.classList.remove('game-frame-16-9');
+          shell.classList.add('game-frame-9-16');
+        } else {
+          shell.classList.remove('game-frame-9-16');
+          shell.classList.add('game-frame-16-9');
+        }
+        setTimeout(resizeCanvas, 50);
+      });
+
+      // Telegram Mini App SDK Init (Fullscreen & Ready)
+      if (window.Telegram && window.Telegram.WebApp) {
+        try {
+          window.Telegram.WebApp.ready();
+          window.Telegram.WebApp.expand();
+        } catch (e) {}
+      }
+
+      // World 1: Sakura Peak — 5 Emotional Story Chapters
+      var activeChapter = 0;
+      var storyChapters = [
+        {
+          id: 'Ch. 01',
+          title: 'Ch. 01 · Echoes of Sakura Peak',
+          speaker: 'ELDER HANA · VILLAGE GUILD',
+          dialogue: '"Sora\'s starlight ribbon drifted beyond the Sakura Bridge. Take this lantern blade, awaken your first crystal, and restore the Peak Shrine."',
+          obj: 'Objective: Speak with Elder Hana at the Village Guild Hall.',
+          reward: 'Reward: 80 CRYS · Novice Blade',
+          done: false
+        },
+        {
+          id: 'Ch. 02',
+          title: 'Ch. 02 · The Hidden Sakura Cave',
+          speaker: 'KITSUNE PUP · WHISPERING WOODS',
+          dialogue: '"My ears sense an ancient crystal sleeping inside the mossy cave west of the village! Let\'s uncover it before dusk falls."',
+          obj: 'Objective: Discover the Secret Sakura Cave & open its Crystal Chest.',
+          reward: 'Reward: 100 CRYS · Water Crystal',
+          done: false
+        },
+        {
+          id: 'Ch. 03',
+          title: 'Ch. 03 · Crossing the Crystal River',
+          speaker: 'SORA (MEMORY ECHO)',
+          dialogue: '"Hold fast across the wooden bridge—the forest slimes and moss golems guard the eastern road to the ruins."',
+          obj: 'Objective: Cross the river bridge & defeat a roaming monster.',
+          reward: 'Reward: 120 CRYS · +15% Aura',
+          done: false
+        },
+        {
+          id: 'Ch. 04',
+          title: 'Ch. 04 · Sunken Starlight Ruins',
+          speaker: 'ANCIENT INSCRIPTION',
+          dialogue: '"Beneath these fallen pillars lies the Starlight Relic. Only a traveler who carries all six elements may open the Boss Chamber."',
+          obj: 'Objective: Explore the Starlight Ruins & open the Relic Chest.',
+          reward: 'Reward: 150 CRYS · Ruins Key',
+          done: false
+        },
+        {
+          id: 'Ch. 05',
+          title: 'Ch. 05 · Kurogane\'s Final Stand',
+          speaker: 'SORA & KUROGANE · WORLD 1 FINALE',
+          dialogue: '"You came all this way for my ribbon... Together, let\'s break Kurogane\'s curse and bring dawn back to Sakura Peak!"',
+          obj: 'Objective: Enter the 2D Boss Chamber & defeat Kurogane.',
+          reward: 'Reward: 300 CRYS · World 1 Crown',
+          done: false
+        }
+      ];
+
+      function completeStoryChapter(idx) {
+        if (!storyChapters[idx] || storyChapters[idx].done) return;
+        storyChapters[idx].done = true;
+        if (idx === 4) {
+          showDiscovery('WORLD 1 COMPLETE! Sakura Peak Saved · +300 CRYS!');
+        } else {
+          showDiscovery(storyChapters[idx].id + ' Cleared! ' + storyChapters[idx].reward);
+          activeChapter = idx + 1;
+        }
+        renderStoryModal();
+      }
+
+      function renderStoryModal() {
+        var ch = storyChapters[activeChapter];
+        document.getElementById('story-ch-title').textContent = ch.title;
+        document.getElementById('story-ch-speaker').textContent = ch.speaker;
+        document.getElementById('story-ch-dialogue').textContent = ch.dialogue;
+        document.getElementById('story-ch-obj').textContent = ch.obj;
+        document.getElementById('story-ch-reward').textContent = ch.reward;
+        document.getElementById('story-ch-status').textContent = ch.done ? 'CLEARED' : 'ACTIVE';
+        var actBtn = document.getElementById('btn-story-action');
+        if (activeChapter === 4 && !ch.done) {
+          actBtn.textContent = 'Enter Boss Finale';
+        } else if (ch.done && activeChapter < 4) {
+          actBtn.textContent = 'Next Chapter';
+        } else if (ch.done && activeChapter === 4) {
+          actBtn.textContent = 'World 1 Cleared!';
+        } else {
+          actBtn.textContent = 'Complete Chapter';
+        }
+
+        var tabs = document.getElementById('story-ch-tabs');
+        tabs.innerHTML = '';
+        storyChapters.forEach(function (item, i) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = item.id + (item.done ? ' ✓' : '');
+          b.className = i === activeChapter
+            ? 'py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-tertiary text-dark-tertiary font-mono text-label-sm'
+            : (item.done
+              ? 'py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container border border-dark-primary/50 text-dark-primary font-mono text-label-sm'
+              : 'py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-mono text-label-sm');
+          b.addEventListener('click', function () {
+            activeChapter = i;
+            renderStoryModal();
+          });
+          tabs.appendChild(b);
+        });
+      }
+      renderStoryModal();
+
+      document.getElementById('btn-story-action').addEventListener('click', function () {
+        var ch = storyChapters[activeChapter];
+        if (activeChapter === 4 && !ch.done) {
+          document.getElementById('modal-quest').setAttribute('hidden', '');
+          document.getElementById('boss-combo-badge').textContent = 'CRYSTAL: ' + heroLook.crystalName.toUpperCase();
+          document.getElementById('modal-boss-arena').removeAttribute('hidden');
+          return;
+        }
+        if (!ch.done) {
+          completeStoryChapter(activeChapter);
+        } else if (activeChapter < 4) {
+          activeChapter++;
+          renderStoryModal();
+        }
+      });
+
+      // Modals
+      document.getElementById('btn-quest').addEventListener('click', function () {
+        renderStoryModal();
+        document.getElementById('modal-quest').removeAttribute('hidden');
+      });
+      document.getElementById('btn-menu').addEventListener('click', function () {
+        document.getElementById('modal-menu').removeAttribute('hidden');
+      });
+      document.getElementById('btn-map').addEventListener('click', function () {
+        document.getElementById('modal-map').removeAttribute('hidden');
+      });
+      document.getElementById('btn-shop-hud').addEventListener('click', function () {
+        document.getElementById('modal-shop').removeAttribute('hidden');
+      });
+      document.getElementById('btn-rewards').addEventListener('click', function () {
+        document.getElementById('modal-rewards').removeAttribute('hidden');
+      });
+      document.getElementById('btn-menu-customise').addEventListener('click', function () {
+        document.getElementById('modal-menu').setAttribute('hidden', '');
+        document.getElementById('modal-customise').removeAttribute('hidden');
+      });
+      document.getElementById('btn-menu-ruins').addEventListener('click', function () {
+        document.getElementById('modal-menu').setAttribute('hidden', '');
+        document.getElementById('modal-ruins').removeAttribute('hidden');
+      });
+
+      // Customise Hero, 6-Element Crystals & Pet Evolution State
+      var heroLook = { hair: '#1e3a8a', eye: '#0ea5e9', outfit: '#38bdf8', weapon: 'Katana', crystalColor: '#38bdf8', crystalName: 'Water' };
+      var petStage = 1;
+
+      function bindStyleGroup(selector, attr, key) {
+        document.querySelectorAll(selector).forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            heroLook[key] = btn.getAttribute(attr);
+            document.querySelectorAll(selector).forEach(function (b) {
+              b.classList.remove('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
+              b.classList.add('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface-variant');
+            });
+            btn.classList.remove('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface-variant');
+            btn.classList.add('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
+          });
+        });
+      }
+      bindStyleGroup('.hair-btn', 'data-hair', 'hair');
+      bindStyleGroup('.eye-btn', 'data-eye', 'eye');
+      bindStyleGroup('.outfit-btn', 'data-outfit', 'outfit');
+      bindStyleGroup('.wpn-btn', 'data-wpn', 'weapon');
+
+      document.querySelectorAll('.crystal-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          heroLook.crystalName = btn.getAttribute('data-crystal');
+          heroLook.crystalColor = btn.getAttribute('data-color');
+          document.getElementById('custom-weapon-pwr').textContent = 'WPN PWR ' + btn.getAttribute('data-pwr');
+          document.querySelectorAll('.crystal-btn').forEach(function (b) {
+            b.classList.remove('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
+            b.classList.add('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface');
+          });
+          btn.classList.remove('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface');
+          btn.classList.add('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
+        });
+      });
+
+      document.getElementById('btn-evolve-pet').addEventListener('click', function (e) {
+        if (petStage < 3) petStage++;
+        var titles = ['', 'Pet Stage 1 · Kitsune Pup', 'Pet Stage 2 · Nine-Tail Spirit', 'Pet Stage 3 · Astral Sovereign'];
+        var descs = ['', 'Follows hero · +5% Crystal Find', 'Glowing tails · +15% Skill Aura', 'Max Evolution · Astral Wings & +30% Aura'];
+        document.getElementById('pet-evo-title').textContent = titles[petStage];
+        document.getElementById('pet-evo-desc').textContent = descs[petStage];
+        e.target.textContent = petStage >= 3 ? 'Max Evolution Reached' : 'Evolve Pet (Stage ' + (petStage + 1) + ')';
+      });
+
+      // Ancient Ruins Chest & Boss Chamber
+      document.getElementById('btn-ruins-chest').addEventListener('click', function () {
+        document.getElementById('ruins-chest-label').textContent = 'Claimed: Starlight Relic + 100 CRYS';
+        completeStoryChapter(3);
+      });
+      document.getElementById('btn-ruins-boss').addEventListener('click', function () {
+        document.getElementById('modal-ruins').setAttribute('hidden', '');
+        document.getElementById('boss-combo-badge').textContent = 'CRYSTAL: ' + heroLook.crystalName.toUpperCase();
+        document.getElementById('modal-boss-arena').removeAttribute('hidden');
+      });
+
+      // 2D Boss Combat Arena Logic
+      var bossHp = 1000;
+      function syncBossUI(msg) {
+        if (bossHp < 0) bossHp = 0;
+        document.getElementById('boss-hp-text').textContent = bossHp + ' / 1000';
+        document.getElementById('boss-hp-bar').style.width = (bossHp / 10) + '%';
+        document.getElementById('boss-phase-badge').textContent = bossHp <= 500 ? 'PHASE 2 · ENRAGED' : 'PHASE 1';
+        if (bossHp === 0) {
+          document.getElementById('boss-battle-log').textContent = 'VICTORY! Boss defeated — Claimed +150 CRYS & Mythic Shard!';
+          completeStoryChapter(4);
+        } else if (msg) {
+          document.getElementById('boss-battle-log').textContent = msg;
+        }
+      }
+      document.getElementById('btn-boss-slash').addEventListener('click', function () {
+        if (bossHp <= 0) return;
+        bossHp -= 140;
+        syncBossUI('Anime Slash Combo hit for 140 DMG!');
+      });
+      document.getElementById('btn-boss-burst').addEventListener('click', function () {
+        if (bossHp <= 0) return;
+        bossHp -= 320;
+        syncBossUI(heroLook.crystalName + ' Elemental Burst hit for 320 DMG (2x Weakness)!');
+      });
+      document.getElementById('btn-boss-reset').addEventListener('click', function () {
+        bossHp = 1000;
+        syncBossUI('2D Side-View Combat active — unleash Elemental Burst for 2x damage!');
+      });
+
+      // Day / Night Toggle
+      document.getElementById('btn-daynight').addEventListener('click', function () {
+        var isCurrentlyDay = Math.sin(timeOfDay * Math.PI) > 0.45;
+        timeOfDay = isCurrentlyDay ? 0.92 : 0.45;
+        document.getElementById('icon-daynight').textContent = isCurrentlyDay ? 'dark_mode' : 'wb_sunny';
+      });
+      document.getElementById('btn-menu-shop').addEventListener('click', function () {
+        document.getElementById('modal-menu').setAttribute('hidden', '');
+        document.getElementById('modal-shop').removeAttribute('hidden');
+      });
+      document.getElementById('btn-menu-rewards').addEventListener('click', function () {
+        document.getElementById('modal-menu').setAttribute('hidden', '');
+        document.getElementById('modal-rewards').removeAttribute('hidden');
+      });
+      document.getElementById('btn-menu-invite').addEventListener('click', function () {
+        document.getElementById('modal-menu').setAttribute('hidden', '');
+        document.getElementById('modal-invite').removeAttribute('hidden');
+      });
+      document.getElementById('btn-menu-duel').addEventListener('click', function () {
+        document.getElementById('modal-menu').setAttribute('hidden', '');
+        document.getElementById('boss-combo-badge').textContent = 'CRYSTAL: ' + heroLook.crystalName.toUpperCase();
+        document.getElementById('modal-boss-arena').removeAttribute('hidden');
+      });
+      document.getElementById('btn-menu-arcade').addEventListener('click', function () {
+        document.getElementById('modal-menu').setAttribute('hidden', '');
+        document.getElementById('modal-arcade').removeAttribute('hidden');
+      });
+
+      // Tavern Mini-Games Arcade Logic
+      var activeMiniGame = 'Mines';
+      function initMiniGameGrid() {
+        var grid = document.getElementById('mg-grid');
+        grid.innerHTML = '';
+        var bombIdx = Math.floor(Math.random() * 9);
+        for (var t = 0; t < 9; t++) {
+          (function (idx) {
+            var tile = document.createElement('button');
+            tile.type = 'button';
+            tile.className = 'w-11 h-11 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-primary font-mono text-label-sm text-dark-on-surface flex items-center justify-center';
+            tile.textContent = '?';
+            tile.addEventListener('click', function () {
+              if (tile.disabled) return;
+              tile.disabled = true;
+              if (idx === bombIdx && activeMiniGame === 'Mines') {
+                tile.textContent = '!';
+                tile.classList.add('bg-dark-secondary-container', 'text-dark-on-secondary-container');
+                document.getElementById('mg-status').textContent = 'Trap hit! Tap New Round to play again.';
+              } else {
+                tile.textContent = '+15';
+                tile.classList.add('bg-dark-primary', 'text-dark-on-primary');
+                document.getElementById('mg-status').textContent = activeMiniGame + ': Won +15 CRYS!';
+              }
+            });
+            grid.appendChild(tile);
+          })(t);
+        }
+      }
+      initMiniGameGrid();
+      document.getElementById('btn-mg-reset').addEventListener('click', function () {
+        document.getElementById('mg-status').textContent = 'Tap tiles to uncover hidden Crystals!';
+        initMiniGameGrid();
+      });
+      document.querySelectorAll('.mg-tab-btn').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeMiniGame = tab.getAttribute('data-minigame');
+          document.getElementById('mg-title').textContent = activeMiniGame + ' (Quick Play)';
+          document.getElementById('mg-status').textContent = 'Tap tiles to win +15 CRYS in ' + activeMiniGame + '!';
+          document.querySelectorAll('.mg-tab-btn').forEach(function (b) {
+            b.classList.remove('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
+            b.classList.add('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface-variant');
+          });
+          tab.classList.remove('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface-variant');
+          tab.classList.add('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
+          initMiniGameGrid();
+        });
+      });
+      document.querySelectorAll('[data-close]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          document.getElementById(el.getAttribute('data-close')).setAttribute('hidden', '');
+        });
+      });
+
+      // Telegram Stars Cosmetic Economy (Free/Cheap Starter Looks + Special High-Level Tiers, Zero Pay-to-Win)
+      var stars = 240;
+      var activeShopTab = 'outfits';
+      var shopCatalog = {
+        outfits: [
+          { id: 'o1', name: 'Traveler Haori', price: 0, tag: 'FREE STARTER', owned: false, icon: 'checkroom' },
+          { id: 'o2', name: 'Sakura Blade Skin', price: 20, tag: 'CHEAP LV 1+', owned: false, icon: 'swords' },
+          { id: 'o3', name: 'Astral Sovereign Cloak', price: 320, tag: 'SPECIAL LV 15+', owned: false, icon: 'auto_awesome' }
+        ],
+        pets: [
+          { id: 'p1', name: 'Kitsune Pup', price: 0, tag: 'FREE STARTER', owned: false, icon: 'pets' },
+          { id: 'p2', name: 'Sakura Lantern Pet', price: 25, tag: 'CHEAP LV 1+', owned: false, icon: 'light_mode' },
+          { id: 'p3', name: 'Celestial Dragon', price: 450, tag: 'MYTHIC LV 18+', owned: false, icon: 'flutter_dash' }
+        ],
+        effects: [
+          { id: 'e1', name: 'Petal Breeze Trail', price: 0, tag: 'FREE STARTER', owned: false, icon: 'flare' },
+          { id: 'e2', name: 'Spark Dash FX', price: 15, tag: 'CHEAP LV 1+', owned: false, icon: 'bolt' },
+          { id: 'e3', name: 'Void Starlight Halo', price: 280, tag: 'SPECIAL LV 12+', owned: false, icon: 'stars' }
+        ]
+      };
+
+      function syncStarsUI() {
+        document.getElementById('hud-stars-count').textContent = stars;
+        document.getElementById('shop-stars-balance').textContent = '★ ' + stars;
+      }
+
+      function renderShop() {
+        var grid = document.getElementById('shop-items-grid');
+        grid.innerHTML = '';
+        shopCatalog[activeShopTab].forEach(function (item) {
+          var card = document.createElement('div');
+          card.className = 'rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex flex-col justify-between gap-gutter-sm';
+          var btnLabel = item.owned ? 'Equipped' : (item.price === 0 ? 'Claim FREE' : 'Buy ★ ' + item.price);
+          var btnClass = item.owned
+            ? 'bg-dark-surface-container-high border border-dark-primary text-dark-primary'
+            : (item.price === 0 ? 'bg-dark-primary text-dark-on-primary' : 'bg-dark-tertiary text-dark-on-tertiary');
+          card.innerHTML =
+            '<div class="flex items-center justify-between">' +
+              '<span class="material-symbols-outlined text-[22px] text-dark-tertiary" aria-hidden="true">' + item.icon + '</span>' +
+              '<span class="font-mono text-label-sm text-dark-primary">' + item.tag + '</span>' +
+            '</div>' +
+            '<span class="font-title text-body-sm text-dark-on-surface">' + item.name + '</span>' +
+            '<button type="button" data-buy="' + item.id + '" class="w-full py-gutter-xs rounded-sm ' + btnClass + ' font-mono text-label-sm">' +
+              btnLabel +
+            '</button>';
+          grid.appendChild(card);
+        });
+        grid.querySelectorAll('[data-buy]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-buy');
+            var found = shopCatalog[activeShopTab].find(function (x) { return x.id === id; });
+            if (!found || found.owned) return;
+            if (stars >= found.price) {
+              stars -= found.price;
+              found.owned = true;
+              syncStarsUI();
+              renderShop();
+            }
+          });
+        });
+      }
+      renderShop();
+
+      document.querySelectorAll('.shop-tab-btn').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeShopTab = tab.getAttribute('data-shop-tab');
+          document.querySelectorAll('.shop-tab-btn').forEach(function (t) {
+            t.classList.remove('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
+            t.classList.add('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface-variant');
+          });
+          tab.classList.remove('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface-variant');
+          tab.classList.add('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
+          renderShop();
+        });
+      });
+
+      document.querySelectorAll('.topup-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          stars += parseInt(btn.getAttribute('data-topup'), 10);
+          syncStarsUI();
+        });
+      });
+
+      // Daily 7-Day Streak Grid
+      var dailyGrid = document.getElementById('daily-streak-grid');
+      var dailyRewards = ['20 CRYS', '40 CRYS', '★ Aura', '60 CRYS', 'Pet Food', '100 CRYS', 'Ronin Hat'];
+      dailyRewards.forEach(function (rw, idx) {
+        var dBtn = document.createElement('button');
+        dBtn.type = 'button';
+        var claimed = idx < 2;
+        var ready = idx === 2;
+        dBtn.className = 'p-gutter-xs rounded-sm border flex flex-col items-center gap-gutter-xs ' +
+          (ready ? 'bg-dark-surface-container-high border-dark-tertiary text-dark-tertiary' :
+          (claimed ? 'bg-dark-surface-container border-dark-primary/40 text-dark-primary opacity-65' : 'bg-dark-surface-container-low border-dark-outline-variant text-dark-on-surface-variant'));
+        dBtn.innerHTML = '<span class="font-mono text-label-sm">D' + (idx + 1) + '</span><span class="font-body text-body-sm text-center">' + rw + '</span>';
+        if (ready) {
+          dBtn.addEventListener('click', function () {
+            document.getElementById('daily-status').textContent = 'Day 3 Claimed!';
+            dBtn.classList.remove('border-dark-tertiary', 'text-dark-tertiary');
+            dBtn.classList.add('border-dark-primary/40', 'text-dark-primary', 'opacity-65');
+          });
+        }
+        dailyGrid.appendChild(dBtn);
+      });
+
+      // Level, Mission & Premium Pass Claims
+      ['btn-claim-level', 'btn-claim-mission'].forEach(function (id) {
+        document.getElementById(id).addEventListener('click', function (e) {
+          e.target.textContent = 'Claimed';
+          e.target.disabled = true;
+        });
+      });
+      var passUnlocked = false;
+      document.getElementById('btn-buy-pass').addEventListener('click', function (e) {
+        if (passUnlocked) return;
+        if (stars >= 250) {
+          stars -= 250;
+          passUnlocked = true;
+          syncStarsUI();
+          e.target.textContent = 'Sakura Pass Active';
+          document.getElementById('pass-badge').textContent = 'PREMIUM';
+        } else {
+          e.target.textContent = 'Need 250 ★ (Top-up in Shop)';
+        }
+      });
+
+      // Copy Invite Link
+      document.getElementById('btn-copy-invite').addEventListener('click', function (e) {
+        e.target.textContent = 'Copied!';
+        setTimeout(function () { e.target.textContent = 'Copy Link'; }, 1500);
+      });
+
+      // Audio / Voice toggles
+      function toggleIcon(btnId, iconId, onIcon, offIcon) {
+        var b = document.getElementById(btnId);
+        var ic = document.getElementById(iconId);
+        if (!b || !ic) return;
+        b.addEventListener('click', function () {
+          ic.textContent = ic.textContent === onIcon ? offIcon : onIcon;
+        });
+      }
+      toggleIcon('btn-start-audio', 'icon-start-audio', 'volume_up', 'volume_off');
+      toggleIcon('btn-start-voice', 'icon-start-voice', 'record_voice_over', 'voice_over_off');
+
+      // Lightweight PBR-styled Open-World Canvas Simulation
+      var canvas = document.getElementById('world-canvas');
+      var ctx = canvas.getContext('2d');
+      var mini = document.getElementById('minimap-canvas');
+      var mctx = mini.getContext('2d');
+
+      function resizeCanvas() {
+        canvas.width = shell.clientWidth || 1280;
+        canvas.height = shell.clientHeight || 720;
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      var cameraMode = '3d';
+      document.getElementById('btn-camera').addEventListener('click', function () {
+        cameraMode = cameraMode === '3d' ? '2d' : '3d';
+        document.getElementById('icon-camera').textContent = cameraMode === '3d' ? 'videocam' : 'view_in_ar';
+      });
+
+      // World state (normalized 0..1000 x 0..600)
+      var player = { x: 240, y: 390, vx: 0, vy: 0, z: 0, vz: 0, facing: 1, walkPhase: 0, attackTimer: 0, recoil: 0, skillBurst: 0 };
+      var npc = { x: 185, y: 375, dir: 1, phase: 0 };
+      var worldChests = [
+        { id: 'c1', x: 78, y: 492, reward: 'Free Starter Crystal + 50 CRYS', opened: false },
+        { id: 'c2', x: 405, y: 515, reward: 'Riverbank Relic + 40 CRYS', opened: false },
+        { id: 'c3', x: 850, y: 350, reward: 'Ruins Key + 80 CRYS', opened: false }
+      ];
+      var monsters = [
+        { name: 'Emerald Slime', x: 350, y: 455, baseX: 350, dir: 1, color: '#34d399', r: 13, hp: 2, respawn: 0 },
+        { name: 'Moss Golem', x: 660, y: 350, baseX: 660, dir: -1, color: '#64748b', r: 17, hp: 3, respawn: 0 }
+      ];
+      var discovered = { cave: false, ruins: false, hana: false };
+      var bullets = [];
+      var particles = [];
+      var clouds = [{ x: 120, y: 70, w: 140 }, { x: 520, y: 55, w: 190 }, { x: 840, y: 95, w: 120 }];
+      var timeOfDay = 0.25;
+      var joyX = 0, joyY = 0;
+
+      // Joystick controls
+      var joyZone = document.getElementById('joystick-zone');
+      var joyKnob = document.getElementById('joystick-knob');
+      var dragging = false;
+      function updateJoy(clientX, clientY) {
+        var r = joyZone.getBoundingClientRect();
+        var dx = clientX - (r.left + r.width / 2);
+        var dy = clientY - (r.top + r.height / 2);
+        var dist = Math.hypot(dx, dy);
+        var maxD = r.width / 2 - 20;
+        if (dist > maxD) { dx = dx / dist * maxD; dy = dy / dist * maxD; }
+        joyKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        joyX = dx / maxD;
+        joyY = dy / maxD;
+      }
+      joyZone.addEventListener('pointerdown', function (e) { dragging = true; updateJoy(e.clientX, e.clientY); });
+      window.addEventListener('pointermove', function (e) { if (dragging) updateJoy(e.clientX, e.clientY); });
+      window.addEventListener('pointerup', function () {
+        dragging = false;
+        joyX = 0; joyY = 0;
+        joyKnob.style.transform = 'translate(0px,0px)';
+      });
+
+      // Keyboard WASD
+      var keys = {};
+      window.addEventListener('keydown', function (e) { keys[e.key.toLowerCase()] = true; });
+      window.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
+
+      // Actions: Jump, Attack, Fire, Skill
+      document.getElementById('btn-jump').addEventListener('click', function () {
+        if (player.z === 0) player.vz = 9.5;
+      });
+      document.getElementById('btn-attack').addEventListener('click', function () {
+        player.attackTimer = 16;
+      });
+      document.getElementById('btn-skill-2').addEventListener('click', function () {
+        player.recoil = 8;
+        bullets.push({ x: player.x + player.facing * 24, y: player.y - 28 - player.z, vx: player.facing * 12, life: 45 });
+        for (var p = 0; p < 6; p++) {
+          particles.push({ x: player.x + player.facing * 26, y: player.y - 28 - player.z, vx: player.facing * (2 + Math.random() * 2), vy: (Math.random() - 0.5) * 2, life: 22, type: 'smoke' });
+        }
+      });
+      document.getElementById('btn-skill-1').addEventListener('click', function () {
+        player.skillBurst = 22;
+        for (var p = 0; p < 18; p++) {
+          var a = (Math.PI * 2 * p) / 18;
+          particles.push({ x: player.x, y: player.y - 24 - player.z, vx: Math.cos(a) * 5.2, vy: Math.sin(a) * 5.2, life: 28, type: 'plasma' });
+        }
+      });
+
+      function isBlocked(nx, ny) {
+        // World borders
+        if (nx < 30 || nx > 970 || ny < 245 || ny > 575) return true;
+        // River band (x: 450..540) — only passable on the Bridge (y: 365..430)
+        if (nx > 450 && nx < 540 && (ny < 365 || ny > 430)) return true;
+        // Grounded Village Building footprint (x: 90..220, y: 265..345)
+        if (nx > 90 && nx < 220 && ny > 265 && ny < 345) return true;
+        return false;
+      }
+
+      function tick() {
+        timeOfDay = (timeOfDay + 0.0004) % 1;
+        var mx = joyX + (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0);
+        var my = joyY + (keys['s'] || keys['arrowdown'] ? 1 : 0) - (keys['w'] || keys['arrowup'] ? 1 : 0);
+        var len = Math.hypot(mx, my);
+        if (len > 1) { mx /= len; my /= len; }
+
+        var speed = 3.2;
+        var nx = player.x + mx * speed;
+        var ny = player.y + my * speed;
+        if (!isBlocked(nx, player.y)) player.x = nx;
+        if (!isBlocked(player.x, ny)) player.y = ny;
+
+        if (Math.abs(mx) > 0.05) player.facing = mx > 0 ? 1 : -1;
+        if (len > 0.08) player.walkPhase += 0.22; else player.walkPhase *= 0.8;
+
+        // Smooth Jump
+        if (player.z > 0 || player.vz !== 0) {
+          player.z += player.vz;
+          player.vz -= 0.65;
+          if (player.z <= 0) { player.z = 0; player.vz = 0; }
+        }
+        if (player.attackTimer > 0) player.attackTimer--;
+        if (player.recoil > 0) player.recoil--;
+        if (player.skillBurst > 0) player.skillBurst--;
+
+        // NPC patrol
+        npc.x += npc.dir * 0.6;
+        npc.phase += 0.1;
+        if (npc.x > 260 || npc.x < 140) npc.dir *= -1;
+
+        // Clouds
+        clouds.forEach(function (c) { c.x = (c.x + 0.25) % 1100; });
+
+        // Exploration Discoveries (Hidden Cave, Ancient Ruins, Elder Hana Story)
+        if (!discovered.cave && Math.hypot(player.x - 78, player.y - 475) < 48) {
+          discovered.cave = true;
+          completeStoryChapter(1);
+        }
+        if (!discovered.ruins && Math.hypot(player.x - 850, player.y - 315) < 55) {
+          discovered.ruins = true;
+          showDiscovery('Ruins Discovered: Sunken Starlight Ruins — Open Menu > Ruins!');
+        }
+        if (!discovered.hana && Math.hypot(player.x - npc.x, player.y - npc.y) < 38) {
+          discovered.hana = true;
+          completeStoryChapter(0);
+        }
+
+        // World Treasure Chests
+        worldChests.forEach(function (ch) {
+          if (!ch.opened && Math.hypot(player.x - ch.x, player.y - ch.y) < 30) {
+            ch.opened = true;
+            showDiscovery('Treasure Opened: ' + ch.reward);
+            for (var k = 0; k < 10; k++) {
+              particles.push({ x: ch.x, y: ch.y - 8, vx: (Math.random() - 0.5) * 4, vy: -Math.random() * 3, life: 24, type: 'plasma' });
+            }
+          }
+        });
+
+        // Roaming Monsters & Combat Drops
+        monsters.forEach(function (m) {
+          if (m.respawn > 0) { m.respawn--; return; }
+          m.x += m.dir * 0.75;
+          if (m.x > m.baseX + 45 || m.x < m.baseX - 45) m.dir *= -1;
+          if ((player.attackTimer === 14 || player.skillBurst === 20) && Math.hypot(player.x - m.x, player.y - m.y) < 64) {
+            m.hp--;
+            for (var p = 0; p < 8; p++) {
+              particles.push({ x: m.x, y: m.y - 10, vx: (Math.random() - 0.5) * 5, vy: (Math.random() - 0.5) * 5, life: 20, type: 'plasma' });
+            }
+            if (m.hp <= 0) {
+              m.respawn = 180;
+              m.hp = 2;
+              showDiscovery('Defeated ' + m.name + ' · +25 CRYS & +40 XP!');
+              completeStoryChapter(2);
+            }
+          }
+        });
+
+        // Bullets & particles
+        bullets = bullets.filter(function (b) { b.x += b.vx; b.life--; return b.life > 0; });
+        particles = particles.filter(function (p) { p.x += p.vx; p.y += p.vy; p.life--; return p.life > 0; });
+
+        render();
+        requestAnimationFrame(tick);
+      }
+
+      function render() {
+        var W = canvas.width, H = canvas.height;
+        var sx = W / 1000, sy = H / 600;
+        ctx.save();
+        ctx.scale(sx, sy);
+
+        // Vibrant Anime Day/Night Sky Gradient
+        var daylight = Math.max(0.2, Math.sin(timeOfDay * Math.PI));
+        var skyGrad = ctx.createLinearGradient(0, 0, 0, 260);
+        skyGrad.addColorStop(0, daylight > 0.45 ? '#2563eb' : '#0f172a');
+        skyGrad.addColorStop(1, daylight > 0.45 ? '#7dd3fc' : '#1e1b4b');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, 1000, 260);
+
+        // Soft Cel-Shaded Anime Clouds (Far chunk)
+        if (streamStage >= 3) {
+          ctx.fillStyle = daylight > 0.45 ? 'rgba(255, 255, 255, 0.72)' : 'rgba(137, 206, 255, 0.2)';
+          clouds.forEach(function (c) {
+            ctx.beginPath();
+            ctx.roundRect(c.x - 80, c.y, c.w, 24, 12);
+            ctx.fill();
+          });
+
+          // Distant Anime Mountains + Glowing Peak Temple
+          ctx.fillStyle = daylight > 0.45 ? '#3b5998' : '#1e293b';
+          ctx.beginPath();
+          ctx.moveTo(0, 250); ctx.lineTo(180, 130); ctx.lineTo(380, 220); ctx.lineTo(650, 100); ctx.lineTo(880, 210); ctx.lineTo(1000, 150); ctx.lineTo(1000, 250); ctx.closePath();
+          ctx.fill();
+          // Peak Temple with Torii/Pagoda roof & Starlight Beacon
+          ctx.fillStyle = '#312e81';
+          ctx.fillRect(625, 76, 50, 30);
+          ctx.fillStyle = '#f43f5e';
+          ctx.fillRect(618, 70, 64, 8);
+          ctx.fillStyle = '#89CEFF';
+          ctx.beginPath();
+          ctx.arc(650, 58, 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Vibrant Anime Emerald Meadow Terrain (Near chunk - always loaded)
+        var gGrad = ctx.createLinearGradient(0, 240, 0, 600);
+        gGrad.addColorStop(0, '#228b5d');
+        gGrad.addColorStop(1, '#14533c');
+        ctx.fillStyle = gGrad;
+        ctx.fillRect(0, 240, 1000, 360);
+
+        // Map Border Stone Rim
+        ctx.strokeStyle = '#6ee7b7';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(20, 242, 960, 342);
+
+        // Sparkling Crystal Anime River (x: 455..535)
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(455, 240, 80, 360);
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
+        var waveOff = (Date.now() / 40) % 40;
+        for (var wy = 240 + waveOff; wy < 600; wy += 40) {
+          ctx.fillRect(468, wy, 18, 4);
+          ctx.fillRect(502, wy + 16, 20, 4);
+        }
+
+        // Warm Wood & Stone Arched Bridge across River
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(445, 365, 100, 65);
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(445, 365, 100, 65);
+
+        // Grounded Anime Village Guild Hall on Stone Foundation with Lanterns
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(90, 255, 130, 85);
+        ctx.fillStyle = '#be123c';
+        ctx.fillRect(82, 236, 146, 22); // Anime tiled roof
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(90, 255, 130, 85);
+        // Animated Glowing Doorway
+        var doorPulse = 0.5 + 0.5 * Math.sin(Date.now() / 350);
+        ctx.fillStyle = 'rgba(251, 191, 36, ' + (0.45 + doorPulse * 0.45) + ')';
+        ctx.fillRect(142, 298, 26, 42);
+
+        // Swaying Sakura & Emerald Anime Trees (Mid-range chunk)
+        if (streamStage >= 2) {
+          var sway = Math.sin(Date.now() / 500) * 4;
+          [330, 740, 860].forEach(function (tx, i) {
+            var ty = 290 + (i % 2) * 140;
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(tx - 5, ty - 28, 10, 32);
+            ctx.fillStyle = i === 0 ? '#f472b6' : '#34d399';
+            ctx.beginPath();
+            ctx.arc(tx + sway, ty - 40, 25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = i === 0 ? '#fbcfe8' : '#a7f3d0';
+            ctx.beginPath();
+            ctx.arc(tx + sway - 6, ty - 46, 10, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // Ancient Starlight Ruins Landmark (Right side: x 790..910)
+        if (streamStage >= 2) {
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(790, 260, 120, 72);
+          ctx.fillStyle = '#64748b';
+          ctx.fillRect(798, 240, 18, 92);
+          ctx.fillRect(884, 246, 18, 86);
+          ctx.fillStyle = '#a855f7';
+          ctx.beginPath();
+          ctx.arc(850, 296, 8 + Math.sin(Date.now() / 300) * 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Secret Sakura Cave Landmark (Left side: x 42..106, y 440..505)
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(76, 475, 32, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(76, 475, 20, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(76, 464, 5 + Math.sin(Date.now() / 320) * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Discoverable World Treasure Chests
+        worldChests.forEach(function (ch) {
+          ctx.fillStyle = ch.opened ? '#475569' : '#f59e0b';
+          ctx.fillRect(ch.x - 12, ch.y - 9, 24, 16);
+          ctx.strokeStyle = ch.opened ? '#94a3b8' : '#fef08a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(ch.x - 12, ch.y - 9, 24, 16);
+        });
+
+        // Roaming Anime Monsters (Day & Night)
+        monsters.forEach(function (m) {
+          if (m.respawn > 0) return;
+          var mbob = Math.sin(Date.now() / 220 + m.baseX) * 3;
+          ctx.fillStyle = m.color;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y - m.r + mbob, m.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(m.x - 5, m.y - m.r - 2 + mbob, 3, 4);
+          ctx.fillRect(m.x + 2, m.y - m.r - 2 + mbob, 3, 4);
+        });
+
+        // Night-Exclusive Shadow Monsters & Moonlit Treasure Chests
+        if (daylight <= 0.45) {
+          var bob = Math.sin(Date.now() / 260) * 4;
+          // Moonlit Chest
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(620, 440, 26, 18);
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(620, 440, 26, 18);
+          // Night Shadow Wisp Monster
+          ctx.fillStyle = '#a855f7';
+          ctx.beginPath();
+          ctx.arc(710, 410 + bob, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f43f5e';
+          ctx.fillRect(704, 406 + bob, 4, 4);
+          ctx.fillRect(712, 406 + bob, 4, 4);
+        }
+
+        // Glowing Ground Magic Circle when Skill is cast (matches equipped Crystal)
+        if (player.skillBurst > 0) {
+          var rot = Date.now() / 240;
+          ctx.save();
+          ctx.translate(player.x, player.y + 2);
+          ctx.scale(1, 0.42);
+          ctx.strokeStyle = heroLook.crystalColor;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, 48, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, 34, 0, Math.PI * 2);
+          ctx.stroke();
+          for (var r = 0; r < 6; r++) {
+            var ra = rot + (Math.PI * 2 * r) / 6;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ra) * 34, Math.sin(ra) * 34);
+            ctx.lineTo(Math.cos(ra + 2.09) * 34, Math.sin(ra + 2.09) * 34);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Draw Articulated Anime NPC (Elder Hana)
+        drawHero(npc.x, npc.y, 0, npc.dir, npc.phase, 0, 0, '#fbbf24', '#f472b6', '#f59e0b');
+
+        // Draw Evolving Anime Pet following Hero
+        drawPet(player.x - player.facing * 28, player.y - 12 + Math.sin(Date.now() / 280) * 4, petStage, heroLook.crystalColor);
+
+        // Draw Articulated Customised Anime Player Hero
+        drawHero(player.x, player.y, player.z, player.facing, player.walkPhase, player.attackTimer, player.recoil, heroLook.outfit, heroLook.hair, heroLook.eye, heroLook.crystalColor);
+
+        // Bullets & Anime Elemental Particles
+        ctx.fillStyle = heroLook.crystalColor;
+        bullets.forEach(function (b) { ctx.fillRect(b.x, b.y, 14, 4); });
+        particles.forEach(function (p) {
+          ctx.fillStyle = p.type === 'smoke' ? 'rgba(241,245,249,' + (p.life / 25) + ')' : heroLook.crystalColor;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.type === 'smoke' ? 5 : 6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Anime Speed Lines & Elemental Burst Overlay during Attack/Skill
+        if (player.attackTimer > 0 || player.skillBurst > 0) {
+          ctx.strokeStyle = player.skillBurst > 0 ? heroLook.crystalColor : 'rgba(255, 255, 255, 0.4)';
+          ctx.lineWidth = 2;
+          for (var s = 0; s < 16; s++) {
+            var ang = (Math.PI * 2 * s) / 16;
+            ctx.beginPath();
+            ctx.moveTo(player.x + Math.cos(ang) * 90, player.y - 24 + Math.sin(ang) * 90);
+            ctx.lineTo(player.x + Math.cos(ang) * 480, player.y - 24 + Math.sin(ang) * 480);
+            ctx.stroke();
+          }
+          if (player.skillBurst > 0) {
+            ctx.strokeStyle = heroLook.crystalColor;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(player.x, player.y - 24 - player.z, (24 - player.skillBurst) * 4, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+
+        // Render Minimap
+        mctx.fillStyle = '#070E1D';
+        mctx.fillRect(0, 0, 96, 80);
+        mctx.fillStyle = '#228b5d';
+        mctx.fillRect(0, 28, 96, 52);
+        mctx.fillStyle = '#0284c7';
+        mctx.fillRect(43, 28, 8, 52); // River
+        mctx.fillStyle = '#fde68a';
+        mctx.fillRect(42, 48, 10, 8); // Bridge
+        mctx.fillStyle = '#a855f7';
+        mctx.fillRect(76, 34, 10, 8); // Ruins
+        mctx.fillStyle = '#38bdf8';
+        mctx.fillRect(5, 60, 7, 7); // Secret Cave
+        worldChests.forEach(function (ch) {
+          if (!ch.opened) {
+            mctx.fillStyle = '#fbbf24';
+            mctx.fillRect((ch.x / 1000) * 96 - 1.5, (ch.y / 600) * 80 - 1.5, 3, 3);
+          }
+        });
+        // Player arrow
+        mctx.fillStyle = '#f43f5e';
+        mctx.beginPath();
+        mctx.arc((player.x / 1000) * 96, (player.y / 600) * 80, 3.5, 0, Math.PI * 2);
+        mctx.fill();
+      }
+
+      function drawPet(px, py, stage, auraColor) {
+        var r = 6 + stage * 2.5;
+        if (stage >= 2) {
+          ctx.strokeStyle = auraColor;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(px, py, r + 5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = stage === 3 ? '#fef08a' : '#f472b6';
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+        // Ears
+        ctx.beginPath();
+        ctx.moveTo(px - r * 0.7, py - r * 0.5); ctx.lineTo(px - r * 0.3, py - r * 1.4); ctx.lineTo(px, py - r * 0.7);
+        ctx.moveTo(px + r * 0.7, py - r * 0.5); ctx.lineTo(px + r * 0.3, py - r * 1.4); ctx.lineTo(px, py - r * 0.7);
+        ctx.fill();
+      }
+
+      function drawHero(x, y, z, facing, phase, atk, recoil, accent, hairColor, eyeColor, crystalGlow) {
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath();
+        ctx.ellipse(x, y + 2, 16 - z * 0.08, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        var py = y - z;
+        var legSwing = Math.sin(phase) * 10;
+        var armSwing = Math.sin(phase + Math.PI) * 9;
+
+        // Flowing Anime Coat / Scarf
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.moveTo(x - facing * 4, py - 34);
+        ctx.lineTo(x - facing * (16 + Math.abs(legSwing) * 0.45), py - 9);
+        ctx.lineTo(x + facing * 4, py - 14);
+        ctx.closePath();
+        ctx.fill();
+
+        // Back Leg (independent)
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(x, py - 18);
+        ctx.lineTo(x - legSwing * 0.8, py);
+        ctx.stroke();
+
+        // Front Leg (independent)
+        ctx.strokeStyle = '#475569';
+        ctx.beginPath();
+        ctx.moveTo(x, py - 18);
+        ctx.lineTo(x + legSwing * 0.8, py);
+        ctx.stroke();
+
+        // Upright Anime Torso
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(x - 7, py - 40, 14, 22);
+        ctx.fillStyle = crystalGlow || accent;
+        ctx.fillRect(x - 4, py - 36, 8, 12);
+
+        // Anime Head + Clean Face + Expressive Big Eyes + Stylish Hair
+        ctx.fillStyle = '#fde6d8';
+        ctx.beginPath();
+        ctx.arc(x, py - 49, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Big Expressive Anime Eyes (Customisable Color)
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x + facing * 2, py - 51, 4, 4);
+        ctx.fillStyle = eyeColor || '#0ea5e9';
+        ctx.fillRect(x + facing * 3, py - 51, 2.5, 4);
+
+        // Stylish Spiky Anime Hair
+        ctx.fillStyle = hairColor;
+        ctx.beginPath();
+        ctx.arc(x - facing * 1, py - 53, 9, Math.PI, 0);
+        ctx.lineTo(x + facing * 10, py - 54);
+        ctx.lineTo(x + facing * 4, py - 58);
+        ctx.lineTo(x - facing * 9, py - 52);
+        ctx.closePath();
+        ctx.fill();
+
+        // Independent Arm + Weapon
+        ctx.strokeStyle = '#fde6d8';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(x + facing * 4, py - 36);
+        ctx.lineTo(x + facing * (12 - recoil) + armSwing * 0.5, py - 24 - (atk > 0 ? 10 : 0));
+        ctx.stroke();
+
+        // Cel-Shaded Anime Slash Arc + Chamak
+        if (atk > 0) {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(x + facing * 18, py - 28, 26, -0.9, 0.9);
+          ctx.stroke();
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(x + facing * 20, py - 28, 22, -0.8, 0.8);
+          ctx.stroke();
+        }
+      }
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+
+
+</body></html>

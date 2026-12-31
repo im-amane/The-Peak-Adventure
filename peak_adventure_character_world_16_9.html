@@ -1,0 +1,430 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peak Adventure — Character &amp; World (16:9)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#0EA5E9',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'light-primary': '#006591',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0EA5E9',
+        'light-on-primary-container': '#003751',
+        'light-secondary': '#BA0035',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E21E49',
+        'light-on-secondary-container': '#FFFBFF',
+        'light-tertiary': '#8A5100',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#DE8712',
+        'light-on-tertiary-container': '#4D2B00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9FF',
+        'light-on-background': '#141B2B',
+        'light-surface': '#F9F9FF',
+        'light-surface-dim': '#D3DAEF',
+        'light-surface-bright': '#F9F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F3FF',
+        'light-surface-container': '#E9EDFF',
+        'light-surface-container-high': '#E1E8FD',
+        'light-surface-container-highest': '#DCE2F7',
+        'light-on-surface': '#141B2B',
+        'light-surface-variant': '#DAE4EE',
+        'light-on-surface-variant': '#3E4850',
+        'light-outline': '#6E7881',
+        'light-outline-variant': '#BEC8D2',
+        'light-inverse-surface': '#293040',
+        'light-inverse-on-surface': '#EDF0FF',
+        'light-inverse-primary': '#89CEFF',
+        'dark-primary': '#89CEFF',
+        'dark-on-primary': '#00344D',
+        'dark-primary-container': '#0EA5E9',
+        'dark-on-primary-container': '#003751',
+        'dark-secondary': '#FFB3B6',
+        'dark-on-secondary': '#68001A',
+        'dark-secondary-container': '#CC003C',
+        'dark-on-secondary-container': '#FFDCDC',
+        'dark-tertiary': '#FFB86E',
+        'dark-on-tertiary': '#492900',
+        'dark-tertiary-container': '#DE8712',
+        'dark-on-tertiary-container': '#4D2B00',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0C1322',
+        'dark-on-background': '#DCE2F7',
+        'dark-surface': '#0C1322',
+        'dark-surface-dim': '#0C1322',
+        'dark-surface-bright': '#323949',
+        'dark-surface-container-lowest': '#070E1D',
+        'dark-surface-container-low': '#141B2B',
+        'dark-surface-container': '#191F2F',
+        'dark-surface-container-high': '#232A3A',
+        'dark-surface-container-highest': '#2E3545',
+        'dark-on-surface': '#DCE2F7',
+        'dark-surface-variant': '#3E4850',
+        'dark-on-surface-variant': '#BEC8D2',
+        'dark-outline': '#88929B',
+        'dark-outline-variant': '#3E4850',
+        'dark-inverse-surface': '#DCE2F7',
+        'dark-inverse-on-surface': '#293040',
+        'dark-inverse-primary': '#006591',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Armata"', 'sans-serif'],
+        'headline': ['"Armata"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '90ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Armata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full max-w-[1280px] mx-auto bg-dark-surface flex flex-col relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top 16:9 Tactical HUD Header -->
+    <header class="bg-dark-surface-container-lowest border-b border-dark-outline-variant px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-10 h-10 rounded bg-dark-surface-container-high border border-dark-primary flex items-center justify-center text-dark-primary shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">deployed_code</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-headline-md text-dark-on-surface leading-tight" data-design-text-token="headline-md">PEAK ADVENTURE</span>
+          <span class="font-mono text-label-sm text-dark-primary tabular-nums" data-design-text-token="label-sm">TELEGRAM MINI APP · DM &amp; GROUP · 16:9</span>
+        </div>
+      </div>
+
+      <!-- Compact Professional Icon Controls + Quest Symbol Button -->
+      <div class="flex items-center gap-gutter-sm">
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant font-mono text-label-sm text-dark-tertiary tabular-nums" data-design-text-token="label-sm">
+          CRYS 2,480
+        </span>
+
+        <button id="btn-audio" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle music and SFX" class="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary transition-colors duration-state-change ease-state-change">
+          <span id="icon-audio" class="material-symbols-outlined text-[20px]" aria-hidden="true">volume_up</span>
+        </button>
+
+        <button id="btn-voice" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle NPC voiceovers" class="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary transition-colors duration-state-change ease-state-change">
+          <span id="icon-voice" class="material-symbols-outlined text-[20px]" aria-hidden="true">record_voice_over</span>
+        </button>
+
+        <!-- Compact Quest Symbol Button (Tap to open Story Quest detail) -->
+        <button id="btn-quest-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open active story quest" class="relative inline-flex items-center justify-center w-10 h-10 rounded-sm bg-dark-primary text-dark-on-primary border border-dark-primary-container hover:bg-dark-primary-container transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment_late</span>
+          <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-dark-secondary-container" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 16:9 Split Workspace: Left = Character & Rig, Right = 3D World Frontier -->
+    <main class="flex-1 grid grid-cols-12 gap-gutter-md p-gutter-lg items-stretch">
+
+      <!-- LEFT COLUMN (5 cols): Character Customisation & Articulated Rig -->
+      <section aria-label="Character Customisation" class="col-span-5 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h1 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Anime Hero Rig</h1>
+            <span id="hero-pwr" class="font-mono text-mono-md text-dark-primary tabular-nums" data-design-text-token="mono-md">PWR 1,840</span>
+          </div>
+
+          <!-- 3D-2D Articulated Anime Hero Sheet Preview -->
+          <div class="relative rounded bg-dark-surface-container-lowest border border-dark-outline-variant overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCEOba9L4c4D-8PJqEbUJny2YQ-kqEDqZKYMqJPqyFIhaQm6pOaukwyVHnUeY67zJWcIg7CBoOJR9ifPsu3VU4UbkAm5SBu_B97h4cKTculfhRwmRR1rwQEUha60qOLvxj-0kUdAbiGxlsHGAp3KiSL31ENtem3zG6KKhMVvfXEQS-6vgDPL99O_XW3UiUOZgpwlzJPOG9A3RWaClQDiG9RmdZDN8sIhmuvs9wNZsW2aj3nGaDSuIv2EgPmY9Sgwg" alt="Anime hero character rig with expressive eyes, stylish hair, and independent limb swing" class="w-full h-[212px] object-cover">
+            <div class="px-gutter-sm py-gutter-xs bg-dark-surface-container border-t border-dark-outline-variant flex items-center justify-between gap-gutter-xs">
+              <span class="font-mono text-label-sm text-dark-primary" data-design-text-token="label-sm">Anime Rig · Independent Limb Swing</span>
+              <span id="hero-element-badge" class="font-mono text-label-sm text-dark-tertiary" data-design-text-token="label-sm">PLASMA</span>
+            </div>
+          </div>
+
+          <!-- Class Selector -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">ANIME CLASS</span>
+            <div class="grid grid-cols-3 gap-gutter-xs">
+              <button type="button" data-class="Blade Vanguard" data-pwr="1,840" class="class-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-label text-label-sm">Vanguard</button>
+              <button type="button" data-class="Astral Striker" data-pwr="1,960" class="class-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Astral</button>
+              <button type="button" data-class="Spirit Sentinel" data-pwr="1,790" class="class-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Sentinel</button>
+            </div>
+          </div>
+
+          <!-- Element & Crystal Loadout -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">ELEMENT &amp; CRYSTAL</span>
+            <div class="grid grid-cols-4 gap-gutter-xs">
+              <button type="button" data-el="PLASMA" class="el-btn px-gutter-xs py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-mono text-label-sm">Plasma</button>
+              <button type="button" data-el="CRYO" class="el-btn px-gutter-xs py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-mono text-label-sm">Cryo</button>
+              <button type="button" data-el="VOID" class="el-btn px-gutter-xs py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-mono text-label-sm">Void</button>
+              <button type="button" data-el="TERRA" class="el-btn px-gutter-xs py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-mono text-label-sm">Terra</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gear, Pet & Magical Item Summary -->
+        <div class="grid grid-cols-3 gap-gutter-xs pt-gutter-sm border-t border-dark-outline-variant">
+          <div class="rounded-sm bg-dark-surface-container p-gutter-xs border border-dark-outline-variant flex flex-col">
+            <span class="font-mono text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">WEAPON</span>
+            <span class="font-title text-body-sm text-dark-on-surface" data-design-text-token="body-sm">Aether Katana</span>
+          </div>
+          <div class="rounded-sm bg-dark-surface-container p-gutter-xs border border-dark-outline-variant flex flex-col">
+            <span class="font-mono text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">ANIME PET</span>
+            <span class="font-title text-body-sm text-dark-on-surface" data-design-text-token="body-sm">Kitsune-04</span>
+          </div>
+          <div class="rounded-sm bg-dark-surface-container p-gutter-xs border border-dark-outline-variant flex flex-col">
+            <span class="font-mono text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">RELIC</span>
+            <span class="font-title text-body-sm text-dark-tertiary" data-design-text-token="body-sm">Starlight Core</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (7 cols): Anime 3D World Frontier & 5-World Selector -->
+      <section aria-label="3D World Selector" class="col-span-7 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-mono text-label-sm text-dark-primary" data-design-text-token="label-sm">ANIME 3D OVERWORLD · GROUNDED VILLAGE &amp; TEMPLE</span>
+              <h2 id="world-title" class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">01 · Sakura Peak Valley</h2>
+            </div>
+            <span id="world-levels" class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-outline-variant font-mono text-mono-md text-dark-tertiary tabular-nums" data-design-text-token="mono-md">
+              LV 01–05
+            </span>
+          </div>
+
+          <!-- 16:9 Anime 3D World Stage Preview -->
+          <div class="relative rounded bg-dark-surface-container-lowest border border-dark-primary overflow-hidden">
+            <img id="world-image" src="https://lh3.googleusercontent.com/aida/ALJJyrBZzYOmwglvxbb5LrQKuuSOR1JrXrvB10zRNqRjghUVMpvfIxQUz_qMbU_A8QbDjHt2LhRCOqsEpbstj9KPyNTjwtmYXmmaIw4x920PHv8jobSZmfXFdZb1xtTz1ucsVahYPSRcqto-lx4sQ0wSHpkwNqsfGA3iD0GObNyK5kRv-AEnMN-6GYcYg1_dHwK-wtHvxu9F_GT4tC7LpNnb_WM60CI7pobv3Mc_NWSgRWUTldGTpR1-ql2_uF4hgrMIqYXShERq" alt="Vibrant 16:9 anime RPG open-world landscape with arched river bridge, mountain temple, and cozy village" class="w-full h-[252px] object-cover">
+            <div class="px-gutter-md py-gutter-sm bg-dark-surface-container border-t border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+              <p id="world-lore" class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                Vibrant anime valley with crystal rivers, sakura groves, and a glowing peak temple. Cross the bridge or step inside guild halls in 2D.
+              </p>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-10 rounded-sm bg-dark-primary text-dark-on-primary border border-dark-primary-container hover:bg-dark-primary-container shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">explore</span>
+                <span class="font-label text-label-lg whitespace-nowrap" data-design-text-token="label-lg">Enter Anime World</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Worlds (25-Level Map) Strip -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">SELECT WORLD (25-LEVEL MAP)</span>
+            <span class="font-mono text-label-sm text-dark-secondary" data-design-text-token="label-sm">2D Combat Inside</span>
+          </div>
+          <div class="grid grid-cols-5 gap-gutter-xs">
+            <button type="button" data-w="0" class="world-btn p-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary text-left flex flex-col gap-gutter-xs">
+              <span class="font-mono text-label-sm text-dark-primary tabular-nums">W1 · 01–05</span>
+              <span class="font-title text-body-sm text-dark-on-surface truncate">Sakura Peak</span>
+            </button>
+            <button type="button" data-w="1" class="world-btn p-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-left flex flex-col gap-gutter-xs hover:border-dark-primary">
+              <span class="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">W2 · 06–10</span>
+              <span class="font-title text-body-sm text-dark-on-surface truncate">Frost Shrine</span>
+            </button>
+            <button type="button" data-w="2" class="world-btn p-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-left flex flex-col gap-gutter-xs hover:border-dark-primary">
+              <span class="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">W3 · 11–15</span>
+              <span class="font-title text-body-sm text-dark-on-surface truncate">Ember Spire</span>
+            </button>
+            <button type="button" data-w="3" class="world-btn p-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-left flex flex-col gap-gutter-xs hover:border-dark-primary">
+              <span class="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">W4 · 16–20</span>
+              <span class="font-title text-body-sm text-dark-on-surface truncate">Spirit Woods</span>
+            </button>
+            <button type="button" data-w="4" class="world-btn p-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-left flex flex-col gap-gutter-xs hover:border-dark-primary">
+              <span class="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">W5 · 21–25</span>
+              <span class="font-title text-body-sm text-dark-on-surface truncate">Astral Boss</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Quest Detail Drawer (Hidden until Quest symbol button is tapped) -->
+    <div id="quest-modal" hidden class="fixed inset-0 z-30 bg-dark-surface/80 flex items-center justify-center p-gutter-lg">
+      <div class="w-full max-w-[460px] rounded-lg bg-dark-surface-container border border-dark-primary p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant pb-gutter-sm">
+          <div class="flex items-center gap-gutter-xs text-dark-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_stories</span>
+            <h3 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Anime Story · Ch. 01</h3>
+          </div>
+          <button id="btn-quest-close" type="button" aria-label="Close quest details" class="w-8 h-8 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <p class="font-body text-body-md text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+          &#34;Echoes of Sakura Peak&#34;: Your childhood friend Sora vanished near the Starlight Shrine. Meet Elder Hana in the lantern village and cross the river bridge to awaken the first Seal.
+        </p>
+        <div class="flex items-center justify-between pt-gutter-sm border-t border-dark-outline-variant">
+          <span class="font-mono text-label-sm text-dark-tertiary tabular-nums" data-design-text-token="label-sm">Reward: 120 CRYS · Starlight Shard</span>
+          <button id="btn-quest-track" type="button" class="px-gutter-md py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-lg">Track Story</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script data-stitch-original-script="de519065b83c3630===../../images/anime_world_overworld_16x9.jpg|||d3dbd5e407f84cab===../../images/world_frostpeak_sanctum.jpg|||5eb075029f284c6e===../../images/world_cinder_spire.jpg|||f7a1dbfe12c10771===../../images/anime_pets_npc_sheet.jpg|||cf64757a74ecb3fc===../../images/anime_boss_monster_16x9.jpg">
+    (function () {
+      var worlds = [
+        { title: '01 · Sakura Peak Valley', levels: 'LV 01–05', lore: 'Vibrant anime valley with crystal rivers, sakura groves, and a glowing peak temple. Cross the bridge or step inside guild halls in 2D.', img: 'https://lh3.googleusercontent.com/aida/ALJJyrBZzYOmwglvxbb5LrQKuuSOR1JrXrvB10zRNqRjghUVMpvfIxQUz_qMbU_A8QbDjHt2LhRCOqsEpbstj9KPyNTjwtmYXmmaIw4x920PHv8jobSZmfXFdZb1xtTz1ucsVahYPSRcqto-lx4sQ0wSHpkwNqsfGA3iD0GObNyK5kRv-AEnMN-6GYcYg1_dHwK-wtHvxu9F_GT4tC7LpNnb_WM60CI7pobv3Mc_NWSgRWUTldGTpR1-ql2_uF4hgrMIqYXShERq' },
+        { title: '02 · Frostpeak Shrine', levels: 'LV 06–10', lore: 'Snowy anime mountain shrine with aurora skies. Defeat the Cryo Spirit in 2D boss combat to unlock Void Crystals.', img: 'https://lh3.googleusercontent.com/aida/ALJJyrA6KBiJPgQ2I1d4AmMO7TBR0fLAbC6EdUq6XIJIdgvspW1IQ2r6UK4NNVpl1iwn4b32Y6IB6CXrO704Cf1Qx8Q7ufFMM0WiEoqaR6Pagfypge2-MMaN8ECNxlsGVkjjM3YFx8JLtlTutvNTqB_9SfmKT0o_nrqPnXv65RoZKiefC3reeg1LWYthtWpNg3nmIWsTniVEkdRR-DYBXUE4DaAZMnoSkjY_ic7XTV24ufdgx_QdoaOR3hHB3Ez-6NnpMcFh' },
+        { title: '03 · Ember Spire', levels: 'LV 11–15', lore: 'Blazing volcanic bridges guarded by Flame Guardians. Strict shoreline boundaries keep heroes on solid stone.', img: 'https://lh3.googleusercontent.com/aida/ALJJyrBQ3FXXO9axcCr3llbMb5InKzTrl6J05o5Y-jz9-heTn2cHGuYRLzrDingBQnFHV5H1Pne3MGZYQ5-_ekbf42LLMl5cb42mTpJph9awa2tOV_kbANDfjarjDpOMfUBSNeRFuDrEK2JuarWXSguGUTSQGN_FsnHdkaq-rZm0YGDQpZqTPQYf4Xr1ouZykL4uz9Yiu6RW8IubPhC9Eg8P8JiMiF3N5q6aNTt-hjcgG4KoDLXmmDpTMNbJLTJq56g' },
+        { title: '04 · Spirit Canopy & Pets', levels: 'LV 16–20', lore: 'Lush anime forest village with companion pets, NPC shops, and co-op party quests.', img: 'https://lh3.googleusercontent.com/aida/ALJJyrCJNsnRcMZOdHfBM6yHAz7gwjDEcYMj7Nouc7aRybXJJT9R65ZqR9NnW8CZCC0tdmlnOfscF2-JwdO7iI1Sc7uRrOpiTw19mIhkAeB0_clrxrbBffzaDXoGW6_eDkI4l-_kjzYI_SVOQ4wh-4bQhvSf2tzwTErXWSCQcwNZ09rUCSEFsjQWqBfDrvlnGCfQChVukQoFBmcGp7ElFl0EYyq_HB5olg0i31O3cXEVkIq-q27zlG-mwL8XXy4_mEQFcg' },
+        { title: '05 · Astral Boss Citadel', levels: 'LV 21–25', lore: 'Final anime boss arena. Unleash elemental bursts and speed-line combos in the emotional story finale.', img: 'https://lh3.googleusercontent.com/aida/ALJJyrAZOCXTw37-UyBbLm5OLJ2n7XGnyFQQ0bs0i5z5WFSMUheBli0okDzvE_zDKylRmlUk_VsVgNmRcnwRSLcyBcYd5G9t5U70UJ5KdckPsDB6UxI0oVQ1tK8Blpn7V2y-Zrlhh-HuNbQ6h2I3xXczq26VHi8l-Kg143PQHO-6Aco5bQ65SQ5M6orFkykQL8IahiIL7HWprao875JDCh8etNZYITqS6OZ4Jjco23BjCgPyqYNX51No001bG_GSHuQWl-iF' }
+      ];
+
+      var worldBtns = document.querySelectorAll('.world-btn');
+      var worldTitle = document.getElementById('world-title');
+      var worldLevels = document.getElementById('world-levels');
+      var worldLore = document.getElementById('world-lore');
+      var worldImg = document.getElementById('world-image');
+
+      worldBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var idx = parseInt(btn.getAttribute('data-w'), 10);
+          var w = worlds[idx];
+          worldTitle.textContent = w.title;
+          worldLevels.textContent = w.levels;
+          worldLore.textContent = w.lore;
+          worldImg.src = w.img;
+          worldBtns.forEach(function (b) {
+            b.classList.remove('bg-dark-surface-container-high', 'border-dark-primary');
+            b.classList.add('bg-dark-surface-container', 'border-dark-outline-variant');
+          });
+          btn.classList.remove('bg-dark-surface-container', 'border-dark-outline-variant');
+          btn.classList.add('bg-dark-surface-container-high', 'border-dark-primary');
+        });
+      });
+
+      var classBtns = document.querySelectorAll('.class-btn');
+      var heroPwr = document.getElementById('hero-pwr');
+      classBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          heroPwr.textContent = 'PWR ' + btn.getAttribute('data-pwr');
+          classBtns.forEach(function (b) {
+            b.classList.remove('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
+            b.classList.add('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface-variant');
+          });
+          btn.classList.remove('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface-variant');
+          btn.classList.add('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
+        });
+      });
+
+      var elBtns = document.querySelectorAll('.el-btn');
+      var elBadge = document.getElementById('hero-element-badge');
+      elBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          elBadge.textContent = btn.getAttribute('data-el');
+          elBtns.forEach(function (b) {
+            b.classList.remove('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
+            b.classList.add('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface-variant');
+          });
+          btn.classList.remove('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface-variant');
+          btn.classList.add('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
+        });
+      });
+
+      var questModal = document.getElementById('quest-modal');
+      document.getElementById('btn-quest-toggle').addEventListener('click', function () {
+        questModal.removeAttribute('hidden');
+      });
+      document.getElementById('btn-quest-close').addEventListener('click', function () {
+        questModal.setAttribute('hidden', '');
+      });
+      document.getElementById('btn-quest-track').addEventListener('click', function () {
+        questModal.setAttribute('hidden', '');
+      });
+
+      var audioBtn = document.getElementById('btn-audio');
+      var audioIcon = document.getElementById('icon-audio');
+      audioBtn.addEventListener('click', function () {
+        audioIcon.textContent = audioIcon.textContent === 'volume_up' ? 'volume_off' : 'volume_up';
+      });
+
+      var voiceBtn = document.getElementById('btn-voice');
+      var voiceIcon = document.getElementById('icon-voice');
+      voiceBtn.addEventListener('click', function () {
+        voiceIcon.textContent = voiceIcon.textContent === 'record_voice_over' ? 'voice_over_off' : 'record_voice_over';
+      });
+    })();
+  </script>
+
+
+</body></html>

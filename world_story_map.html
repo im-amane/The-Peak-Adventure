@@ -1,0 +1,501 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peak Adventure — World &amp; Story Map</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#0EA5E9',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'light-primary': '#006591',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0EA5E9',
+        'light-on-primary-container': '#003751',
+        'light-secondary': '#BA0035',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E21E49',
+        'light-on-secondary-container': '#FFFBFF',
+        'light-tertiary': '#8A5100',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#DE8712',
+        'light-on-tertiary-container': '#4D2B00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9FF',
+        'light-on-background': '#141B2B',
+        'light-surface': '#F9F9FF',
+        'light-surface-dim': '#D3DAEF',
+        'light-surface-bright': '#F9F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F3FF',
+        'light-surface-container': '#E9EDFF',
+        'light-surface-container-high': '#E1E8FD',
+        'light-surface-container-highest': '#DCE2F7',
+        'light-on-surface': '#141B2B',
+        'light-surface-variant': '#DAE4EE',
+        'light-on-surface-variant': '#3E4850',
+        'light-outline': '#6E7881',
+        'light-outline-variant': '#BEC8D2',
+        'light-inverse-surface': '#293040',
+        'light-inverse-on-surface': '#EDF0FF',
+        'light-inverse-primary': '#89CEFF',
+        'dark-primary': '#89CEFF',
+        'dark-on-primary': '#00344D',
+        'dark-primary-container': '#0EA5E9',
+        'dark-on-primary-container': '#003751',
+        'dark-secondary': '#FFB3B6',
+        'dark-on-secondary': '#68001A',
+        'dark-secondary-container': '#CC003C',
+        'dark-on-secondary-container': '#FFDCDC',
+        'dark-tertiary': '#FFB86E',
+        'dark-on-tertiary': '#492900',
+        'dark-tertiary-container': '#DE8712',
+        'dark-on-tertiary-container': '#4D2B00',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0C1322',
+        'dark-on-background': '#DCE2F7',
+        'dark-surface': '#0C1322',
+        'dark-surface-dim': '#0C1322',
+        'dark-surface-bright': '#323949',
+        'dark-surface-container-lowest': '#070E1D',
+        'dark-surface-container-low': '#141B2B',
+        'dark-surface-container': '#191F2F',
+        'dark-surface-container-high': '#232A3A',
+        'dark-surface-container-highest': '#2E3545',
+        'dark-on-surface': '#DCE2F7',
+        'dark-surface-variant': '#3E4850',
+        'dark-on-surface-variant': '#BEC8D2',
+        'dark-outline': '#88929B',
+        'dark-outline-variant': '#3E4850',
+        'dark-inverse-surface': '#DCE2F7',
+        'dark-inverse-on-surface': '#293040',
+        'dark-inverse-primary': '#006591',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Armata"', 'sans-serif'],
+        'headline': ['"Armata"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '90ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-light-surface flex flex-col relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Telegram Mini App Header -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-[36px] h-[36px] rounded-md bg-light-primary text-light-on-primary flex items-center justify-center border border-b-2 border-light-primary-container shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">landscape</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">Peak Adventure</span>
+          <span class="font-mono text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">Lv.18 · PWR 1,420</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant tabular-nums">
+          <span class="inline-block w-[8px] h-[8px] rounded-full bg-accent" aria-hidden="true"></span>
+          <span class="font-mono text-label-sm" data-design-text-token="label-sm">3/4 Party</span>
+        </span>
+
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Guild roster" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shield</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Expedition Content -->
+    <main class="flex-1 flex flex-col gap-section px-page-margin pt-gutter-md pb-[92px]">
+
+      <!-- Mode Switcher (Story / Co-op / Duel) -->
+      <section aria-label="Game mode">
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="w-full">
+          <div role="tablist" aria-label="Adventure modes" class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container border border-light-outline-variant">
+            <button role="tab" id="tab-story" aria-selected="true" aria-controls="panel-story" tabindex="0" class="mode-tab inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded-sm bg-light-surface-container-lowest text-light-primary border border-light-outline-variant transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">explore</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Story</span>
+            </button>
+            <button role="tab" id="tab-coop" aria-selected="false" aria-controls="panel-coop" tabindex="-1" class="mode-tab inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">groups</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Co-op</span>
+            </button>
+            <button role="tab" id="tab-duel" aria-selected="false" aria-controls="panel-duel" tabindex="-1" class="mode-tab inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swords</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Duel</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Swipable 3D World Carousel -->
+      <section aria-label="Worlds" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h1 class="font-display text-display-lg-mobile text-light-on-surface" data-design-text-token="display-lg-mobile">Worlds</h1>
+          <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" data-design-text-token="mono-md">3 Realms</span>
+        </div>
+
+        <div class="flex gap-gutter-md overflow-x-auto snap-x snap-mandatory no-scrollbar pb-gutter-xs">
+          <!-- World I: Emerald Canopy (Active) -->
+          <article data-world-card="emerald" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="world-card snap-center shrink-0 w-[312px] rounded-lg bg-light-surface-container-lowest border-2 border-light-primary overflow-hidden flex flex-col cursor-pointer">
+            <div class="relative h-[152px] w-full bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBWfHHh3QMdjsE1O4CjrRChJTORV045AFHx7he3eCOZRnjv3I-gyvYOEI_EFtEQ-Bl7dvX-_t0dgRV_fSgovA2xjLJb9Pcsa8a9QQH0Je7W5Yg_EgtTNN8Tg73M2l1DHhz-pRbpGhIzhwFFmH_1jc6gXV2k-shQ3iSJFJZedA6ufzsGdvY1eOAslrJ5pQ5ynt392rFohSckg71Nwc_d4njzZFY9ROr37_GfBhTqCwIbbk2rJdeQfVO0mZshjEF_" alt="3D diorama of Emerald Canopy floating mossy ruins and waterfalls" class="w-full h-full object-cover">
+              <span class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-sm" data-design-text-token="label-sm">
+                World I · Active
+              </span>
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Emerald Canopy</h2>
+                <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">2/4</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                Misty jade ruins with forest stalkers and the Elder Barkwarden boss.
+              </p>
+            </div>
+          </article>
+
+          <!-- World II: Cinder Spire -->
+          <article data-world-card="cinder" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="world-card snap-center shrink-0 w-[312px] rounded-lg bg-light-surface-container-lowest border border-b-2 border-light-outline-variant overflow-hidden flex flex-col cursor-pointer">
+            <div class="relative h-[152px] w-full bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBQ3FXXO9axcCr3llbMb5InKzTrl6J05o5Y-jz9-heTn2cHGuYRLzrDingBQnFHV5H1Pne3MGZYQ5-_ekbf42LLMl5cb42mTpJph9awa2tOV_kbANDfjarjDpOMfUBSNeRFuDrEK2JuarWXSguGUTSQGN_FsnHdkaq-rZm0YGDQpZqTPQYf4Xr1ouZykL4uz9Yiu6RW8IubPhC9Eg8P8JiMiF3N5q6aNTt-hjcgG4KoDLXmmDpTMNbJLTJq56g" alt="3D diorama of Cinder Spire volcanic basalt citadel" class="w-full h-full object-cover">
+              <span class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-gutter-xs rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm" data-design-text-token="label-sm">
+                World II · PWR 2,200
+              </span>
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Cinder Spire</h2>
+                <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" data-design-text-token="mono-md">0/5</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                Obsidian bridges guarded by magma drakes and mythic forge loot.
+              </p>
+            </div>
+          </article>
+
+          <!-- World III: Frostpeak Sanctum -->
+          <article data-world-card="frostpeak" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="world-card snap-center shrink-0 w-[312px] rounded-lg bg-light-surface-container-lowest border border-b-2 border-light-outline-variant overflow-hidden flex flex-col cursor-pointer">
+            <div class="relative h-[152px] w-full bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA6KBiJPgQ2I1d4AmMO7TBR0fLAbC6EdUq6XIJIdgvspW1IQ2r6UK4NNVpl1iwn4b32Y6IB6CXrO704Cf1Qx8Q7ufFMM0WiEoqaR6Pagfypge2-MMaN8ECNxlsGVkjjM3YFx8JLtlTutvNTqB_9SfmKT0o_nrqPnXv65RoZKiefC3reeg1LWYthtWpNg3nmIWsTniVEkdRR-DYBXUE4DaAZMnoSkjY_ic7XTV24ufdgx_QdoaOR3hHB3Ez-6NnpMcFh" alt="3D diorama of Frostpeak Sanctum snow-capped mountain temples" class="w-full h-full object-cover">
+              <span class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-highest text-light-on-surface font-label text-label-sm border border-light-outline-variant" data-design-text-token="label-sm">
+                World III · Locked
+              </span>
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Frostpeak Sanctum</h2>
+                <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" data-design-text-token="mono-md">Lv.25</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                High-altitude temples holding ancient glacier relics.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB PANEL 1: STORY MODE -->
+      <div role="tabpanel" id="panel-story" aria-labelledby="tab-story" tabindex="0" class="mode-panel flex flex-col gap-section">
+        <!-- Featured Boss Encounter Card -->
+        <section aria-label="Featured world boss" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">World Boss</h2>
+            <span class="font-label text-label-sm text-light-secondary" data-design-text-token="label-sm">Epic Loot Drop</span>
+          </div>
+
+          <!-- COMPONENT: card-action -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full rounded-lg bg-light-surface-container-lowest border border-b-2 border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAQT907yU8bVCrZPiP1CK_hFmdc-4zmutRq9f4zSqTG0_VmpVrliNPsoT39Zwd0Ed4wkR9-ULkfuYLEXN5U89nMnZJEQ3Vv5ka0edjOwc1UYWvBcHcgNYD0RXGexBhrDTFJ3BsGe7mAUAD8-sGQ1SEpa2XssgHbVq7WjNFYyOZhSQ9UzLgfYb8_ufXqtz6uTWSjnFESwSbthMXDpfLyvndqdadV2VMrrh6L85Qyz2enRNm1HMQS5zWrVA" alt="Elder Barkwarden 3D boss guardian" class="w-[68px] h-[68px] rounded-md object-cover border border-light-outline-variant shrink-0">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <div class="flex items-center gap-gutter-xs flex-wrap">
+                  <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary text-light-on-secondary">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Boss Raid</span>
+                  </span>
+                  <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">PWR 1,200</span>
+                </div>
+                <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Elder Barkwarden</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                  Drops Jade Crown &amp; Mythic Bark Shield.
+                </p>
+              </div>
+            </div>
+
+            <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+              <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">Solo or 4P Party</span>
+              <!-- COMPONENT: button-with-icon -->
+              <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-11 rounded-md bg-light-primary text-light-on-primary border border-b-2 border-light-primary-container hover:bg-light-primary-container active:translate-y-px transition-transform duration-state-change ease-state-change shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">swords</span>
+                <span class="font-label text-label-lg whitespace-nowrap" data-design-text-token="label-lg">Challenge Boss</span>
+              </button>
+            </footer>
+          </article>
+        </section>
+
+        <!-- Story Chapter Stages -->
+        <section aria-label="Story chapters" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Story Path</h2>
+            <span class="font-mono text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Emerald Canopy</span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-gutter-sm">
+            <!-- Stage 1: Cleared -->
+            <a href="#stage-1" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <div class="w-10 h-10 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">1. Mossfang Trail</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant text-balance" data-design-text-token="body-sm">Normal Monsters · Jade Shards</p>
+                </div>
+              </div>
+              <span class="font-label text-label-sm text-light-primary shrink-0" data-design-text-token="label-sm">Cleared</span>
+            </a>
+
+            <!-- Stage 2: Active -->
+            <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="rounded-lg bg-light-surface-container-lowest border-2 border-light-primary p-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <div class="w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">2. Sunken Aqueduct</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant text-balance" data-design-text-token="body-sm">4 Monster Waves · Rune Core</p>
+                </div>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-md bg-light-primary text-light-on-primary font-label text-label-sm shrink-0 whitespace-nowrap" data-design-text-token="label-sm">Enter Stage</span>
+            </div>
+
+            <!-- Stage 3: Locked -->
+            <div aria-disabled="true" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="rounded-lg bg-light-surface-container border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm opacity-70">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <div class="w-10 h-10 rounded-full bg-light-surface-container-highest text-light-on-surface-variant flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">3. Canopy Altar</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant text-balance" data-design-text-token="body-sm">Elite Ambush · Rare Chest</p>
+                </div>
+              </div>
+              <span class="font-mono text-label-sm text-light-on-surface-variant shrink-0 tabular-nums" data-design-text-token="label-sm">Stage 2 Req</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB PANEL 2: CO-OP PARTY & GUILD -->
+      <div role="tabpanel" id="panel-coop" aria-labelledby="tab-coop" tabindex="0" hidden class="mode-panel flex flex-col gap-section">
+        <section aria-label="Party and Guild" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Active Party</h2>
+            <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">3/4 Ready</span>
+          </div>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full rounded-lg bg-light-surface-container-lowest border border-b-2 border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Silver Peak Guild</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Emerald Canopy · Boss Raid Queue</p>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm" data-design-text-token="label-sm">Open</span>
+            </header>
+
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Team up with Telegram friends to clear Elite Monster waves and share mythic boss loot.
+            </p>
+
+            <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-11 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-b-2 border-light-outline-variant hover:bg-light-surface-container-low">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Invite Link</span>
+              </button>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-11 rounded-md bg-light-primary text-light-on-primary border border-b-2 border-light-primary-container hover:bg-light-primary-container">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Form Party</span>
+              </button>
+            </footer>
+          </article>
+        </section>
+      </div>
+
+      <!-- TAB PANEL 3: PVP DUEL ARENA -->
+      <div role="tabpanel" id="panel-duel" aria-labelledby="tab-duel" tabindex="0" hidden class="mode-panel flex flex-col gap-section">
+        <section aria-label="1v1 Duel Arena" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Duel Arena</h2>
+            <span class="font-mono text-mono-md text-light-secondary tabular-nums" data-design-text-token="mono-md">Gold II · 1,640</span>
+          </div>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full rounded-lg bg-light-surface-container-lowest border border-b-2 border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+            <header class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">1v1 Ranked Duel</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Real-time 3D combat · 90s rounds</p>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Challenge live Telegram players in Emerald Canopy to win Arena Crests and rare weapon chests.
+            </p>
+            <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+              <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">Win: +28 Pts</span>
+              <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-11 rounded-md bg-light-primary text-light-on-primary border border-b-2 border-light-primary-container hover:bg-light-primary-container">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">swords</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Start Duel</span>
+              </button>
+            </footer>
+          </article>
+        </section>
+      </div>
+
+    </main>
+
+    <!-- Persistent Telegram Mini App Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-20 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-md py-gutter-sm grid grid-cols-4 gap-gutter-xs">
+      <a href="#worlds" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md bg-light-surface-variant text-light-primary">
+        <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">public</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Worlds</span>
+      </a>
+      <a href="#party" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Party</span>
+      </a>
+      <a href="#loot" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">backpack</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Loot</span>
+      </a>
+      <a href="#hero" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Hero</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.mode-tab');
+      var panels = document.querySelectorAll('.mode-panel');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var targetId = tab.getAttribute('aria-controls');
+          tabs.forEach(function (t) {
+            var isSelected = t === tab;
+            t.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            t.setAttribute('tabindex', isSelected ? '0' : '-1');
+            if (isSelected) {
+              t.classList.add('bg-light-surface-container-lowest', 'text-light-primary', 'border', 'border-light-outline-variant');
+              t.classList.remove('text-light-on-surface-variant');
+            } else {
+              t.classList.remove('bg-light-surface-container-lowest', 'text-light-primary', 'border', 'border-light-outline-variant');
+              t.classList.add('text-light-on-surface-variant');
+            }
+          });
+          panels.forEach(function (panel) {
+            if (panel.id === targetId) {
+              panel.removeAttribute('hidden');
+            } else {
+              panel.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+
+      var worldCards = document.querySelectorAll('.world-card');
+      worldCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          worldCards.forEach(function (c) {
+            c.classList.remove('border-2', 'border-light-primary');
+            c.classList.add('border', 'border-b-2', 'border-light-outline-variant');
+          });
+          card.classList.remove('border', 'border-b-2', 'border-light-outline-variant');
+          card.classList.add('border-2', 'border-light-primary');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
