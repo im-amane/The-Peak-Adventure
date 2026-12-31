@@ -2,6 +2,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Peak Adventure</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 32 32&#39;%3E%3Crect width=&#39;32&#39; height=&#39;32&#39; rx=&#39;6&#39; fill=&#39;%23070E1D&#39;/%3E%3Cpolygon points=&#39;16,4 28,26 4,26&#39; fill=&#39;%230EA5E9&#39;/%3E%3Cpolygon points=&#39;16,4 21,14 11,14&#39; fill=&#39;%23DCE2F7&#39;/%3E%3C/svg%3E">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -321,17 +322,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- SCREEN-EDGE DANGER VIGNETTE (Low HP Thriller Effect) -->
       <div id="danger-vignette" hidden class="pointer-events-none absolute inset-0 border-[10px] border-dark-secondary-container/70 shadow-[inset_0_0_60px_rgba(204,0,60,0.65)]"></div>
 
-      <!-- STORY & EXPLORATION DISCOVERY TOAST (Top-Center, zero overlap with dialogue or joystick) -->
-      <div id="discovery-toast" hidden class="pointer-events-none absolute top-[62px] left-1/2 -translate-x-1/2 z-30 px-4 py-1 rounded-full bg-dark-surface-container-lowest/95 border border-dark-tertiary flex items-center gap-2 shadow-lg whitespace-nowrap">
-        <span class="material-symbols-outlined text-[17px] text-dark-tertiary" aria-hidden="true">explore</span>
-        <span id="discovery-toast-text" class="font-body font-medium text-[13px] text-dark-on-surface">Discovered Hidden Sakura Cave!</span>
-      </div>
-
       <!-- MIDDLE HUD: Slim Quest Tracker (Left) + Free 360° Camera & Zoom Pod (Right Edge) -->
       <div class="flex items-center justify-between gap-4 my-auto">
-        <div id="quest-tracker" class="glitch-panel pointer-events-none w-48 rounded-md bg-dark-surface-container-lowest/92 border border-dark-tertiary/55 p-2 flex flex-col gap-1 shadow-lg">
+        <div id="quest-tracker" class="glitch-panel pointer-events-none w-52 rounded-md bg-dark-surface-container-lowest/92 border border-dark-tertiary/55 p-2 flex flex-col gap-1 shadow-lg">
           <div class="flex items-center justify-between border-b border-dark-outline-variant/80 pb-1">
-            <span class="glitch-title font-headline font-semibold text-[11px] text-dark-tertiary tracking-wider">CH.1 · CRYSTAL RUINS</span>
+            <span id="qt-chapter-title" class="glitch-title font-headline font-semibold text-[11px] text-dark-tertiary tracking-wider">CH.1 · CRYSTAL RUINS</span>
             <span id="qt-progress" class="font-mono font-semibold text-[11px] text-dark-primary tabular-nums">0/3</span>
           </div>
           <div id="qt-active-obj" class="px-1.5 py-0.5 rounded bg-dark-primary/15 border border-dark-primary/40 font-mono text-[10px] text-dark-primary truncate">
@@ -339,7 +334,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <div id="qt-step-1" class="flex items-center gap-1.5 font-body text-[12px] leading-snug text-dark-on-surface">
             <span class="material-symbols-outlined text-[14px] text-dark-tertiary shrink-0" aria-hidden="true">radio_button_unchecked</span>
-            <span>Talk to Elder Hana</span>
+            <span id="qt-step-1-label">Talk to Elder Hana</span>
           </div>
           <div id="qt-step-2" class="flex items-center gap-1.5 font-body text-[12px] leading-snug text-dark-on-surface-variant">
             <span class="material-symbols-outlined text-[14px] shrink-0" aria-hidden="true">radio_button_unchecked</span>
@@ -347,7 +342,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <div id="qt-step-3" class="flex items-center gap-1.5 font-body text-[12px] leading-snug text-dark-on-surface-variant">
             <span class="material-symbols-outlined text-[14px] shrink-0" aria-hidden="true">radio_button_unchecked</span>
-            <span>Defeat Wave &amp; Guardian</span>
+            <span id="qt-step-3-label">Defeat Wave &amp; Guardian</span>
           </div>
         </div>
 
@@ -362,7 +357,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button id="btn-zoom-out" type="button" aria-label="Zoom Out" class="w-9 h-9 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">zoom_out</span>
           </button>
-          <span class="font-mono text-[8px] text-dark-primary/90 tracking-wider leading-none">360°</span>
+          <span id="cam-angle-readout" class="font-mono text-[8px] text-dark-primary/90 tracking-wider leading-none tabular-nums">0°</span>
         </div>
       </div>
 
@@ -400,6 +395,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </div>
 
+    <!-- GLOBAL DISCOVERY / LOCKED TOAST (Visible on Start Screen, In-Game HUD & Modals) -->
+    <div id="discovery-toast" hidden class="pointer-events-none absolute top-[14px] left-1/2 -translate-x-1/2 z-[65] max-w-[680px] px-4 py-1.5 rounded-full bg-dark-surface-container-lowest/95 border border-dark-tertiary flex items-center gap-2 shadow-xl">
+      <span class="material-symbols-outlined text-[17px] text-dark-tertiary shrink-0" aria-hidden="true">explore</span>
+      <span id="discovery-toast-text" class="font-body font-medium text-[13px] text-dark-on-surface whitespace-normal">Discovered Hidden Sakura Cave!</span>
+    </div>
+
     <!-- FIRST-TIME PLAYER TUTORIAL HINT (Compact bottom-center, non-blocking) -->
     <div id="tutorial-hint" hidden class="pointer-events-none absolute inset-x-0 bottom-4 z-25 flex justify-center px-36">
       <div class="pointer-events-auto max-w-[420px] rounded-full bg-dark-surface-container-lowest/95 border border-dark-primary/70 px-4 py-1.5 flex items-center gap-3 shadow-xl">
@@ -411,18 +412,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </div>
 
-    <!-- ELDER HANA ANIME DIALOGUE BOX (Centered between Joystick and Combat Cluster, zero overlap) -->
+    <!-- NPC ANIME DIALOGUE BOX (Elder Hana / Scout Ren — full wrapped text, never truncated) -->
     <div id="elder-dialogue" hidden class="absolute inset-x-0 bottom-3 z-30 flex justify-center px-36 pointer-events-none">
-      <div class="pointer-events-auto w-full max-w-[540px] rounded-lg bg-dark-surface-container-lowest/95 border-2 border-dark-tertiary/80 p-3 flex items-center gap-3 shadow-2xl">
-        <div class="w-12 h-12 rounded-lg bg-dark-tertiary-container border-2 border-dark-tertiary flex items-center justify-center shrink-0">
-          <span class="font-display text-headline-md text-dark-on-tertiary-container">H</span>
+      <div class="pointer-events-auto w-full max-w-[560px] rounded-lg bg-dark-surface-container-lowest/95 border-2 border-dark-tertiary/80 p-3 flex items-center gap-3 shadow-2xl">
+        <div id="elder-dialogue-avatar-box" class="w-12 h-12 rounded-lg bg-dark-tertiary-container border-2 border-dark-tertiary flex items-center justify-center shrink-0">
+          <span id="elder-dialogue-avatar" class="font-display text-headline-md text-dark-on-tertiary-container">H</span>
         </div>
         <div class="flex-1 flex flex-col gap-0.5 min-w-0">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-mono font-semibold text-[11px] text-dark-tertiary tracking-wide">ELDER HANA · SAKURA PEAK</span>
+            <span id="elder-dialogue-speaker" class="font-mono font-semibold text-[11px] text-dark-tertiary tracking-wide">ELDER HANA · SAKURA PEAK</span>
             <span id="elder-dialogue-step" class="font-mono font-semibold text-[11px] text-dark-primary">1 / 2</span>
           </div>
-          <p id="elder-dialogue-text" class="font-body text-[14px] leading-snug text-dark-on-surface text-pretty min-h-[38px]"></p>
+          <p id="elder-dialogue-text" class="font-body text-[13px] leading-snug text-dark-on-surface whitespace-normal break-words"></p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="btn-elder-next" type="button" class="min-h-[40px] px-3.5 rounded-md bg-dark-primary text-dark-on-primary font-label font-semibold text-[13px] active:scale-95 transition-transform duration-state-change shadow">
@@ -457,6 +458,34 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             Play Again
           </button>
           <button id="btn-chapter-freeroam" type="button" class="min-h-[44px] rounded bg-dark-primary text-dark-on-primary font-label text-label-lg">
+            Free Roam
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAPTER 2 EMBERFALL RUINS VICTORY MODAL -->
+    <div id="modal-chapter2-victory" hidden class="absolute inset-0 z-40 bg-dark-surface/85 flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[460px] rounded-lg bg-dark-surface-container border-2 border-dark-secondary p-gutter-lg flex flex-col items-center gap-gutter-md text-center">
+        <div class="flex items-center gap-gutter-sm text-dark-tertiary">
+          <span class="material-symbols-outlined text-[34px]" aria-hidden="true">local_fire_department</span>
+          <span class="material-symbols-outlined text-[42px]" aria-hidden="true">workspace_premium</span>
+          <span class="material-symbols-outlined text-[34px]" aria-hidden="true">local_fire_department</span>
+        </div>
+        <h2 class="font-display text-headline-lg text-dark-on-surface tracking-wide">Chapter 2 Complete!</h2>
+        <p class="font-body text-body-md text-dark-on-surface-variant text-pretty">
+          You lit the three Ember Braziers and banished the Ember Wraith from Emberfall Ruins!
+        </p>
+        <div class="w-full rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex items-center justify-around font-mono text-label-sm">
+          <span class="text-dark-tertiary">+300 COINS</span>
+          <span class="text-dark-primary">+150 GEMS</span>
+          <span class="text-dark-secondary">EMBER CORE</span>
+        </div>
+        <div class="w-full grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+          <button id="btn-ch2-replay" type="button" class="min-h-[44px] rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-lg">
+            Replay Ch.2
+          </button>
+          <button id="btn-ch2-freeroam" type="button" class="min-h-[44px] rounded bg-dark-primary text-dark-on-primary font-label text-label-lg">
             Free Roam
           </button>
         </div>
@@ -811,6 +840,88 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </button>
         </div>
         <div class="grid grid-cols-5 gap-gutter-xs" id="level-grid"></div>
+        <div id="map-ch2-card" class="rounded bg-dark-surface-container-low border border-dark-secondary/60 p-3 flex items-center justify-between gap-3">
+          <div class="flex flex-col min-w-0">
+            <span id="map-ch2-title" class="font-headline text-label-md text-dark-secondary">Ch. 2 · Emberfall Ruins</span>
+            <span id="map-ch2-desc" class="font-body text-[12px] text-dark-on-surface-variant whitespace-normal">Complete Chapter 1 (Crystal Ruins) to unlock Emberfall Ruins.</span>
+          </div>
+          <button id="btn-map-ch2-go" type="button" class="px-3 py-1.5 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm shrink-0">
+            Locked
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GUILD HALL MODAL (Unlocks LV 8, Local Single-Player Guild & Quest Board) -->
+    <div id="modal-guild" hidden class="absolute inset-0 z-40 bg-dark-surface/85 flex items-center justify-center p-4">
+      <div class="glitch-panel w-full max-w-[740px] max-h-[640px] rounded-lg bg-dark-surface-container border border-dark-secondary p-4 flex flex-col gap-3 shadow-2xl overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-2">
+          <div class="flex items-center gap-2 text-dark-secondary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">castle</span>
+            <div class="flex flex-col">
+              <h2 class="glitch-title font-headline text-title-lg text-dark-on-surface">Guild Hall (Local)</h2>
+              <span class="font-mono text-[10px] text-dark-on-surface-variant">LV 8 FINALE · SINGLE-PLAYER GUILD ROSTER &amp; QUEST BOARD</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="guild-coins-pill" class="px-2.5 py-1 rounded-full bg-dark-surface-container-high border border-dark-tertiary/60 font-mono text-[11px] text-dark-tertiary tabular-nums">0 GUILD COINS</span>
+            <button type="button" data-close="modal-guild" id="btn-guild-close" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- View A: Create or Join Guild -->
+        <div id="guild-join-view" class="grid grid-cols-2 gap-3">
+          <div class="rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-3 flex flex-col gap-2.5">
+            <span class="font-mono text-[11px] text-dark-primary tracking-wider">CREATE YOUR GUILD</span>
+            <input id="guild-create-name" type="text" maxlength="20" placeholder="Enter guild name..." class="w-full rounded bg-dark-surface-container border border-dark-outline-variant px-3 py-1.5 font-body text-[13px] text-dark-on-surface focus:border-dark-primary focus:outline-none">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[10px] text-dark-on-surface-variant">BANNER COLOR</span>
+              <div id="guild-color-picks" class="flex items-center gap-1.5"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[10px] text-dark-on-surface-variant">EMBLEM</span>
+              <div id="guild-symbol-picks" class="flex items-center gap-1.5"></div>
+            </div>
+            <button id="btn-guild-create" type="button" class="mt-auto min-h-[38px] rounded bg-dark-primary text-dark-on-primary font-label font-semibold text-[13px]">Create Guild</button>
+          </div>
+
+          <div class="rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-3 flex flex-col gap-2">
+            <span class="font-mono text-[11px] text-dark-tertiary tracking-wider">OR JOIN A GUILD</span>
+            <div id="guild-preset-list" class="flex flex-col gap-2"></div>
+          </div>
+        </div>
+
+        <!-- View B: Active Guild Hall + Quest Board -->
+        <div id="guild-hall-view" hidden class="flex flex-col gap-3">
+          <div class="rounded-md bg-dark-surface-container-low border border-dark-primary/50 p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div id="guild-hall-banner" class="w-12 h-12 rounded-lg border-2 border-dark-tertiary flex items-center justify-center shrink-0">
+                <span id="guild-hall-symbol" class="material-symbols-outlined text-[26px] text-white" aria-hidden="true">shield</span>
+              </div>
+              <div class="flex flex-col">
+                <span id="guild-hall-name" class="font-headline text-title-md text-dark-on-surface">Crimson Vanguard</span>
+                <span id="guild-hall-stats" class="font-mono text-[11px] text-dark-primary tabular-nums">Guild LV 1 · 0 Contribution</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-guild-exchange" type="button" class="px-2.5 py-1.5 rounded bg-dark-tertiary-container text-dark-on-tertiary-container font-mono text-[10px] font-semibold">50 GC → +100 Coins &amp; +25 Gems</button>
+              <button id="btn-guild-leave" type="button" class="px-2.5 py-1.5 rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-mono text-[10px]">Leave</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-5 gap-3">
+            <div class="col-span-2 rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-2.5 flex flex-col gap-1.5">
+              <span class="font-mono text-[10px] text-dark-tertiary tracking-wider">MEMBER ROSTER (LOCAL)</span>
+              <div id="guild-roster-list" class="flex flex-col gap-1.5"></div>
+            </div>
+            <div class="col-span-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-2.5 flex flex-col gap-2">
+              <span class="font-mono text-[10px] text-dark-primary tracking-wider">GUILD QUEST BOARD (REPEATABLE)</span>
+              <div id="guild-quests-list" class="flex flex-col gap-2"></div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -2596,7 +2707,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
         var lvNow = getPlayerLv();
         if (lvNow >= 8 || lvNow >= reqLv) return true;
-        showDiscovery(label + ' unlocks at LV 0' + reqLv + '! Defeat monsters or finish quests for XP.');
+        showDiscovery('Reach LV ' + reqLv + ' to unlock ' + label + '!');
         return false;
       }
       function syncUnlockSystem() {
@@ -2657,15 +2768,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             b.addEventListener('click', function () {
               var id = b.getAttribute('data-start-menu');
               var req = parseInt(b.getAttribute('data-req-lv'), 10);
+              var lblEl = b.querySelector('.font-label');
+              var cleanLbl = lblEl ? lblEl.textContent.trim() : b.textContent.trim();
               playSfx('tap');
-              if (req > 0 && !isFeatureUnlocked(req, b.textContent.trim())) return;
+              if (req > 0 && !isFeatureUnlocked(req, cleanLbl)) return;
               if (id === 'play') { startBgm(); enterLiveWorld(selectedGameMode); }
-              else if (id === 'map') { document.getElementById('modal-map').removeAttribute('hidden'); }
+              else if (id === 'map') { if (typeof syncMapCh2Card === 'function') syncMapCh2Card(); document.getElementById('modal-map').removeAttribute('hidden'); }
               else if (id === 'bag') { if (typeof renderBag === 'function') renderBag(); document.getElementById('modal-bag').removeAttribute('hidden'); }
               else if (id === 'skills') { if (typeof renderSkills === 'function') renderSkills(); document.getElementById('modal-skills').removeAttribute('hidden'); }
               else if (id === 'pet') { if (typeof renderPets === 'function') renderPets(); document.getElementById('modal-pet').removeAttribute('hidden'); }
               else if (id === 'shop') { if (typeof renderShop === 'function') renderShop(); document.getElementById('modal-shop').removeAttribute('hidden'); }
-              else if (id === 'guild') { document.getElementById('modal-ruins').removeAttribute('hidden'); }
+              else if (id === 'guild') { if (typeof renderGuildModal === 'function') renderGuildModal(); document.getElementById('modal-guild').removeAttribute('hidden'); }
               else if (id === 'settings') { document.getElementById('modal-settings').removeAttribute('hidden'); }
               else if (id === 'help') { document.getElementById('modal-help').removeAttribute('hidden'); }
             });
@@ -2864,10 +2977,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         equippedPet = 'kitsune';
         unlockedPets = { kitsune: true, storm_drone: false, ember_pup: false };
         dailyClaimDate = '';
+        if (typeof guildState !== 'undefined') {
+          guildState = { joined: false, name: '', color: '#0ea5e9', symbol: 'shield', contrib: 0, guildCoins: 0, quests: { kills: 0, crystals: 0, braziers: 0 } };
+        }
         if (typeof applyGearLook === 'function') applyGearLook();
         if (typeof syncSkillSlotsHUD === 'function') syncSkillSlotsHUD();
         document.getElementById('modal-newgame-confirm').setAttribute('hidden', '');
         if (typeof resetCrystalRuinsChapter === 'function') resetCrystalRuinsChapter();
+        if (typeof resetEmberfallChapter === 'function') resetEmberfallChapter(true);
         syncCurrencyUI();
         syncUnlockSystem();
         var lvBadge = document.getElementById('hud-level-badge');
@@ -3111,6 +3228,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('btn-map').addEventListener('click', function () {
         if (!isFeatureUnlocked(3, 'World Map')) return;
         syncUnlockSystem();
+        if (typeof syncMapCh2Card === 'function') syncMapCh2Card();
         document.getElementById('modal-map').removeAttribute('hidden');
       });
       var btnBagHud = document.getElementById('btn-bag-hud');
@@ -3151,7 +3269,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         btnMenuGuild.addEventListener('click', function () {
           if (!isFeatureUnlocked(8, 'Guild Hall')) return;
           document.getElementById('modal-menu').setAttribute('hidden', '');
-          document.getElementById('modal-ruins').removeAttribute('hidden');
+          if (typeof renderGuildModal === 'function') renderGuildModal();
+          document.getElementById('modal-guild').removeAttribute('hidden');
         });
       }
       document.getElementById('btn-shop-hud').addEventListener('click', function () {
@@ -4323,6 +4442,60 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         slamState: 'idle', slamTimer: 90, orbTimer: 105, slamX: 1020, slamY: 400, slamR: 72
       };
 
+      // Chapter 2: Emberfall Ruins State
+      var emberQuest = {
+        talkedToRen: false,
+        braziersLit: 0,
+        wave: 0, // 0 = not started, 3 = boss, 4 = chest/done
+        bossDefeated: false,
+        chestSpawned: false,
+        chestOpened: false
+      };
+      var renNpc = { x: 1810, y: 395, dir: -1, phase: 0 };
+      var emberBraziers = [
+        { id: 0, name: 'West Brazier', x: 1990, y: 335, lit: false },
+        { id: 1, name: 'Center Brazier', x: 2190, y: 465, lit: false },
+        { id: 2, name: 'East Brazier', x: 2390, y: 345, lit: false }
+      ];
+      var emberBoss = {
+        active: false, name: 'Ember Wraith', x: 2290, y: 400, r: 24,
+        hp: 16, maxHp: 16, phase: 1, hitFlash: 0,
+        atkState: 'idle', atkTimer: 85, boltTimer: 95,
+        dashVx: 0, dashVy: 0, dashTimer: 0
+      };
+      function isChapter1Complete() {
+        return !!(ruinsQuest.bossDefeated || ruinsQuest.chestOpened);
+      }
+
+      // Local Single-Player Guild Hall State (Unlocks LV 8)
+      var guildState = {
+        joined: false,
+        name: '',
+        color: '#0ea5e9',
+        symbol: 'shield',
+        contrib: 0,
+        guildCoins: 0,
+        quests: { kills: 0, crystals: 0, braziers: 0 }
+      };
+      var guildPickColor = '#0ea5e9';
+      var guildPickSymbol = 'shield';
+      var GUILD_COLORS = ['#0ea5e9', '#e11d48', '#f59e0b', '#a855f7', '#10b981'];
+      var GUILD_SYMBOLS = ['shield', 'local_fire_department', 'eco', 'auto_awesome', 'swords'];
+      var PRESET_GUILDS = [
+        { name: 'Crimson Vanguard', color: '#e11d48', symbol: 'local_fire_department', desc: 'Frontline boss hunters · Peak Brigade' },
+        { name: 'Sakura Sentinels', color: '#ec4899', symbol: 'eco', desc: 'Guardians of the Eastern Shrine' },
+        { name: 'Astral Wardens', color: '#0ea5e9', symbol: 'auto_awesome', desc: 'Crystal & Ruins relic seekers' }
+      ];
+      var GUILD_QUEST_DEFS = [
+        { id: 'kills', title: 'Hunt 5 Monsters', target: 5, gc: 40, contrib: 25 },
+        { id: 'crystals', title: 'Collect 3 Crystals / Chests', target: 3, gc: 50, contrib: 30 },
+        { id: 'braziers', title: 'Light 3 Braziers / Clear Waves', target: 3, gc: 60, contrib: 40 }
+      ];
+      function trackGuildProgress(type, amt) {
+        if (!guildState.joined || !guildState.quests || typeof guildState.quests[type] !== 'number') return;
+        guildState.quests[type] += (amt || 1);
+      }
+
       var SAVE_KEY = 'peakAdventureSave_v1';
       function syncCurrencyUI() {
         var cc = document.getElementById('hud-coins-count');
@@ -4350,6 +4523,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             heroLook: heroLook,
             ruinsQuest: ruinsQuest,
             crystals: ruinsCrystals.map(function (c) { return c.collected; }),
+            emberQuest: emberQuest,
+            braziers: emberBraziers.map(function (b) { return b.lit; }),
+            guildState: guildState,
             screenShakeEnabled: screenShakeEnabled,
             bgmEnabled: bgmEnabled,
             sfxEnabled: sfxEnabled,
@@ -4433,6 +4609,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (Array.isArray(data.crystals)) {
             ruinsCrystals.forEach(function (c, i) { c.collected = !!data.crystals[i]; });
             ruinsQuest.crystalsCollected = ruinsCrystals.filter(function (c) { return c.collected; }).length;
+          }
+          if (data.emberQuest) {
+            Object.assign(emberQuest, data.emberQuest);
+            if (emberQuest.wave === 3 && !emberQuest.bossDefeated) spawnEmberWraithBoss();
+          }
+          if (Array.isArray(data.braziers)) {
+            emberBraziers.forEach(function (b, i) { b.lit = !!data.braziers[i]; });
+            emberQuest.braziersLit = emberBraziers.filter(function (b) { return b.lit; }).length;
+          }
+          if (data.guildState) {
+            Object.assign(guildState, data.guildState);
+            if (!guildState.quests) guildState.quests = { kills: 0, crystals: 0, braziers: 0 };
           }
         } catch (e) {}
       }
@@ -4529,6 +4717,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (ruinsQuest.chestSpawned && !ruinsQuest.chestOpened) {
           return { x: 980, y: 405, label: 'REWARD CHEST', desc: 'Open Reward Chest', color: '#fbbf24' };
         }
+        // Chapter 2: Emberfall Ruins objectives once Chapter 1 is complete
+        if (isChapter1Complete()) {
+          if (!emberQuest.talkedToRen) {
+            return { x: renNpc.x, y: renNpc.y, label: 'SCOUT REN', desc: 'Talk to Scout Ren at Gate', color: '#fb923c' };
+          }
+          if (emberQuest.braziersLit < 3) {
+            var nearB = null, bestBD = 1e9;
+            emberBraziers.forEach(function (bz) {
+              if (!bz.lit) {
+                var d = Math.hypot(bz.x - player.x, bz.y - player.y);
+                if (d < bestBD) { bestBD = d; nearB = bz; }
+              }
+            });
+            if (nearB) {
+              return { x: nearB.x, y: nearB.y, label: nearB.name.toUpperCase(), desc: 'Light ' + nearB.name, color: '#f97316' };
+            }
+          }
+          if (emberBoss.active) {
+            return { x: emberBoss.x, y: emberBoss.y, label: 'EMBER WRAITH', desc: 'Defeat Ember Wraith', color: '#ef4444' };
+          }
+          if (emberQuest.chestSpawned && !emberQuest.chestOpened) {
+            return { x: 2290, y: 405, label: 'EMBER CHEST', desc: 'Open Ember Chest', color: '#fbbf24' };
+          }
+        }
         return null;
       }
 
@@ -4540,7 +4752,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var qtObj = document.getElementById('qt-active-obj');
         if (!obj) {
           if (pill) pill.hidden = true;
-          if (qtObj) qtObj.textContent = 'OBJ: Chapter 1 Complete!';
+          if (qtObj) qtObj.textContent = emberQuest.chestOpened ? 'OBJ: All Chapters Clear!' : 'OBJ: Chapter 1 Complete!';
           return;
         }
         if (pill) pill.hidden = false;
@@ -4556,53 +4768,97 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       function updateQuestTracker() {
-        var doneCount = (ruinsQuest.talkedToElder ? 1 : 0) + (ruinsQuest.crystalsCollected >= 3 ? 1 : 0) + (ruinsQuest.bossDefeated ? 1 : 0);
-        var qp = document.getElementById('qt-progress');
-        if (qp) qp.textContent = doneCount + '/3';
+        var inCh2 = isChapter1Complete() && (!ruinsQuest.chestSpawned || ruinsQuest.chestOpened);
+        var titleEl = document.getElementById('qt-chapter-title');
         var s1 = document.getElementById('qt-step-1');
         var s2 = document.getElementById('qt-step-2');
         var s3 = document.getElementById('qt-step-3');
+        var s1Lbl = document.getElementById('qt-step-1-label');
         var cl = document.getElementById('qt-crystals-label');
-        if (cl) cl.textContent = 'Collect 3 Crystals (' + ruinsQuest.crystalsCollected + '/3)';
-        if (s1) {
-          s1.querySelector('.material-symbols-outlined').textContent = ruinsQuest.talkedToElder ? 'check_circle' : 'radio_button_unchecked';
-          s1.className = 'flex items-center gap-1.5 font-body text-[12px] ' + (ruinsQuest.talkedToElder ? 'text-dark-primary line-through opacity-75' : 'text-dark-on-surface');
+        var s3Lbl = document.getElementById('qt-step-3-label');
+        var qp = document.getElementById('qt-progress');
+
+        if (inCh2) {
+          var done2 = (emberQuest.talkedToRen ? 1 : 0) + (emberQuest.braziersLit >= 3 ? 1 : 0) + (emberQuest.bossDefeated ? 1 : 0);
+          if (titleEl) { titleEl.textContent = 'CH.2 · EMBERFALL RUINS'; titleEl.className = 'font-mono font-bold text-[10px] text-dark-secondary tracking-wider'; }
+          if (qp) qp.textContent = done2 + '/3';
+          if (s1Lbl) s1Lbl.textContent = 'Talk to Scout Ren';
+          if (cl) cl.textContent = 'Light 3 Ember Braziers (' + emberQuest.braziersLit + '/3)';
+          if (s3Lbl) s3Lbl.textContent = 'Defeat Ember Wraith';
+          if (s1) {
+            s1.querySelector('.material-symbols-outlined').textContent = emberQuest.talkedToRen ? 'check_circle' : 'radio_button_unchecked';
+            s1.className = 'flex items-center gap-1.5 font-body text-[12px] ' + (emberQuest.talkedToRen ? 'text-dark-primary line-through opacity-75' : 'text-dark-on-surface');
+          }
+          if (s2) {
+            var bzDone = emberQuest.braziersLit >= 3;
+            s2.querySelector('.material-symbols-outlined').textContent = bzDone ? 'check_circle' : 'radio_button_unchecked';
+            s2.className = 'flex items-center gap-1.5 font-body text-[12px] ' + (bzDone ? 'text-dark-primary line-through opacity-75' : (emberQuest.talkedToRen ? 'text-dark-on-surface' : 'text-dark-on-surface-variant'));
+          }
+          if (s3) {
+            s3.querySelector('.material-symbols-outlined').textContent = emberQuest.bossDefeated ? 'check_circle' : 'radio_button_unchecked';
+            s3.className = 'flex items-center gap-1.5 font-body text-[12px] ' + (emberQuest.bossDefeated ? 'text-dark-primary line-through opacity-75' : (emberQuest.braziersLit >= 3 ? 'text-dark-tertiary' : 'text-dark-on-surface-variant'));
+          }
+        } else {
+          var doneCount = (ruinsQuest.talkedToElder ? 1 : 0) + (ruinsQuest.crystalsCollected >= 3 ? 1 : 0) + (ruinsQuest.bossDefeated ? 1 : 0);
+          if (titleEl) { titleEl.textContent = 'CH.1 · CRYSTAL RUINS'; titleEl.className = 'font-mono font-bold text-[10px] text-dark-tertiary tracking-wider'; }
+          if (qp) qp.textContent = doneCount + '/3';
+          if (s1Lbl) s1Lbl.textContent = 'Talk to Elder Hana';
+          if (cl) cl.textContent = 'Collect 3 Crystals (' + ruinsQuest.crystalsCollected + '/3)';
+          if (s3Lbl) s3Lbl.textContent = 'Defeat Shadow Guardian';
+          if (s1) {
+            s1.querySelector('.material-symbols-outlined').textContent = ruinsQuest.talkedToElder ? 'check_circle' : 'radio_button_unchecked';
+            s1.className = 'flex items-center gap-1.5 font-body text-[12px] ' + (ruinsQuest.talkedToElder ? 'text-dark-primary line-through opacity-75' : 'text-dark-on-surface');
+          }
+          if (s2) {
+            var q2Done = ruinsQuest.crystalsCollected >= 3;
+            s2.querySelector('.material-symbols-outlined').textContent = q2Done ? 'check_circle' : 'radio_button_unchecked';
+            s2.className = 'flex items-center gap-1.5 font-body text-[12px] ' + (q2Done ? 'text-dark-primary line-through opacity-75' : (ruinsQuest.talkedToElder ? 'text-dark-on-surface' : 'text-dark-on-surface-variant'));
+          }
+          if (s3) {
+            s3.querySelector('.material-symbols-outlined').textContent = ruinsQuest.bossDefeated ? 'check_circle' : 'radio_button_unchecked';
+            s3.className = 'flex items-center gap-1.5 font-body text-[12px] ' + (ruinsQuest.bossDefeated ? 'text-dark-primary line-through opacity-75' : (ruinsQuest.crystalsCollected >= 3 ? 'text-dark-tertiary' : 'text-dark-on-surface-variant'));
+          }
         }
-        if (s2) {
-          var q2Done = ruinsQuest.crystalsCollected >= 3;
-          s2.querySelector('.material-symbols-outlined').textContent = q2Done ? 'check_circle' : 'radio_button_unchecked';
-          s2.className = 'flex items-center gap-1.5 font-body text-[12px] ' + (q2Done ? 'text-dark-primary line-through opacity-75' : (ruinsQuest.talkedToElder ? 'text-dark-on-surface' : 'text-dark-on-surface-variant'));
-        }
-        if (s3) {
-          s3.querySelector('.material-symbols-outlined').textContent = ruinsQuest.bossDefeated ? 'check_circle' : 'radio_button_unchecked';
-          s3.className = 'flex items-center gap-1.5 font-body text-[12px] ' + (ruinsQuest.bossDefeated ? 'text-dark-primary line-through opacity-75' : (ruinsQuest.crystalsCollected >= 3 ? 'text-dark-tertiary' : 'text-dark-on-surface-variant'));
-        }
+        if (typeof syncMapCh2Card === 'function') syncMapCh2Card();
         updateObjectiveArrowHud();
       }
 
-      // Elder Hana Anime Typewriter Dialogue
+      // Elder Hana & Scout Ren Anime Typewriter Dialogue
       var elderLines = [
         'A Red Moon has risen over the Crystal Ruins! Shadow monsters are awakening in the mist.',
         'Head east across the bridge, gather the Fire, Water, and Storm Crystals, and defeat the Shadow Guardian!'
       ];
+      var renLines = [
+        'You broke the Crystal Ruins seal! Beyond this gate lie the Emberfall Ruins — scorched by the Ember Wraith.',
+        'Light all 3 Ember Braziers scattered through the ruins to draw out the Ember Wraith and claim its treasure!'
+      ];
+      var activeDialogLines = elderLines;
+      var dialogueMode = 'elder';
       var elderIdx = 0;
       var elderTypeTimer = null;
       var elderDialogOpen = false;
-      function openElderDialogue() {
+      function openNpcDialogue(mode) {
         if (elderDialogOpen || !startScreen.hasAttribute('hidden') || !loadingScreen.hasAttribute('hidden') || isPaused) return;
+        dialogueMode = mode || 'elder';
+        activeDialogLines = dialogueMode === 'ren' ? renLines : elderLines;
+        var spk = document.getElementById('elder-dialogue-speaker');
+        var ava = document.getElementById('elder-dialogue-avatar');
+        if (spk) spk.textContent = dialogueMode === 'ren' ? 'SCOUT REN' : 'ELDER HANA';
+        if (ava) ava.textContent = dialogueMode === 'ren' ? 'local_fire_department' : 'face_3';
         elderDialogOpen = true;
         elderIdx = 0;
         document.getElementById('elder-dialogue').hidden = false;
         updateTutorialUI();
-        typeElderLine(elderLines[0]);
+        typeElderLine(activeDialogLines[0]);
       }
+      function openElderDialogue() { openNpcDialogue('elder'); }
       function typeElderLine(line) {
         clearInterval(elderTypeTimer);
         var el = document.getElementById('elder-dialogue-text');
         var step = document.getElementById('elder-dialogue-step');
         var btn = document.getElementById('btn-elder-next');
-        if (step) step.textContent = (elderIdx + 1) + ' / ' + elderLines.length;
-        if (btn) btn.textContent = elderIdx === elderLines.length - 1 ? 'Accept Quest' : 'Next';
+        if (step) step.textContent = (elderIdx + 1) + ' / ' + activeDialogLines.length;
+        if (btn) btn.textContent = elderIdx === activeDialogLines.length - 1 ? 'Accept Quest' : 'Next';
         var i = 0;
         el.textContent = '';
         elderTypeTimer = setInterval(function () {
@@ -4615,21 +4871,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         clearInterval(elderTypeTimer);
         elderDialogOpen = false;
         document.getElementById('elder-dialogue').hidden = true;
-        if (!ruinsQuest.talkedToElder) {
-          ruinsQuest.talkedToElder = true;
-          registerComboAndXp(50, 50);
-          updateQuestTracker();
-          saveGameProgress();
-          showDiscovery('Quest 1 Complete (+50 XP, +50 Coins)! Follow the arrow to 3 Crystals!');
+        if (dialogueMode === 'ren') {
+          if (!emberQuest.talkedToRen) {
+            emberQuest.talkedToRen = true;
+            registerComboAndXp(60, 60);
+            updateQuestTracker();
+            saveGameProgress();
+            showDiscovery('Scout Ren Briefed (+60 XP, +60 Coins)! Light the 3 Ember Braziers!');
+          }
+        } else {
+          if (!ruinsQuest.talkedToElder) {
+            ruinsQuest.talkedToElder = true;
+            registerComboAndXp(50, 50);
+            updateQuestTracker();
+            saveGameProgress();
+            showDiscovery('Quest 1 Complete (+50 XP, +50 Coins)! Follow the arrow to 3 Crystals!');
+          }
+          advanceTutorial(2);
+          updateTutorialUI();
         }
-        advanceTutorial(2);
-        updateTutorialUI();
       }
       document.getElementById('btn-elder-next').addEventListener('click', function () {
         clearInterval(elderTypeTimer);
-        if (elderIdx < elderLines.length - 1) {
+        if (elderIdx < activeDialogLines.length - 1) {
           elderIdx++;
-          typeElderLine(elderLines[elderIdx]);
+          typeElderLine(activeDialogLines[elderIdx]);
         } else {
           finishElderDialogue();
         }
@@ -4665,10 +4931,35 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var bar = document.getElementById('ruins-boss-bar');
         var fill = document.getElementById('ruins-boss-hp-fill');
         var ph = document.getElementById('ruins-boss-phase');
+        var bn = document.getElementById('ruins-boss-name');
+        if (bn) bn.textContent = 'SHADOW GUARDIAN';
         if (bar) bar.hidden = false;
         if (fill) fill.style.width = '100%';
         if (ph) ph.textContent = 'PHASE 1';
         showThrillerBanner('Shadow Guardian Awakens!');
+      }
+
+      function spawnEmberWraithBoss() {
+        emberQuest.wave = 3;
+        emberBoss.active = true;
+        emberBoss.x = 2290;
+        emberBoss.y = 400;
+        emberBoss.hp = emberBoss.maxHp;
+        emberBoss.phase = 1;
+        emberBoss.atkState = 'idle';
+        emberBoss.atkTimer = 80;
+        emberBoss.boltTimer = 95;
+        emberBoss.dashTimer = 0;
+        bossProjectiles = [];
+        var bar = document.getElementById('ruins-boss-bar');
+        var fill = document.getElementById('ruins-boss-hp-fill');
+        var ph = document.getElementById('ruins-boss-phase');
+        var bn = document.getElementById('ruins-boss-name');
+        if (bn) bn.textContent = 'EMBER WRAITH';
+        if (bar) bar.hidden = false;
+        if (fill) fill.style.width = '100%';
+        if (ph) ph.textContent = 'PHASE 1';
+        showThrillerBanner('Ember Wraith Awakens!');
       }
 
       function resetCrystalRuinsChapter() {
@@ -4696,10 +4987,229 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         saveGameProgress();
         showDiscovery('Chapter 1 Reset — Talk to Elder Hana to begin!');
       }
+      function resetEmberfallChapter(silent) {
+        emberQuest.talkedToRen = false;
+        emberQuest.braziersLit = 0;
+        emberQuest.wave = 0;
+        emberQuest.bossDefeated = false;
+        emberQuest.chestSpawned = false;
+        emberQuest.chestOpened = false;
+        emberBraziers.forEach(function (b) { b.lit = false; });
+        emberBoss.active = false;
+        if (!shadowBoss.active) bossProjectiles = [];
+        document.getElementById('modal-chapter2-victory').hidden = true;
+        if (!silent) {
+          player.x = 1720; player.y = 400;
+          document.getElementById('ruins-boss-bar').hidden = true;
+          updateQuestTracker();
+          saveGameProgress();
+          showDiscovery('Chapter 2 Reset — Talk to Scout Ren at the Emberfall Gate!');
+        }
+      }
       document.getElementById('btn-chapter-replay').addEventListener('click', resetCrystalRuinsChapter);
       document.getElementById('btn-chapter-freeroam').addEventListener('click', function () {
         document.getElementById('modal-chapter-victory').hidden = true;
+        updateQuestTracker();
       });
+      var btnCh2Replay = document.getElementById('btn-ch2-replay');
+      if (btnCh2Replay) btnCh2Replay.addEventListener('click', function () { resetEmberfallChapter(false); });
+      var btnCh2Free = document.getElementById('btn-ch2-freeroam');
+      if (btnCh2Free) btnCh2Free.addEventListener('click', function () {
+        document.getElementById('modal-chapter2-victory').hidden = true;
+        updateQuestTracker();
+      });
+
+      function syncMapCh2Card() {
+        var open = isChapter1Complete();
+        var desc = document.getElementById('map-ch2-desc');
+        var btn = document.getElementById('btn-map-ch2-go');
+        if (desc) {
+          desc.textContent = open
+            ? (emberQuest.chestOpened ? 'Cleared! Replay or explore Emberfall Ruins.' : 'Unlocked! Travel to the Emberfall Gate and talk to Scout Ren.')
+            : 'Complete Chapter 1 (Crystal Ruins) to unlock Emberfall Ruins.';
+        }
+        if (btn) {
+          btn.textContent = open ? 'Travel to Gate' : 'Locked';
+          btn.className = open
+            ? 'px-3 py-1.5 rounded-sm bg-dark-secondary text-dark-on-secondary font-label font-semibold text-label-sm shrink-0'
+            : 'px-3 py-1.5 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm shrink-0';
+        }
+      }
+      var btnMapCh2Go = document.getElementById('btn-map-ch2-go');
+      if (btnMapCh2Go) {
+        btnMapCh2Go.addEventListener('click', function () {
+          playSfx('tap');
+          if (!isChapter1Complete()) {
+            showDiscovery('Complete Chapter 1 (Crystal Ruins) to unlock Emberfall Ruins!');
+            return;
+          }
+          document.getElementById('modal-map').setAttribute('hidden', '');
+          if (!startScreen.hasAttribute('hidden')) {
+            startBgm();
+            enterLiveWorld(selectedGameMode);
+          }
+          player.x = 1720; player.y = 400;
+          showDiscovery('Arrived at Emberfall Ruins Gate! Speak with Scout Ren.');
+        });
+      }
+
+      // Local Guild Hall UI & Quest Board
+      function renderGuildModal() {
+        var gcPill = document.getElementById('guild-coins-pill');
+        var joinView = document.getElementById('guild-join-view');
+        var hallView = document.getElementById('guild-hall-view');
+        if (gcPill) gcPill.textContent = guildState.guildCoins + ' GUILD COINS';
+        if (!guildState.joined) {
+          if (joinView) joinView.hidden = false;
+          if (hallView) hallView.hidden = true;
+          var colorWrap = document.getElementById('guild-color-picks');
+          if (colorWrap) {
+            colorWrap.innerHTML = GUILD_COLORS.map(function (c) {
+              return '<button type="button" data-gcol="' + c + '" class="w-6 h-6 rounded-full border-2 ' + (guildPickColor === c ? 'border-white scale-110' : 'border-transparent opacity-75') + '" style="background:' + c + '"></button>';
+            }).join('');
+            colorWrap.querySelectorAll('[data-gcol]').forEach(function (b) {
+              b.addEventListener('click', function () { guildPickColor = b.getAttribute('data-gcol'); playSfx('tap'); renderGuildModal(); });
+            });
+          }
+          var symWrap = document.getElementById('guild-symbol-picks');
+          if (symWrap) {
+            symWrap.innerHTML = GUILD_SYMBOLS.map(function (s) {
+              return '<button type="button" data-gsym="' + s + '" class="w-7 h-7 rounded border flex items-center justify-center ' + (guildPickSymbol === s ? 'bg-dark-primary text-dark-on-primary border-dark-primary' : 'bg-dark-surface-container border-dark-outline-variant text-dark-on-surface-variant') + '"><span class="material-symbols-outlined text-[16px]">' + s + '</span></button>';
+            }).join('');
+            symWrap.querySelectorAll('[data-gsym]').forEach(function (b) {
+              b.addEventListener('click', function () { guildPickSymbol = b.getAttribute('data-gsym'); playSfx('tap'); renderGuildModal(); });
+            });
+          }
+          var presetWrap = document.getElementById('guild-preset-list');
+          if (presetWrap) {
+            presetWrap.innerHTML = PRESET_GUILDS.map(function (pg, idx) {
+              return '<div class="rounded bg-dark-surface-container border border-dark-outline-variant p-2 flex items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-2 min-w-0">' +
+                  '<div class="w-8 h-8 rounded flex items-center justify-center shrink-0" style="background:' + pg.color + '"><span class="material-symbols-outlined text-[18px] text-white">' + pg.symbol + '</span></div>' +
+                  '<div class="flex flex-col min-w-0"><span class="font-headline text-[12px] text-dark-on-surface truncate">' + pg.name + '</span><span class="font-body text-[10px] text-dark-on-surface-variant truncate">' + pg.desc + '</span></div>' +
+                '</div>' +
+                '<button type="button" data-join-preset="' + idx + '" class="px-2.5 py-1 rounded bg-dark-primary text-dark-on-primary font-label text-[11px] font-semibold shrink-0">Join</button>' +
+              '</div>';
+            }).join('');
+            presetWrap.querySelectorAll('[data-join-preset]').forEach(function (b) {
+              b.addEventListener('click', function () {
+                var pg = PRESET_GUILDS[parseInt(b.getAttribute('data-join-preset'), 10)];
+                if (!pg) return;
+                playSfx('tap');
+                guildState.joined = true;
+                guildState.name = pg.name;
+                guildState.color = pg.color;
+                guildState.symbol = pg.symbol;
+                saveGameProgress();
+                renderGuildModal();
+                showDiscovery('Joined ' + pg.name + '!');
+              });
+            });
+          }
+        } else {
+          if (joinView) joinView.hidden = true;
+          if (hallView) hallView.hidden = false;
+          var banner = document.getElementById('guild-hall-banner');
+          var symEl = document.getElementById('guild-hall-symbol');
+          var nameEl = document.getElementById('guild-hall-name');
+          var statsEl = document.getElementById('guild-hall-stats');
+          var guildLv = 1 + Math.floor(guildState.contrib / 100);
+          if (banner) banner.style.background = guildState.color || '#0ea5e9';
+          if (symEl) symEl.textContent = guildState.symbol || 'shield';
+          if (nameEl) nameEl.textContent = guildState.name || 'Peak Brigade';
+          if (statsEl) statsEl.textContent = 'Guild LV ' + guildLv + ' · ' + guildState.contrib + ' Contribution';
+
+          var rosterEl = document.getElementById('guild-roster-list');
+          if (rosterEl) {
+            var members = [
+              { name: 'You (Commander)', role: 'LV ' + getPlayerLv(), contrib: guildState.contrib + ' pts' },
+              { name: 'Elder Hana', role: 'Sage', contrib: '240 pts' },
+              { name: 'Scout Ren', role: 'Vanguard', contrib: '185 pts' },
+              { name: 'Kitsune Aide', role: 'Mascot', contrib: '120 pts' }
+            ];
+            rosterEl.innerHTML = members.map(function (m) {
+              return '<div class="rounded bg-dark-surface-container px-2.5 py-1.5 flex items-center justify-between text-[11px]">' +
+                '<div class="flex flex-col"><span class="font-body text-dark-on-surface">' + m.name + '</span><span class="font-mono text-[9px] text-dark-on-surface-variant">' + m.role + '</span></div>' +
+                '<span class="font-mono text-[10px] text-dark-primary tabular-nums">' + m.contrib + '</span>' +
+              '</div>';
+            }).join('');
+          }
+
+          var qEl = document.getElementById('guild-quests-list');
+          if (qEl) {
+            qEl.innerHTML = GUILD_QUEST_DEFS.map(function (qd) {
+              var prog = Math.min(qd.target, guildState.quests[qd.id] || 0);
+              var ready = prog >= qd.target;
+              return '<div class="rounded bg-dark-surface-container border border-dark-outline-variant p-2 flex items-center justify-between gap-2">' +
+                '<div class="flex flex-col min-w-0">' +
+                  '<span class="font-headline text-[12px] text-dark-on-surface">' + qd.title + ' (' + prog + '/' + qd.target + ')</span>' +
+                  '<span class="font-mono text-[10px] text-dark-tertiary">Reward: +' + qd.gc + ' Guild Coins · +' + qd.contrib + ' Contrib</span>' +
+                '</div>' +
+                '<button type="button" data-gquest-claim="' + qd.id + '" ' + (ready ? '' : 'disabled') + ' class="px-2.5 py-1 rounded font-label text-[11px] font-semibold shrink-0 ' + (ready ? 'bg-dark-primary text-dark-on-primary' : 'bg-dark-surface-container-high text-dark-on-surface-variant opacity-50') + '">' + (ready ? 'Claim' : 'In Progress') + '</button>' +
+              '</div>';
+            }).join('');
+            qEl.querySelectorAll('[data-gquest-claim]').forEach(function (b) {
+              b.addEventListener('click', function () {
+                var qid = b.getAttribute('data-gquest-claim');
+                var qd = GUILD_QUEST_DEFS.find(function (x) { return x.id === qid; });
+                if (!qd || (guildState.quests[qid] || 0) < qd.target) return;
+                playSfx('crystal');
+                guildState.quests[qid] = 0;
+                guildState.guildCoins += qd.gc;
+                guildState.contrib += qd.contrib;
+                saveGameProgress();
+                renderGuildModal();
+                showDiscovery('Guild Quest Claimed: +' + qd.gc + ' Guild Coins!');
+              });
+            });
+          }
+        }
+      }
+      var btnGuildCreate = document.getElementById('btn-guild-create');
+      if (btnGuildCreate) {
+        btnGuildCreate.addEventListener('click', function () {
+          var inp = document.getElementById('guild-create-name');
+          var gName = inp ? inp.value.trim() : '';
+          if (!gName) gName = 'Peak Brigade';
+          playSfx('crystal');
+          guildState.joined = true;
+          guildState.name = gName;
+          guildState.color = guildPickColor;
+          guildState.symbol = guildPickSymbol;
+          saveGameProgress();
+          renderGuildModal();
+          showDiscovery('Created Guild: ' + gName + '!');
+        });
+      }
+      var btnGuildExchange = document.getElementById('btn-guild-exchange');
+      if (btnGuildExchange) {
+        btnGuildExchange.addEventListener('click', function () {
+          playSfx('tap');
+          if (guildState.guildCoins < 50) {
+            showDiscovery('Need 50 Guild Coins to exchange!');
+            return;
+          }
+          guildState.guildCoins -= 50;
+          coins += 100;
+          stars += 25;
+          syncCurrencyUI();
+          syncUnlockSystem();
+          saveGameProgress();
+          renderGuildModal();
+          showDiscovery('Treasury Exchange: +100 Coins & +25 Gems!');
+        });
+      }
+      var btnGuildLeave = document.getElementById('btn-guild-leave');
+      if (btnGuildLeave) {
+        btnGuildLeave.addEventListener('click', function () {
+          playSfx('tap');
+          guildState.joined = false;
+          saveGameProgress();
+          renderGuildModal();
+          showDiscovery('Left Guild.');
+        });
+      }
+
       updateQuestTracker();
 
       function spawnParticle(p) {
@@ -4897,13 +5407,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         castEquippedSkill(0);
       });
 
-      var WORLD_W = 1800;
+      var WORLD_W = 2600;
       var camX = 0;
+      var _lastGateToast = 0;
 
       function isBlocked(nx, ny) {
         if (nx < 30 || nx > WORLD_W - 30 || ny < 245 || ny > 575) return true;
         if (nx > 450 && nx < 540 && (ny < 365 || ny > 430)) return true;
         if (nx > 90 && nx < 220 && ny > 265 && ny < 345) return true;
+        if (!isChapter1Complete() && nx > 1740) {
+          var nowT = Date.now();
+          if (nowT - _lastGateToast > 2200) {
+            _lastGateToast = nowT;
+            showDiscovery('Complete Chapter 1 (Crystal Ruins) to unlock Emberfall Ruins!');
+          }
+          return true;
+        }
         return false;
       }
 
@@ -5126,6 +5645,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             advanceTutorial(4);
             if (!ruinsQuest.talkedToElder) ruinsQuest.talkedToElder = true;
             ruinsQuest.crystalsCollected++;
+            trackGuildProgress('crystals', 1);
             registerComboAndXp(40, 40);
             addFloatingText(cr.x, cr.y - 22, '+' + cr.name + '!', cr.glow);
             showDiscovery('Collected ' + cr.name + ' (' + ruinsQuest.crystalsCollected + '/3) · +40 XP, +40 Coins!');
@@ -5195,12 +5715,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 }
                 addFloatingText(sm.x, sm.y - 36, '+30 COINS', '#89CEFF');
                 registerComboAndXp(0, 30);
+                trackGuildProgress('kills', 1);
               }
             }
           });
           shadowWaveMonsters = shadowWaveMonsters.filter(function (sm) { return sm.hp > 0; });
           if (shadowWaveMonsters.length === 0) {
             registerComboAndXp(60, 60);
+            trackGuildProgress('braziers', 1);
             if (typeof addItemToBag === 'function') addItemToBag('hp_potion', 1, true);
             showDiscovery('Shadow Wave Cleared! +60 XP, +60 Coins, +1 Potion!');
             if (ruinsQuest.wave === 1) spawnShadowWave(2);
@@ -5312,17 +5834,151 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (ruinsQuest.chestSpawned && !ruinsQuest.chestOpened && Math.hypot(player.x - 980, player.y - 405) < 38) {
           ruinsQuest.chestOpened = true;
           stars += 120;
+          trackGuildProgress('crystals', 1);
           syncCurrencyUI();
+          updateQuestTracker();
           saveGameProgress();
           addFloatingText(980, 380, '+120 GEMS · CHAPTER CLEAR!', '#fbbf24');
-          showDiscovery('Quest Complete: Crystal Ruins Purified! +120 Gems!');
+          showDiscovery('Quest Complete: Crystal Ruins Purified! +120 Gems! Emberfall Gate Unlocked!');
           document.getElementById('modal-chapter-victory').hidden = false;
+        }
+
+        // Chapter 2: Emberfall Ruins (Scout Ren, 3 Braziers, Ember Wraith Boss, Ember Chest)
+        if (isChapter1Complete()) {
+          if (elderDialogOpen && dialogueMode === 'ren') {
+            renNpc.dir = player.x >= renNpc.x ? 1 : -1;
+          } else {
+            renNpc.phase += 0.08 * dt;
+          }
+          if (!emberQuest.talkedToRen && Math.hypot(player.x - renNpc.x, player.y - renNpc.y) < 46) {
+            openNpcDialogue('ren');
+          }
+
+          emberBraziers.forEach(function (bz) {
+            if (!bz.lit && Math.hypot(player.x - bz.x, player.y - bz.y) < 38) {
+              bz.lit = true;
+              emberQuest.braziersLit++;
+              if (!emberQuest.talkedToRen) emberQuest.talkedToRen = true;
+              playSfx('crystal');
+              trackGuildProgress('braziers', 1);
+              registerComboAndXp(45, 45);
+              addFloatingText(bz.x, bz.y - 24, bz.name + ' LIT!', '#fb923c');
+              showDiscovery('Lit ' + bz.name + ' (' + emberQuest.braziersLit + '/3) · +45 XP, +45 Coins!');
+              updateQuestTracker();
+              saveGameProgress();
+              for (var k = 0; k < (isLiteActive() ? 5 : 10); k++) {
+                spawnParticle({ x: bz.x, y: bz.y - 8, vx: (Math.random() - 0.5) * 4.5, vy: -Math.random() * 3.5, life: 22, type: 'plasma' });
+              }
+              if (emberQuest.braziersLit === 3 && emberQuest.wave === 0) {
+                spawnEmberWraithBoss();
+                updateQuestTracker();
+              }
+            }
+          });
+
+          if (emberBoss.active) {
+            if (emberBoss.hitFlash > 0) emberBoss.hitFlash--;
+            var edx = player.x - emberBoss.x, edy = player.y - emberBoss.y;
+            var ed = Math.hypot(edx, edy) || 1;
+            var eSpd = emberBoss.phase === 2 ? 2.05 : 1.35;
+
+            if (emberBoss.dashTimer > 0) {
+              emberBoss.dashTimer -= dt;
+              emberBoss.x = Math.max(1820, Math.min(2520, emberBoss.x + emberBoss.dashVx * dt));
+              emberBoss.y = Math.max(265, Math.min(555, emberBoss.y + emberBoss.dashVy * dt));
+              if (ed < 36) damagePlayer(emberBoss.phase === 2 ? 24 : 18, emberBoss.x, emberBoss.y);
+            } else {
+              if (ed > 44) {
+                emberBoss.x += (edx / ed) * eSpd * dt;
+                emberBoss.y += (edy / ed) * eSpd * dt;
+              }
+              emberBoss.atkTimer -= dt;
+              if (emberBoss.atkTimer <= 0) {
+                emberBoss.atkTimer = emberBoss.phase === 2 ? 75 : 105;
+                emberBoss.dashVx = (edx / ed) * (emberBoss.phase === 2 ? 7.2 : 5.4);
+                emberBoss.dashVy = (edy / ed) * (emberBoss.phase === 2 ? 7.2 : 5.4);
+                emberBoss.dashTimer = 16;
+                addFloatingText(emberBoss.x, emberBoss.y - 48, 'EMBER LUNGE!', '#f97316');
+              }
+            }
+
+            emberBoss.boltTimer -= dt;
+            if (emberBoss.boltTimer <= 0) {
+              emberBoss.boltTimer = emberBoss.phase === 2 ? 68 : 98;
+              var eBaseAng = Math.atan2(edy, edx);
+              var eSpread = emberBoss.phase === 2 ? [-0.4, -0.2, 0, 0.2, 0.4] : [-0.26, 0, 0.26];
+              var eBoltSpd = emberBoss.phase === 2 ? 4.6 : 3.6;
+              eSpread.forEach(function (off) {
+                bossProjectiles.push({
+                  x: emberBoss.x, y: emberBoss.y - 14,
+                  vx: Math.cos(eBaseAng + off) * eBoltSpd,
+                  vy: Math.sin(eBaseAng + off) * eBoltSpd,
+                  life: 130, color: '#f97316'
+                });
+              });
+            }
+
+            var eMelee = (player.attackTimer === 14 || player.skillBurst === 20) && ed < 78;
+            var eBullet = false;
+            bullets.forEach(function (b) {
+              if (b.life > 0 && Math.hypot(b.x - emberBoss.x, b.y - (emberBoss.y - 24)) < emberBoss.r + 16) { b.life = 0; eBullet = true; }
+            });
+            if (eMelee || eBullet) {
+              var eAtkMult = stNow.atk / 20;
+              var eDmg = (player.skillBurst === 20 ? 2 : 1) * eAtkMult;
+              var eDisp = Math.round((player.skillBurst === 20 ? 52 : 26) * eAtkMult);
+              emberBoss.hp = Math.max(0, emberBoss.hp - eDmg);
+              emberBoss.hitFlash = 8;
+              if (eMelee) hitStopTimer = 3;
+              addFloatingText(emberBoss.x, emberBoss.y - 44, player.skillBurst === 20 ? '-' + eDisp + ' CRIT!' : '-' + eDisp, '#fb923c');
+              registerComboAndXp(15);
+              var eFill = document.getElementById('ruins-boss-hp-fill');
+              if (eFill) eFill.style.width = Math.round((emberBoss.hp / emberBoss.maxHp) * 100) + '%';
+
+              if (emberBoss.phase === 1 && emberBoss.hp <= emberBoss.maxHp / 2 && emberBoss.hp > 0) {
+                emberBoss.phase = 2;
+                var ePh = document.getElementById('ruins-boss-phase');
+                if (ePh) ePh.textContent = 'INFERNO · PHASE 2';
+                showThrillerBanner('Ember Wraith Enraged!');
+                addFloatingText(emberBoss.x, emberBoss.y - 62, 'INFERNO PHASE 2!', '#ef4444');
+                if (screenShakeEnabled && !isLiteActive()) shakeTimer = 14;
+                hitStopTimer = 4;
+              }
+              if (emberBoss.hp <= 0) {
+                emberBoss.active = false;
+                bossProjectiles = [];
+                emberQuest.bossDefeated = true;
+                emberQuest.wave = 4;
+                emberQuest.chestSpawned = true;
+                document.getElementById('ruins-boss-bar').hidden = true;
+                trackGuildProgress('kills', 1);
+                updateQuestTracker();
+                registerComboAndXp(200, 300);
+                if (typeof addItemToBag === 'function') addItemToBag('mega_potion', 2, true);
+                saveGameProgress();
+                showDiscovery('Ember Wraith Defeated (+200 XP, +300 Coins, +2 Mega Potions)! Open the Ember Chest!');
+              }
+            }
+          }
+
+          if (emberQuest.chestSpawned && !emberQuest.chestOpened && Math.hypot(player.x - 2290, player.y - 405) < 40) {
+            emberQuest.chestOpened = true;
+            stars += 180;
+            trackGuildProgress('crystals', 1);
+            syncCurrencyUI();
+            updateQuestTracker();
+            saveGameProgress();
+            addFloatingText(2290, 380, '+180 GEMS · CH.2 CLEAR!', '#fbbf24');
+            showDiscovery('Chapter 2 Complete: Emberfall Ruins Cleared! +180 Gems!');
+            document.getElementById('modal-chapter2-victory').hidden = false;
+          }
         }
 
         // World Treasure Chests
         worldChests.forEach(function (ch) {
           if (!ch.opened && Math.hypot(player.x - ch.x, player.y - ch.y) < 30) {
             ch.opened = true;
+            trackGuildProgress('crystals', 1);
             registerComboAndXp(30, 35);
             addFloatingText(ch.x, ch.y - 20, '+35 COINS!', '#fbbf24');
             showDiscovery('Treasure Opened: ' + ch.reward);
@@ -5406,6 +6062,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 }
               }
               showDiscovery('Defeated ' + m.name + ' · +' + crys + ' Coins & +' + xp + ' XP!');
+              trackGuildProgress('kills', 1);
               completeStoryChapter(2);
             }
           }
@@ -5500,8 +6157,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       scene.add(ruinsLight);
 
       // PBR Textured Emerald Meadow Ground (Ghaas) & Packed Earth Trail
-      var ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 140), AM.pbrMat(0xffffff, 'grass'));
+      var ground = new THREE.Mesh(new THREE.PlaneGeometry(320, 140), AM.pbrMat(0xffffff, 'grass'));
       ground.rotation.x = -Math.PI / 2;
+      ground.position.x = 32;
       scene.add(ground);
 
       var meadowPath = new THREE.Mesh(new THREE.PlaneGeometry(144, 5.5), AM.pbrMat(0xffffff, 'path'));
@@ -5845,6 +6503,74 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return pm;
       });
 
+      // Chapter 2: Emberfall Ruins 3D Zone (x: 1750..2600)
+      var emberGround = new THREE.Mesh(new THREE.PlaneGeometry(72, 46), AM.pbrMat(0x292524, 'stone'));
+      emberGround.rotation.x = -Math.PI / 2;
+      emberGround.position.set(to3DX(2180), 0.025, 0);
+      scene.add(emberGround);
+
+      var lavaMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+      [1960, 2140, 2320, 2460].forEach(function (lx, idx) {
+        var crack = new THREE.Mesh(new THREE.PlaneGeometry(9.5, 0.7), lavaMat);
+        crack.rotation.x = -Math.PI / 2;
+        crack.rotation.z = (idx % 2 === 0 ? 0.35 : -0.4);
+        crack.position.set(to3DX(lx), 0.04, to3DZ(idx % 2 === 0 ? 350 : 450));
+        scene.add(crack);
+      });
+
+      var emberGateGroup = new THREE.Group();
+      emberGateGroup.position.set(to3DX(1755), 0, to3DZ(400));
+      var gateMat = AM.pbrMat(0x44403c, 'stone');
+      var gP1 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 6.4, 1.1), gateMat); gP1.position.set(0, 3.2, -3.6);
+      var gP2 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 6.4, 1.1), gateMat); gP2.position.set(0, 3.2, 3.6);
+      var gTop = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.1, 8.6), gateMat); gTop.position.set(0, 6.6, 0);
+      var emberGateSeal = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 5.6), new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
+      emberGateSeal.rotation.y = Math.PI / 2;
+      emberGateSeal.position.set(0, 3.0, 0);
+      emberGateGroup.add(gP1, gP2, gTop, emberGateSeal);
+      scene.add(emberGateGroup);
+      registerCull(emberGateGroup, to3DX(1755), to3DZ(400), 'ruins', 8, 8);
+
+      [1920, 2080, 2260, 2440].forEach(function (px, idx) {
+        var pil = new THREE.Mesh(new THREE.BoxGeometry(1.6, 4.4 + (idx % 2) * 1.4, 1.6), gateMat);
+        var pz = to3DZ(idx % 2 === 0 ? 295 : 510);
+        pil.position.set(to3DX(px), (4.4 + (idx % 2) * 1.4) / 2, pz);
+        addAnimeOutline(pil, 1.04);
+        scene.add(pil);
+        registerCull(pil, to3DX(px), pz, 'ruins', 5, 6);
+      });
+
+      var emberBrazierMeshes = emberBraziers.map(function (bz) {
+        var bg = new THREE.Group();
+        bg.position.set(to3DX(bz.x), 0, to3DZ(bz.y));
+        var base = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.5, 1.3), gateMat);
+        base.position.y = 0.75;
+        var flame = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.4, 5), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+        flame.position.y = 2.1;
+        flame.visible = false;
+        bg.add(base, flame);
+        scene.add(bg);
+        registerCull(bg, to3DX(bz.x), to3DZ(bz.y));
+        return { group: bg, flame: flame };
+      });
+
+      var ren3D = AM.createNPCModel({ outfit: '#f97316', hair: '#fef08a', eye: '#fb923c', crystal: '#fb923c' });
+      ren3D.group.position.set(to3DX(renNpc.x), 0, to3DZ(renNpc.y));
+      scene.add(ren3D.group);
+      registerCull(ren3D.group, to3DX(renNpc.x), to3DZ(renNpc.y));
+
+      var emberBossRig = AM.createBossModel();
+      var emberBoss3D = emberBossRig.group;
+      var emberBossBodyMat = emberBossRig.bodyMat;
+      emberBossBodyMat.color.set('#9a3412');
+      emberBoss3D.visible = false;
+      scene.add(emberBoss3D);
+
+      var emberChest3D = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 1.2), AM.pbrMat(0xf97316, 'metal', { emissive: 0xf97316, emissiveIntensity: 0.35 }));
+      emberChest3D.position.set(to3DX(2290), 0.6, to3DZ(405));
+      emberChest3D.visible = false;
+      scene.add(emberChest3D);
+
       var projVec = new THREE.Vector3();
         } catch (err) {
           use2DFallback = true;
@@ -5937,6 +6663,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ctx2d.fillStyle = '#f97316'; ctx2d.fillRect(px - 6, pl[1] - 58, 12, 12);
         });
 
+        // Chapter 2: Emberfall Ruins Zone (x: 1750..2600)
+        var ex = Math.round(1750 - camX);
+        ctx2d.fillStyle = '#292524'; ctx2d.fillRect(ex, 245, 860, 355);
+        ctx2d.fillStyle = '#f97316';
+        [1960, 2140, 2320, 2460].forEach(function (lx, idx) {
+          ctx2d.fillRect(Math.round(lx - camX) - 24, idx % 2 === 0 ? 345 : 445, 48, 8);
+        });
+        var gx2 = Math.round(1755 - camX);
+        ctx2d.fillStyle = '#44403c';
+        ctx2d.fillRect(gx2 - 14, 245, 28, 70);
+        ctx2d.fillRect(gx2 - 14, 465, 28, 70);
+        if (!isChapter1Complete()) {
+          ctx2d.fillStyle = 'rgba(244,63,94,0.45)';
+          ctx2d.fillRect(gx2 - 4, 315, 8, 150);
+        }
+        emberBraziers.forEach(function (bz) {
+          var bzx = Math.round(bz.x - camX);
+          ctx2d.fillStyle = '#57534e'; ctx2d.fillRect(bzx - 10, bz.y - 18, 20, 18);
+          if (bz.lit) {
+            ctx2d.fillStyle = '#f97316'; ctx2d.fillRect(bzx - 7, bz.y - 32, 14, 14);
+          }
+        });
+        if (emberQuest.chestSpawned) {
+          ctx2d.fillStyle = emberQuest.chestOpened ? '#475569' : '#f97316';
+          ctx2d.fillRect(Math.round(2290 - camX - 12), 405 - 16, 24, 16);
+        }
+
         // Voxel Trees
         [330, 740, 860, 1120, 1480, 1640].forEach(function (tx, i) {
           var x2 = Math.round(tx - camX), y2 = 290 + (i % 2) * 140;
@@ -5958,8 +6711,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ctx2d.fillRect(Math.round(ch.x - camX - 11), ch.y - 14, 22, 14);
         });
 
-        // Pixel Elder Hana NPC (breathing + talking bob)
-        var nx = Math.round(npc.x - camX), ny = npc.y + (elderDialogOpen ? Math.round(Math.sin(nowMs / 110) * 3) : Math.round(Math.sin(nowMs / 360) * 1.5));
+        // Pixel Elder Hana & Scout Ren NPCs
+        var nx = Math.round(npc.x - camX), ny = npc.y + (elderDialogOpen && dialogueMode === 'elder' ? Math.round(Math.sin(nowMs / 110) * 3) : Math.round(Math.sin(nowMs / 360) * 1.5));
         ctx2d.fillStyle = '#fbbf24'; ctx2d.fillRect(nx - 9, ny - 34, 18, 24);
         ctx2d.fillStyle = '#fde6d8'; ctx2d.fillRect(nx - 9, ny - 52, 18, 18);
         ctx2d.fillStyle = '#f472b6'; ctx2d.fillRect(nx - 10, ny - 56, 20, 8);
@@ -5967,8 +6720,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ctx2d.fillStyle = '#fbbf24'; ctx2d.font = 'bold 18px Armata, sans-serif';
           ctx2d.fillText('!', nx - 3, ny - 62 + Math.sin(nowMs / 200) * 4);
         }
+        var rnx = Math.round(renNpc.x - camX), rny = renNpc.y + Math.round(Math.sin(nowMs / 340) * 1.5);
+        ctx2d.fillStyle = '#f97316'; ctx2d.fillRect(rnx - 9, rny - 34, 18, 24);
+        ctx2d.fillStyle = '#fde6d8'; ctx2d.fillRect(rnx - 9, rny - 52, 18, 18);
+        ctx2d.fillStyle = '#fef08a'; ctx2d.fillRect(rnx - 10, rny - 56, 20, 8);
+        if (isChapter1Complete() && !emberQuest.talkedToRen) {
+          ctx2d.fillStyle = '#fb923c'; ctx2d.font = 'bold 18px Armata, sans-serif';
+          ctx2d.fillText('!', rnx - 3, rny - 62 + Math.sin(nowMs / 200) * 4);
+        }
 
-        // Pixel Monsters, Shadow Waves & Boss (walk bob + windup telegraph)
+        // Pixel Monsters, Shadow Waves & Bosses (walk bob + windup telegraph)
         monsters.forEach(function (m) {
           if (m.respawn > 0) return;
           var mBob = Math.round(Math.abs(Math.sin(nowMs / 170 + m.baseX)) * 4);
@@ -5989,6 +6750,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ctx2d.fillStyle = shadowBoss.hitFlash > 0 ? '#ffffff' : (shadowBoss.phase === 2 ? '#881337' : '#1e1b4b');
           ctx2d.fillRect(bx - 24, by - 56, 48, 56);
           ctx2d.fillStyle = '#f43f5e'; ctx2d.fillRect(bx - 12, by - 40, 24, 6);
+        }
+        if (emberBoss.active) {
+          var ebx = Math.round(emberBoss.x - camX), eby = emberBoss.y;
+          ctx2d.fillStyle = emberBoss.hitFlash > 0 ? '#ffffff' : (emberBoss.phase === 2 ? '#dc2626' : '#9a3412');
+          ctx2d.fillRect(ebx - 22, eby - 54, 44, 54);
+          ctx2d.fillStyle = '#fde047'; ctx2d.fillRect(ebx - 11, eby - 38, 22, 6);
         }
 
         // Pixel Pet Companion (Unlocked at LV 6+)
@@ -6094,15 +6861,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function render() {
         var lite = isLiteActive();
         var nowMs = Date.now();
+        var inEmberZone = player.x >= 1750 || emberBoss.active;
         var inRuinsThriller = (player.x >= 760 && player.x <= 1210) || shadowBoss.active || shadowWaveMonsters.length > 0;
-        var daylight = inRuinsThriller ? 0.15 : Math.max(0.2, Math.sin(timeOfDay * Math.PI));
+        var daylight = (inRuinsThriller || inEmberZone) ? 0.15 : Math.max(0.2, Math.sin(timeOfDay * Math.PI));
+
+        var camReadout = document.getElementById('cam-angle-readout');
+        if (camReadout) {
+          var degWrapped = ((Math.round(camOrbitYaw * 180 / Math.PI) % 360) + 360) % 360;
+          camReadout.textContent = degWrapped + '°';
+        }
 
         if (use2DFallback || !renderer) {
-          render2D(nowMs, inRuinsThriller, daylight);
+          render2D(nowMs, inRuinsThriller || inEmberZone, daylight);
         } else {
 
         // Dynamic Sky, Fog & Red Moon Thriller Atmosphere
-        if (inRuinsThriller) {
+        if (inEmberZone) {
+          renderer.setClearColor(0x1a0605, 1);
+          scene.fog.color.setHex(0x3a0f0a);
+          hemiLight.intensity = 0.65;
+          dirLight.intensity = 0.55;
+          redMoon.visible = true;
+          redMoon.position.x = to3DX(player.x) + 12;
+        } else if (inRuinsThriller) {
           renderer.setClearColor(0x16071b, 1);
           scene.fog.color.setHex(0x280923);
           hemiLight.intensity = 0.55;
@@ -6480,6 +7261,36 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           }
         });
 
+        // Sync Chapter 2: Emberfall Gate, Scout Ren, Braziers, Ember Wraith & Ember Chest
+        emberGateSeal.visible = !isChapter1Complete();
+        if (ren3D.group.visible) {
+          ren3D.group.rotation.y = renNpc.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+          ren3D.body.position.y = Math.sin(nowMs / 340) * 0.04;
+          ren3D.questExclaim.visible = isChapter1Complete() && !emberQuest.talkedToRen;
+          ren3D.questExclaim.position.y = 4.65 + Math.sin(nowMs / 220) * 0.25;
+        }
+        emberBraziers.forEach(function (bz, idx) {
+          var bm = emberBrazierMeshes[idx];
+          if (bm) {
+            bm.flame.visible = bz.lit;
+            if (bz.lit) {
+              var fs = 0.85 + Math.sin(nowMs / 100 + idx) * 0.22;
+              bm.flame.scale.set(fs, fs, fs);
+            }
+          }
+        });
+        emberBoss3D.visible = emberBoss.active;
+        if (emberBoss.active) {
+          emberBoss3D.position.set(to3DX(emberBoss.x), Math.sin(nowMs / 190) * 0.22, to3DZ(emberBoss.y));
+          emberBoss3D.rotation.y += 0.03;
+          emberBossBodyMat.color.set(emberBoss.hitFlash > 0 ? '#ffffff' : (emberBoss.phase === 2 ? '#dc2626' : '#9a3412'));
+          emberBossRig.armL.rotation.x = Math.sin(nowMs / 220) * 0.55;
+          emberBossRig.armR.rotation.x = -Math.sin(nowMs / 220) * 0.55;
+          emberBossRig.halo.rotation.z = -nowMs / 350;
+        }
+        emberChest3D.visible = emberQuest.chestSpawned;
+        emberChest3D.material.color.set(emberQuest.chestOpened ? '#475569' : '#f97316');
+
         renderer.render(scene, camera);
 
         // Project Floating 3D Damage & Loot Numbers to Screen Overlay
@@ -6509,13 +7320,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           mctx.fillStyle = '#070E1D';
           mctx.fillRect(0, 0, 96, 80);
           mctx.fillStyle = '#228b5d';
-          mctx.fillRect(0, 28, 96, 52);
+          mctx.fillRect(0, 28, (1750 / WORLD_W) * 96, 52);
+          mctx.fillStyle = '#44403c';
+          mctx.fillRect((1750 / WORLD_W) * 96, 28, (850 / WORLD_W) * 96, 52);
           mctx.fillStyle = '#0284c7';
           mctx.fillRect((455 / WORLD_W) * 96, 28, (80 / WORLD_W) * 96, 52);
           mctx.fillStyle = '#fde68a';
           mctx.fillRect((445 / WORLD_W) * 96, 48, (100 / WORLD_W) * 96, 8);
           mctx.fillStyle = '#a855f7';
           mctx.fillRect((790 / WORLD_W) * 96, 34, (120 / WORLD_W) * 96, 8);
+          mctx.fillStyle = '#f97316';
+          mctx.fillRect((1750 / WORLD_W) * 96, 34, 4, 16);
           mctx.fillStyle = '#f472b6';
           mctx.fillRect((1280 / WORLD_W) * 96, 34, 6, 7);
           mctx.fillStyle = '#38bdf8';
