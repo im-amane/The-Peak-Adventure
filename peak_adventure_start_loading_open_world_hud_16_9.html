@@ -623,10 +623,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </div>
 
-          <!-- Hero Character Preview Card with Live XP, Coins & Gems -->
+          <!-- Hero Character Preview Card with Live XP, Coins, Gems & Customise -->
           <div class="rounded-md bg-dark-surface-container/90 border border-dark-outline-variant p-2 flex flex-col gap-1.5">
             <div class="flex items-center gap-2.5">
-              <div class="w-11 h-11 rounded-md overflow-hidden border border-dark-primary/60 bg-dark-surface-container-lowest shrink-0 flex items-center justify-center">
+              <div class="w-11 h-11 rounded-md overflow-hidden border border-dark-primary/60 bg-dark-surface-container-lowest shrink-0 flex items-center justify-center relative">
                 <svg viewBox="0 0 64 64" class="w-full h-full" aria-label="Hero preview">
                   <defs>
                     <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
@@ -635,15 +635,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     </linearGradient>
                   </defs>
                   <rect width="64" height="64" fill="url(#heroBg)"></rect>
-                  <polygon points="14,64 20,40 44,40 50,64" fill="#38bdf8"></polygon>
-                  <polygon points="24,40 32,52 40,40" fill="#0ea5e9"></polygon>
+                  <circle id="start-hero-aura" cx="32" cy="36" r="24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0"></circle>
+                  <polygon id="start-hero-coat" points="14,64 20,40 44,40 50,64" fill="#38bdf8"></polygon>
+                  <polygon id="start-hero-scarf" points="24,40 32,52 40,40" fill="#0ea5e9"></polygon>
                   <rect x="20" y="18" width="24" height="22" rx="4" fill="#fde6d8"></rect>
-                  <polygon points="16,22 22,6 30,14 36,4 44,14 48,22 44,26 20,26" fill="#1e3a8a"></polygon>
+                  <polygon id="start-hero-hair" points="16,22 22,6 30,14 36,4 44,14 48,22 44,26 20,26" fill="#1e3a8a"></polygon>
                   <rect x="23" y="26" width="6" height="6" fill="#ffffff"></rect>
                   <rect x="35" y="26" width="6" height="6" fill="#ffffff"></rect>
-                  <rect x="25" y="27" width="4" height="5" fill="#0ea5e9"></rect>
-                  <rect x="37" y="27" width="4" height="5" fill="#0ea5e9"></rect>
-                  <line x1="48" y1="12" x2="58" y2="54" stroke="#89ceff" stroke-width="3" stroke-linecap="round"></line>
+                  <rect id="start-hero-eye1" x="25" y="27" width="4" height="5" fill="#0ea5e9"></rect>
+                  <rect id="start-hero-eye2" x="37" y="27" width="4" height="5" fill="#0ea5e9"></rect>
+                  <line id="start-hero-blade" x1="48" y1="12" x2="58" y2="54" stroke="#89ceff" stroke-width="3" stroke-linecap="round"></line>
                 </svg>
               </div>
               <div class="flex-1 min-w-0 flex flex-col gap-0.5">
@@ -651,10 +652,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   <span class="font-headline text-[13px] text-dark-on-surface truncate">Kuro · Shadow Blade</span>
                   <span id="start-lv-badge" class="px-1.5 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono font-bold text-[10px] shrink-0">LV 01</span>
                 </div>
-                <div class="flex items-center gap-2 font-mono text-[10px] tabular-nums">
-                  <span id="start-coins" class="text-dark-tertiary">100 COINS</span>
-                  <span class="text-dark-outline-variant">·</span>
-                  <span id="start-gems" class="text-dark-primary">240 GEMS</span>
+                <div class="flex items-center justify-between gap-1 font-mono text-[10px] tabular-nums">
+                  <div class="flex items-center gap-1.5">
+                    <span id="start-coins" class="text-dark-tertiary">100 COINS</span>
+                    <span class="text-dark-outline-variant">·</span>
+                    <span id="start-gems" class="text-dark-primary">240 GEMS</span>
+                  </div>
+                  <button type="button" id="btn-start-customise" class="relative px-2 py-0.5 rounded bg-dark-surface-container-high border border-dark-primary/60 text-dark-primary hover:border-dark-primary font-label text-[10px] font-semibold flex items-center gap-1 shrink-0">
+                    <span class="material-symbols-outlined text-[12px]" aria-hidden="true">palette</span>
+                    <span>Customise</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -1246,87 +1253,75 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </div>
 
-    <!-- CUSTOMISE HERO, 6-ELEMENT CRYSTALS & PET EVOLUTION MODAL -->
-    <div id="modal-customise" hidden class="absolute inset-0 z-40 bg-dark-surface/85 flex items-center justify-center p-gutter-md">
-      <div class="w-full max-w-[700px] rounded-lg bg-dark-surface-container border border-dark-primary p-gutter-lg flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-sm">
-          <div class="flex items-center gap-gutter-xs text-dark-primary">
+    <!-- CHARACTER CUSTOMISATION STUDIO MODAL -->
+    <div id="modal-customise" hidden class="absolute inset-0 z-50 bg-dark-surface/88 flex items-center justify-center p-gutter-md">
+      <div class="glitch-panel w-full max-w-[820px] rounded-lg bg-dark-surface-container border-2 border-dark-primary p-4 flex flex-col gap-3 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-2">
+          <div class="flex items-center gap-2 text-dark-primary">
             <span class="material-symbols-outlined text-[22px]" aria-hidden="true">palette</span>
-            <h2 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Hero Customise · Crystals · Pet</h2>
+            <h2 class="glitch-title font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Character Customisation Studio</h2>
           </div>
-          <div class="flex items-center gap-gutter-sm">
-            <span id="custom-weapon-pwr" class="font-mono text-mono-md text-dark-tertiary tabular-nums">WPN PWR 420</span>
+          <div class="flex items-center gap-2">
+            <span id="customise-coins-pill" class="px-2.5 py-1 rounded-sm bg-dark-surface-container-low border border-dark-tertiary/60 font-mono text-[11px] text-dark-tertiary tabular-nums">100 COINS</span>
+            <span id="custom-weapon-pwr" class="px-2 py-1 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant font-mono text-[11px] text-dark-primary tabular-nums">WPN PWR 490</span>
             <button type="button" data-close="modal-customise" aria-label="Close" class="w-8 h-8 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
             </button>
           </div>
         </div>
 
-        <!-- 1. Hero Hair, Eyes, Outfit & Weapon Style -->
-        <div class="grid grid-cols-2 gap-gutter-sm">
-          <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
-            <span class="font-mono text-label-sm text-dark-primary">HAIR &amp; EYE STYLE</span>
-            <div class="flex items-center justify-between gap-gutter-xs">
-              <span class="font-body text-body-sm text-dark-on-surface-variant">Hair</span>
-              <div class="flex gap-gutter-xs">
-                <button type="button" data-hair="#1e3a8a" class="hair-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-label text-label-sm">Cobalt</button>
-                <button type="button" data-hair="#be123c" class="hair-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Crimson</button>
-                <button type="button" data-hair="#f8fafc" class="hair-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Silver</button>
-              </div>
+        <div class="grid grid-cols-12 gap-3">
+          <!-- Left: Live Animated Hero Preview + Randomise / Reset -->
+          <div class="col-span-4 rounded-lg bg-dark-surface-container-lowest border border-dark-primary/40 p-2.5 flex flex-col items-center gap-2">
+            <div class="w-full flex items-center justify-between text-[10px] font-mono text-dark-on-surface-variant">
+              <span>LIVE HERO PREVIEW</span>
+              <span id="customise-aura-tag" class="text-dark-primary">AURA: NONE</span>
             </div>
-            <div class="flex items-center justify-between gap-gutter-xs">
-              <span class="font-body text-body-sm text-dark-on-surface-variant">Eyes</span>
-              <div class="flex gap-gutter-xs">
-                <button type="button" data-eye="#0ea5e9" class="eye-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-label text-label-sm">Azure</button>
-                <button type="button" data-eye="#f59e0b" class="eye-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Gold</button>
-                <button type="button" data-eye="#f43f5e" class="eye-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Ruby</button>
-              </div>
+            <canvas id="customise-preview-canvas" width="220" height="230" class="w-full h-[215px] rounded bg-dark-surface border border-dark-outline-variant/60"></canvas>
+            <div id="customise-active-summary" class="w-full text-center font-mono text-[10px] text-dark-on-surface-variant truncate">
+              Spiky Ronin · Sky Ronin · Cyan Scarf
+            </div>
+            <div class="w-full grid grid-cols-2 gap-1.5">
+              <button type="button" id="btn-customise-random" class="min-h-[34px] rounded bg-dark-primary/20 border border-dark-primary text-dark-primary font-label text-[11px] font-semibold flex items-center justify-center gap-1 hover:bg-dark-primary/30">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">shuffle</span>
+                <span>Randomise</span>
+              </button>
+              <button type="button" id="btn-customise-reset" class="min-h-[34px] rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-[11px] flex items-center justify-center gap-1 hover:border-dark-secondary">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">restart_alt</span>
+                <span>Reset</span>
+              </button>
             </div>
           </div>
 
-          <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
-            <span class="font-mono text-label-sm text-dark-primary">OUTFIT &amp; WEAPON STYLE</span>
-            <div class="flex items-center justify-between gap-gutter-xs">
-              <span class="font-body text-body-sm text-dark-on-surface-variant">Outfit</span>
-              <div class="flex gap-gutter-xs">
-                <button type="button" data-outfit="#38bdf8" class="outfit-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-label text-label-sm">Sky</button>
-                <button type="button" data-outfit="#f43f5e" class="outfit-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Sakura</button>
-                <button type="button" data-outfit="#a855f7" class="outfit-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Shadow</button>
+          <!-- Right: 6 Category Tabs + Option Grid + Crystal/Pet Bar -->
+          <div class="col-span-8 flex flex-col gap-2.5">
+            <div id="customise-tabs" class="grid grid-cols-6 gap-1">
+              <!-- Populated by renderCustomiseStudio() -->
+            </div>
+            <div id="customise-options-grid" class="grid grid-cols-3 gap-2 min-h-[176px] content-start">
+              <!-- Populated by renderCustomiseStudio() -->
+            </div>
+
+            <!-- Compact Elemental Crystal & Pet Evolution Strip -->
+            <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant px-2.5 py-1.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <span class="font-mono text-[9px] text-dark-tertiary mr-1">CRYSTAL:</span>
+                <button type="button" data-crystal="Fire" data-color="#f97316" data-pwr="540" class="crystal-btn px-1.5 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-mono text-[10px]">Fire</button>
+                <button type="button" data-crystal="Water" data-color="#38bdf8" data-pwr="490" class="crystal-btn px-1.5 py-0.5 rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-mono text-[10px]">Water</button>
+                <button type="button" data-crystal="Lightning" data-color="#facc15" data-pwr="580" class="crystal-btn px-1.5 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-mono text-[10px]">Bolt</button>
+                <button type="button" data-crystal="Wind" data-color="#34d399" data-pwr="470" class="crystal-btn px-1.5 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-mono text-[10px]">Wind</button>
+                <button type="button" data-crystal="Dark" data-color="#a855f7" data-pwr="610" class="crystal-btn px-1.5 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-mono text-[10px]">Dark</button>
+                <button type="button" data-crystal="Light" data-color="#fef08a" data-pwr="630" class="crystal-btn px-1.5 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-mono text-[10px]">Light</button>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="pet-evo-title" class="font-mono text-[10px] text-dark-on-surface-variant">Pet Stage 1</span>
+                <span id="pet-evo-desc" hidden></span>
+                <button type="button" id="btn-evolve-pet" class="px-2 py-1 rounded-sm bg-dark-tertiary text-dark-on-tertiary font-label text-[10px] font-semibold">
+                  Evolve Pet
+                </button>
               </div>
             </div>
-            <div class="flex items-center justify-between gap-gutter-xs">
-              <span class="font-body text-body-sm text-dark-on-surface-variant">Weapon</span>
-              <div class="flex gap-gutter-xs">
-                <button type="button" data-wpn="Katana" class="wpn-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-label text-label-sm">Katana</button>
-                <button type="button" data-wpn="Greatsword" class="wpn-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Great</button>
-                <button type="button" data-wpn="Twin" class="wpn-btn px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm">Twin</button>
-              </div>
-            </div>
           </div>
-        </div>
-
-        <!-- 2. 6-Element Magical Crystal System -->
-        <div class="flex flex-col gap-gutter-xs">
-          <span class="font-mono text-label-sm text-dark-tertiary">MAGICAL ELEMENT CRYSTALS (CHANGES WEAPON LOOK, POWER &amp; MAGIC CIRCLE)</span>
-          <div class="grid grid-cols-6 gap-gutter-xs">
-            <button type="button" data-crystal="Fire" data-color="#f97316" data-pwr="540" class="crystal-btn py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-mono text-label-sm">Fire</button>
-            <button type="button" data-crystal="Water" data-color="#38bdf8" data-pwr="490" class="crystal-btn py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-primary text-dark-primary font-mono text-label-sm">Water</button>
-            <button type="button" data-crystal="Lightning" data-color="#facc15" data-pwr="580" class="crystal-btn py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-mono text-label-sm">Bolt</button>
-            <button type="button" data-crystal="Wind" data-color="#34d399" data-pwr="470" class="crystal-btn py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-mono text-label-sm">Wind</button>
-            <button type="button" data-crystal="Dark" data-color="#a855f7" data-pwr="610" class="crystal-btn py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-mono text-label-sm">Dark</button>
-            <button type="button" data-crystal="Light" data-color="#fef08a" data-pwr="630" class="crystal-btn py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-mono text-label-sm">Light</button>
-          </div>
-        </div>
-
-        <!-- 3. Pet Evolution Bar -->
-        <div class="rounded bg-dark-surface-container-low border border-dark-tertiary p-gutter-sm flex items-center justify-between gap-gutter-md">
-          <div class="flex flex-col">
-            <span id="pet-evo-title" class="font-title text-body-sm text-dark-on-surface">Pet Stage 1 · Kitsune Pup</span>
-            <span id="pet-evo-desc" class="font-body text-body-sm text-dark-on-surface-variant">Follows hero · +5% Crystal Find</span>
-          </div>
-          <button type="button" id="btn-evolve-pet" class="px-gutter-md py-gutter-xs rounded-sm bg-dark-tertiary text-dark-on-tertiary font-label text-label-lg shrink-0">
-            Evolve Pet (Stage 2)
-          </button>
         </div>
       </div>
     </div>
@@ -1536,6 +1531,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span>Help</span>
           </button>
         </div>
+        <button type="button" id="btn-pause-customise" class="relative w-full min-h-[40px] rounded-md bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">palette</span>
+          <span>Customise</span>
+        </button>
         <button type="button" id="btn-pause-restart" class="w-full min-h-[40px] rounded-md bg-dark-surface-container-high border border-dark-outline-variant hover:border-dark-tertiary text-dark-on-surface font-label text-label-md flex items-center justify-center gap-2">
           <span class="material-symbols-outlined text-[18px] text-dark-tertiary" aria-hidden="true">replay</span>
           <span>Restart Chapter</span>
@@ -1895,8 +1894,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       buckle.position.set(0, 1.46, 0.30);
       body.add(belt, buckle);
 
-      // 2-Segment Voxel Flowing Cape
-      var capeMat = pbrMat(opts.outfit || '#38bdf8', 'cloth');
+      // 2-Segment Voxel Flowing Scarf/Cape + Neck Collar
+      var capeMat = pbrMat(opts.scarf || opts.outfit || '#0ea5e9', 'cloth');
+      var scarfCollar = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.22, 0.62), capeMat);
+      scarfCollar.position.set(0, 2.34, 0.02);
+      addOutline(scarfCollar, 1.05);
+      body.add(scarfCollar);
       var capePivot = new THREE.Group();
       capePivot.position.set(0, 2.28, -0.32);
       var capeUpper = new THREE.Mesh(geo.capeUpper, capeMat);
@@ -2007,6 +2010,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         headGroup.add(lock);
       });
 
+      var hairSpikesGroup = new THREE.Group();
       [
         [0, 0.68, -0.04, 0, 0, 0.18],
         [-0.32, 0.60, 0.08, 0.15, 0, 0.32],
@@ -2018,8 +2022,47 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         spike.position.set(sp[0], sp[1], sp[2]);
         spike.rotation.set(sp[3], sp[4], sp[5]);
         addOutline(spike, 1.06);
-        headGroup.add(spike);
+        hairSpikesGroup.add(spike);
       });
+      headGroup.add(hairSpikesGroup);
+
+      // Swept Bob side-extensions (for 'bob')
+      var hairBobGroup = new THREE.Group();
+      [-0.48, 0.48].forEach(function (bx) {
+        var bobSide = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.78, 0.54), hairMat);
+        bobSide.position.set(bx, -0.06, -0.02);
+        addOutline(bobSide, 1.05);
+        hairBobGroup.add(bobSide);
+      });
+      var bobBack = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.42, 0.28), hairMat);
+      bobBack.position.set(0, -0.28, -0.42);
+      addOutline(bobBack, 1.05);
+      hairBobGroup.add(bobBack);
+      hairBobGroup.visible = false;
+      headGroup.add(hairBobGroup);
+
+      // Twin Tail clusters (for 'twintail')
+      var hairTwinGroup = new THREE.Group();
+      [-0.64, 0.64].forEach(function (tx, ti) {
+        var tMesh = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.92, 0.28), hairMat);
+        tMesh.position.set(tx, -0.08, -0.24);
+        tMesh.rotation.z = ti === 0 ? 0.26 : -0.26;
+        addOutline(tMesh, 1.05);
+        hairTwinGroup.add(tMesh);
+      });
+      hairTwinGroup.visible = false;
+      headGroup.add(hairTwinGroup);
+
+      // Crown Topknot (for 'topknot')
+      var hairTopknotGroup = new THREE.Group();
+      var knotBun = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.36, 0.38), hairMat);
+      knotBun.position.set(0, 0.74, -0.14);
+      addOutline(knotBun, 1.06);
+      var knotBand = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.10, 0.42), capeMat);
+      knotBand.position.set(0, 0.60, -0.14);
+      hairTopknotGroup.add(knotBun, knotBand);
+      hairTopknotGroup.visible = false;
+      headGroup.add(hairTopknotGroup);
 
       var hairTailPivot = new THREE.Group();
       hairTailPivot.position.set(0, 0.16, -0.54);
@@ -2031,6 +2074,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       addOutline(tail2, 1.06);
       hairTailPivot.add(tail1, tail2);
       headGroup.add(hairTailPivot);
+
+      function setHairStyle(styleId) {
+        hairSpikesGroup.visible = !styleId || styleId === 'spiky';
+        hairBobGroup.visible = styleId === 'bob';
+        hairTwinGroup.visible = styleId === 'twintail';
+        hairTopknotGroup.visible = styleId === 'topknot';
+        hairTailPivot.visible = styleId === 'spiky' || styleId === 'topknot' || !styleId;
+      }
+      setHairStyle(opts.hairStyle || 'spiky');
+
+      // Lightweight Elemental Aura Ring + 4 Orbiting Motes (capped for low-end phones)
+      var auraGroup = new THREE.Group();
+      var auraMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65, side: THREE.DoubleSide });
+      var auraRing = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.42, 16), auraMat);
+      auraRing.rotation.x = -Math.PI / 2;
+      auraRing.position.y = 0.08;
+      auraGroup.add(auraRing);
+      var auraMotes = [];
+      var moteGeo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+      for (var am = 0; am < 4; am++) {
+        var mote = new THREE.Mesh(moteGeo, auraMat);
+        auraGroup.add(mote);
+        auraMotes.push(mote);
+      }
+      auraGroup.visible = false;
+      g.add(auraGroup);
 
       var slashArc = new THREE.Mesh(
         new THREE.BoxGeometry(3.2, 0.16, 1.4),
@@ -2046,6 +2115,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         leftArm: leftArmPivot, rightArm: rightArmPivot,
         cape: capePivot, capeLower: capeLowerPivot, hairTail: hairTailPivot,
         slashArc: slashArc,
+        setHairStyle: setHairStyle,
+        auraGroup: auraGroup, auraMat: auraMat, auraMotes: auraMotes,
         outfitMat: outfitMat, capeMat: capeMat, hairMat: hairMat, eyeMat: eyeMat, bladeMat: bladeMat
       };
     }
@@ -2763,14 +2834,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         'btn-rewards': { lv: 7, label: 'Rewards & Pass' },
         'btn-menu-rewards': { lv: 7, label: 'Rewards & Pass' },
         'btn-menu-guild': { lv: 8, label: 'Guild Hall' },
-        'btn-menu-customise': { lv: 8, label: 'Hero Customise' },
+        'btn-menu-customise': { lv: 2, label: 'Customise' },
+        'btn-start-customise': { lv: 2, label: 'Customise' },
+        'btn-pause-customise': { lv: 2, label: 'Customise' },
         'btn-menu-arcade': { lv: 8, label: 'Tavern Arcade' },
         'btn-menu-duel': { lv: 8, label: 'Boss Duel' },
         'mode-duel-btn': { lv: 6, label: 'Duel' }
       };
       var ROADMAP_TIERS = [
         { lv: 1, title: 'Play · Joystick · Attack', icon: 'swords' },
-        { lv: 2, title: 'Command Menu & Dash', icon: 'menu' },
+        { lv: 2, title: 'Menu · Dash · Customise', icon: 'palette' },
         { lv: 3, title: 'World & Story Map', icon: 'map' },
         { lv: 4, title: 'Bag · Gear · Rifle', icon: 'backpack' },
         { lv: 5, title: 'Elemental Skills', icon: 'auto_awesome' },
@@ -2801,7 +2874,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (menuDesc) {
           menuDesc.textContent = allOpen
             ? 'All 25 areas, Guild Hall, Starlight Shop outfits, anime pets & FX unlocked!'
-            : 'LV 1: Play/Joystick/Attack · LV 2: Menu · LV 3: Map · LV 4: Bag · LV 5: Skills · LV 6: Pet · LV 7: Shop · LV 8: All + Guild';
+            : 'LV 1: Play/Joystick/Attack · LV 2: Menu/Dash/Customise · LV 3: Map · LV 4: Bag · LV 5: Skills · LV 6: Pet · LV 7: Shop · LV 8: All + Guild';
         }
         var startLvBadge = document.getElementById('start-lv-badge');
         if (startLvBadge) startLvBadge.textContent = 'LV ' + String(lvNow).padStart(2, '0');
@@ -3075,6 +3148,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           duelStats.wins = 0;
           duelStats.losses = 0;
         }
+        if (typeof resetHeroLookToDefault === 'function') resetHeroLookToDefault(true);
         if (typeof applyGearLook === 'function') applyGearLook();
         if (typeof syncSkillSlotsHUD === 'function') syncSkillSlotsHUD();
         document.getElementById('modal-newgame-confirm').setAttribute('hidden', '');
@@ -3384,11 +3458,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (typeof renderBag === 'function') renderBag();
         document.getElementById('modal-bag').removeAttribute('hidden');
       });
-      document.getElementById('btn-menu-customise').addEventListener('click', function () {
-        if (!isFeatureUnlocked(8, 'Hero Customise')) return;
-        document.getElementById('modal-menu').setAttribute('hidden', '');
+      function openCustomiseStudio(sourceModalId) {
+        if (!isFeatureUnlocked(2, 'Customise')) return;
+        playSfx('tap');
+        if (sourceModalId) {
+          var src = document.getElementById(sourceModalId);
+          if (src) src.setAttribute('hidden', '');
+        }
+        if (typeof renderCustomiseStudio === 'function') renderCustomiseStudio();
         document.getElementById('modal-customise').removeAttribute('hidden');
+        if (typeof drawCustomisePreview === 'function') drawCustomisePreview(performance.now());
+      }
+      document.getElementById('btn-menu-customise').addEventListener('click', function () {
+        openCustomiseStudio('modal-menu');
       });
+      var btnStartCustomise = document.getElementById('btn-start-customise');
+      if (btnStartCustomise) {
+        btnStartCustomise.addEventListener('click', function () {
+          openCustomiseStudio(null);
+        });
+      }
+      var btnPauseCustomise = document.getElementById('btn-pause-customise');
+      if (btnPauseCustomise) {
+        btnPauseCustomise.addEventListener('click', function () {
+          openCustomiseStudio('modal-pause');
+        });
+      }
       var btnMenuRuins = document.getElementById('btn-menu-ruins');
       if (btnMenuRuins) {
         btnMenuRuins.addEventListener('click', function () {
@@ -3405,39 +3500,435 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       }
 
-      // Customise Hero, 6-Element Crystals & Pet Evolution State
-      var heroLook = { hair: '#1e3a8a', eye: '#0ea5e9', outfit: '#38bdf8', weapon: 'Katana', crystalColor: '#38bdf8', crystalName: 'Water' };
+      // Character Customisation Studio State & Catalog
+      var DEFAULT_HERO_LOOK = {
+        hairStyle: 'spiky',
+        hair: '#1e3a8a',
+        eye: '#0ea5e9',
+        outfit: '#38bdf8',
+        scarf: '#0ea5e9',
+        aura: 'none',
+        weaponSkin: '#38bdf8',
+        weapon: 'Katana',
+        crystalColor: '#38bdf8',
+        crystalName: 'Water'
+      };
+      var heroLook = Object.assign({}, DEFAULT_HERO_LOOK);
       var petStage = 1;
+      var activeCustomiseTab = 'hairStyle';
 
-      function bindStyleGroup(selector, attr, key) {
-        document.querySelectorAll(selector).forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            heroLook[key] = btn.getAttribute(attr);
-            document.querySelectorAll(selector).forEach(function (b) {
-              b.classList.remove('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
-              b.classList.add('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface-variant');
-            });
-            btn.classList.remove('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface-variant');
-            btn.classList.add('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
+      var CUSTOMISE_CATEGORIES = [
+        { id: 'hairStyle', label: 'Hairstyle' },
+        { id: 'hair', label: 'Hair Color' },
+        { id: 'outfit', label: 'Coat' },
+        { id: 'scarf', label: 'Scarf' },
+        { id: 'aura', label: 'Aura' },
+        { id: 'weaponSkin', label: 'Blade' }
+      ];
+
+      var CUSTOMISE_CATALOG = {
+        hairStyle: [
+          { val: 'spiky', name: 'Spiky Ronin', price: 0, swatch: '#38bdf8', desc: 'Classic sharp anime spikes' },
+          { val: 'bob', name: 'Swept Bob', price: 0, swatch: '#818cf8', desc: 'Sleek tactical side-sweep' },
+          { val: 'twintail', name: 'Twin Tail', price: 150, swatch: '#f472b6', desc: 'Dual combat tails' },
+          { val: 'topknot', name: 'Crown Topknot', price: 250, swatch: '#facc15', desc: 'Samurai high crest' }
+        ],
+        hair: [
+          { val: '#1e3a8a', name: 'Cobalt', price: 0, swatch: '#1e3a8a' },
+          { val: '#dc2626', name: 'Crimson', price: 0, swatch: '#dc2626' },
+          { val: '#e2e8f0', name: 'Silver', price: 0, swatch: '#e2e8f0' },
+          { val: '#0f172a', name: 'Obsidian', price: 100, swatch: '#0f172a' },
+          { val: '#f472b6', name: 'Sakura Pink', price: 200, swatch: '#f472b6' },
+          { val: '#facc15', name: 'Solar Gold', price: 350, swatch: '#facc15' }
+        ],
+        outfit: [
+          { val: '#38bdf8', name: 'Sky Ronin', price: 0, swatch: '#38bdf8' },
+          { val: '#f472b6', name: 'Sakura Guard', price: 0, swatch: '#f472b6' },
+          { val: '#a855f7', name: 'Shadow Violet', price: 150, swatch: '#a855f7' },
+          { val: '#e11d48', name: 'Crimson Vanguard', price: 300, swatch: '#e11d48' },
+          { val: '#eab308', name: 'Obsidian Gold', price: 450, swatch: '#eab308' }
+        ],
+        scarf: [
+          { val: '#0ea5e9', name: 'Cyan', price: 0, swatch: '#0ea5e9' },
+          { val: '#f43f5e', name: 'Crimson', price: 0, swatch: '#f43f5e' },
+          { val: '#f59e0b', name: 'Amber', price: 100, swatch: '#f59e0b' },
+          { val: '#f8fafc', name: 'Snow White', price: 180, swatch: '#f8fafc' },
+          { val: '#8b5cf6', name: 'Void Purple', price: 280, swatch: '#8b5cf6' }
+        ],
+        aura: [
+          { val: 'none', name: 'None', price: 0, swatch: '#334155', desc: 'Clean stealth stance' },
+          { val: 'fire', name: 'Fire', price: 200, swatch: '#f97316', desc: 'Blazing ember orbit' },
+          { val: 'water', name: 'Water', price: 200, swatch: '#38bdf8', desc: 'Tidal mist ring' },
+          { val: 'storm', name: 'Storm', price: 350, swatch: '#facc15', desc: 'Arc lightning sparks' },
+          { val: 'sakura', name: 'Sakura', price: 500, swatch: '#f472b6', desc: 'Floating blossom aura' }
+        ],
+        weaponSkin: [
+          { val: '#38bdf8', name: 'Azure Steel', price: 0, swatch: '#38bdf8' },
+          { val: '#f97316', name: 'Ember Edge', price: 150, swatch: '#f97316' },
+          { val: '#34d399', name: 'Jade Wind', price: 200, swatch: '#34d399' },
+          { val: '#a855f7', name: 'Amethyst Void', price: 350, swatch: '#a855f7' },
+          { val: '#fef08a', name: 'Starlight Gold', price: 500, swatch: '#fef08a' }
+        ]
+      };
+
+      var AURA_META = {
+        none: { label: 'NONE', color: '#334155', glow: 'rgba(56,189,248,0)' },
+        fire: { label: 'FIRE', color: '#f97316', glow: 'rgba(249,115,22,0.55)' },
+        water: { label: 'WATER', color: '#38bdf8', glow: 'rgba(56,189,248,0.55)' },
+        storm: { label: 'STORM', color: '#facc15', glow: 'rgba(250,204,21,0.55)' },
+        sakura: { label: 'SAKURA', color: '#f472b6', glow: 'rgba(244,114,182,0.55)' }
+      };
+
+      var ownedStyles = {};
+      function initOwnedStyles() {
+        ownedStyles = {};
+        Object.keys(CUSTOMISE_CATALOG).forEach(function (cat) {
+          CUSTOMISE_CATALOG[cat].forEach(function (opt) {
+            if (opt.price === 0) ownedStyles[cat + ':' + opt.val] = true;
           });
         });
       }
-      bindStyleGroup('.hair-btn', 'data-hair', 'hair');
-      bindStyleGroup('.eye-btn', 'data-eye', 'eye');
-      bindStyleGroup('.outfit-btn', 'data-outfit', 'outfit');
-      bindStyleGroup('.wpn-btn', 'data-wpn', 'weapon');
+      initOwnedStyles();
+
+      function isStyleOwned(cat, val) {
+        return !!ownedStyles[cat + ':' + val];
+      }
+
+      function findStyleLabel(cat, val) {
+        var list = CUSTOMISE_CATALOG[cat] || [];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].val === val) return list[i].name;
+        }
+        return String(val);
+      }
+
+      function applyHeroLookToUI() {
+        window._lastHeroColorKey = '';
+        var sAura = document.getElementById('start-hero-aura');
+        var sCoat = document.getElementById('start-hero-coat');
+        var sScarf = document.getElementById('start-hero-scarf');
+        var sHair = document.getElementById('start-hero-hair');
+        var sEye1 = document.getElementById('start-hero-eye1');
+        var sEye2 = document.getElementById('start-hero-eye2');
+        var sBlade = document.getElementById('start-hero-blade');
+        var auraInfo = AURA_META[heroLook.aura] || AURA_META.none;
+        if (sAura) {
+          sAura.setAttribute('stroke', auraInfo.color);
+          sAura.setAttribute('stroke-opacity', heroLook.aura && heroLook.aura !== 'none' ? '0.85' : '0');
+        }
+        if (sCoat) sCoat.setAttribute('fill', heroLook.outfit || '#38bdf8');
+        if (sScarf) sScarf.setAttribute('fill', heroLook.scarf || '#0ea5e9');
+        if (sHair) {
+          sHair.setAttribute('fill', heroLook.hair || '#1e3a8a');
+          var hairPolys = {
+            spiky: '16,22 22,6 30,14 36,4 44,14 48,22 44,26 20,26',
+            bob: '16,24 19,11 32,8 45,11 48,24 46,35 42,24 22,24 18,35',
+            twintail: '16,22 22,9 32,8 42,9 48,22 54,36 46,38 44,24 20,24 18,38 10,36',
+            topknot: '18,22 22,12 28,12 32,2 36,12 42,12 46,22 44,25 20,25'
+          };
+          sHair.setAttribute('points', hairPolys[heroLook.hairStyle] || hairPolys.spiky);
+        }
+        if (sEye1) sEye1.setAttribute('fill', heroLook.eye || '#0ea5e9');
+        if (sEye2) sEye2.setAttribute('fill', heroLook.eye || '#0ea5e9');
+        if (sBlade) sBlade.setAttribute('stroke', heroLook.weaponSkin || heroLook.crystalColor || '#38bdf8');
+        if (typeof hero3D !== 'undefined' && hero3D && typeof hero3D.setHairStyle === 'function') {
+          hero3D.setHairStyle(heroLook.hairStyle || 'spiky');
+        }
+        if (typeof syncCurrencyUI === 'function') syncCurrencyUI();
+        var sCoins = document.getElementById('start-coins');
+        if (sCoins && typeof coins !== 'undefined') sCoins.textContent = coins + ' COINS';
+      }
+
+      function drawCustomisePreview(nowMs) {
+        var canvas = document.getElementById('customise-preview-canvas');
+        if (!canvas) return;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        var w = canvas.width, h = canvas.height;
+        var t = (nowMs || 0) * 0.001;
+        var bob = Math.sin(t * 2.8) * 3.5;
+
+        ctx.clearRect(0, 0, w, h);
+        var bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#070E1D');
+        bg.addColorStop(1, '#141B2B');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle cyber dojo floor grid
+        ctx.strokeStyle = 'rgba(56,189,248,0.12)';
+        ctx.lineWidth = 1;
+        for (var gx = 20; gx < w; gx += 28) {
+          ctx.beginPath(); ctx.moveTo(gx, h - 46); ctx.lineTo(gx + (gx - w / 2) * 0.4, h); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(0, h - 46); ctx.lineTo(w, h - 46); ctx.stroke();
+
+        var cx = w / 2;
+        var cy = h - 52 + bob;
+
+        // Elemental Aura behind hero
+        var auraKey = heroLook.aura || 'none';
+        var auraInfo = AURA_META[auraKey] || AURA_META.none;
+        if (auraKey !== 'none') {
+          var rad = 52 + Math.sin(t * 4) * 4;
+          var grad = ctx.createRadialGradient(cx, cy - 58, 10, cx, cy - 58, rad + 18);
+          grad.addColorStop(0, auraInfo.glow);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath(); ctx.arc(cx, cy - 58, rad + 18, 0, Math.PI * 2); ctx.fill();
+
+          ctx.strokeStyle = auraInfo.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 4, 42 + Math.sin(t * 5) * 3, 10, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (var p = 0; p < 6; p++) {
+            var ang = t * 2.2 + (p * Math.PI * 2) / 6;
+            var px = cx + Math.cos(ang) * 44;
+            var py = cy - 52 + Math.sin(ang * 1.4) * 26;
+            ctx.fillStyle = auraInfo.color;
+            ctx.fillRect(Math.round(px - 3), Math.round(py - 3), 6, 6);
+          }
+        }
+
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.beginPath(); ctx.ellipse(cx, h - 40, 28, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Legs
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(cx - 14, cy - 30, 10, 30);
+        ctx.fillRect(cx + 4, cy - 30, 10, 30);
+
+        // Coat / Outfit
+        ctx.fillStyle = heroLook.outfit || '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(cx - 24, cy - 20);
+        ctx.lineTo(cx - 18, cy - 72);
+        ctx.lineTo(cx + 18, cy - 72);
+        ctx.lineTo(cx + 24, cy - 20);
+        ctx.closePath();
+        ctx.fill();
+
+        // Coat inner lapel
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(cx - 8, cy - 70, 16, 36);
+
+        // Scarf
+        ctx.fillStyle = heroLook.scarf || '#0ea5e9';
+        ctx.fillRect(cx - 19, cy - 75, 38, 10);
+        ctx.beginPath();
+        ctx.moveTo(cx - 10, cy - 66);
+        ctx.lineTo(cx - 22, cy - 42 + Math.sin(t * 3.5) * 3);
+        ctx.lineTo(cx - 8, cy - 46);
+        ctx.closePath();
+        ctx.fill();
+
+        // Weapon / Katana on right side
+        var bladeCol = heroLook.weaponSkin || heroLook.crystalColor || '#38bdf8';
+        ctx.save();
+        ctx.translate(cx + 24, cy - 52);
+        ctx.rotate(-0.35 + Math.sin(t * 2.8) * 0.04);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(-3, 0, 6, 16);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-7, -2, 14, 4);
+        ctx.fillStyle = bladeCol;
+        ctx.fillRect(-2.5, -62, 5, 60);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-1, -58, 1.5, 52);
+        ctx.restore();
+
+        // Head
+        ctx.fillStyle = '#fde6d8';
+        ctx.fillRect(cx - 18, cy - 110, 36, 34);
+
+        // Eyes
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cx - 12, cy - 96, 8, 8);
+        ctx.fillRect(cx + 4, cy - 96, 8, 8);
+        ctx.fillStyle = heroLook.eye || '#0ea5e9';
+        ctx.fillRect(cx - 10, cy - 95, 5, 6);
+        ctx.fillRect(cx + 6, cy - 95, 5, 6);
+
+        // Hair by Hairstyle
+        var hStyle = heroLook.hairStyle || 'spiky';
+        ctx.fillStyle = heroLook.hair || '#1e3a8a';
+        if (hStyle === 'bob') {
+          ctx.fillRect(cx - 21, cy - 120, 42, 16);
+          ctx.fillRect(cx - 22, cy - 106, 7, 26);
+          ctx.fillRect(cx + 15, cy - 106, 7, 26);
+        } else if (hStyle === 'twintail') {
+          ctx.fillRect(cx - 20, cy - 118, 40, 14);
+          ctx.fillRect(cx - 32, cy - 104, 10, 36);
+          ctx.fillRect(cx + 22, cy - 104, 10, 36);
+        } else if (hStyle === 'topknot') {
+          ctx.fillRect(cx - 19, cy - 118, 38, 13);
+          ctx.fillRect(cx - 7, cy - 134, 14, 18);
+          ctx.fillStyle = heroLook.scarf || '#facc15';
+          ctx.fillRect(cx - 8, cy - 121, 16, 4);
+        } else {
+          // Spiky Ronin
+          ctx.fillRect(cx - 20, cy - 116, 40, 12);
+          ctx.beginPath();
+          ctx.moveTo(cx - 22, cy - 112);
+          ctx.lineTo(cx - 16, cy - 130);
+          ctx.lineTo(cx - 6, cy - 118);
+          ctx.lineTo(cx, cy - 134);
+          ctx.lineTo(cx + 7, cy - 118);
+          ctx.lineTo(cx + 17, cy - 129);
+          ctx.lineTo(cx + 22, cy - 112);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      function buyOrEquipStyle(cat, opt) {
+        var key = cat + ':' + opt.val;
+        if (isStyleOwned(cat, opt.val)) {
+          playSfx('tap');
+          heroLook[cat] = opt.val;
+          applyHeroLookToUI();
+          saveGameProgress();
+          renderCustomiseStudio();
+          drawCustomisePreview(performance.now());
+          return;
+        }
+        if (coins < opt.price) {
+          playSfx('error');
+          showDiscovery('Need ' + opt.price + ' Coins to unlock ' + opt.name + '!');
+          return;
+        }
+        coins -= opt.price;
+        ownedStyles[key] = true;
+        heroLook[cat] = opt.val;
+        playSfx('coin');
+        showDiscovery('Unlocked & equipped ' + opt.name + '!');
+        applyHeroLookToUI();
+        saveGameProgress();
+        renderCustomiseStudio();
+        drawCustomisePreview(performance.now());
+      }
+
+      function renderCustomiseStudio() {
+        var tabsEl = document.getElementById('customise-tabs');
+        var gridEl = document.getElementById('customise-options-grid');
+        var coinsEl = document.getElementById('customise-coins-pill');
+        var auraEl = document.getElementById('customise-aura-tag');
+        var sumEl = document.getElementById('customise-active-summary');
+        if (coinsEl) coinsEl.textContent = coins + ' COINS';
+        if (auraEl) {
+          var aMeta = AURA_META[heroLook.aura || 'none'] || AURA_META.none;
+          auraEl.textContent = 'AURA: ' + aMeta.label;
+          auraEl.style.color = heroLook.aura && heroLook.aura !== 'none' ? aMeta.color : '';
+        }
+        if (sumEl) {
+          sumEl.textContent = findStyleLabel('hairStyle', heroLook.hairStyle) + ' · ' + findStyleLabel('outfit', heroLook.outfit) + ' · ' + findStyleLabel('scarf', heroLook.scarf) + ' Scarf';
+        }
+        if (tabsEl) {
+          tabsEl.innerHTML = CUSTOMISE_CATEGORIES.map(function (c) {
+            var active = c.id === activeCustomiseTab;
+            return '<button type="button" data-ctab="' + c.id + '" class="min-h-[30px] px-1.5 rounded font-label text-[10px] font-semibold border transition-colors ' +
+              (active
+                ? 'bg-dark-primary text-dark-on-primary border-dark-primary'
+                : 'bg-dark-surface-container-high border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface') +
+              '">' + c.label + '</button>';
+          }).join('');
+          tabsEl.querySelectorAll('button[data-ctab]').forEach(function (b) {
+            b.addEventListener('click', function () {
+              playSfx('tap');
+              activeCustomiseTab = b.getAttribute('data-ctab');
+              renderCustomiseStudio();
+            });
+          });
+        }
+        if (gridEl) {
+          var list = CUSTOMISE_CATALOG[activeCustomiseTab] || [];
+          gridEl.innerHTML = list.map(function (opt, idx) {
+            var owned = isStyleOwned(activeCustomiseTab, opt.val);
+            var equipped = heroLook[activeCustomiseTab] === opt.val;
+            var statusBadge = equipped
+              ? '<span class="px-1.5 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono text-[9px] font-bold">EQUIPPED</span>'
+              : (owned
+                ? '<span class="px-1.5 py-0.5 rounded-sm bg-dark-surface-container-highest text-dark-on-surface-variant font-mono text-[9px]">OWNED</span>'
+                : '<span class="px-1.5 py-0.5 rounded-sm bg-dark-tertiary/20 border border-dark-tertiary/60 text-dark-tertiary font-mono text-[9px] font-bold">' + opt.price + ' C</span>');
+            return '<button type="button" data-cidx="' + idx + '" class="p-2 rounded-md border text-left flex flex-col justify-between gap-1.5 transition-colors ' +
+              (equipped
+                ? 'bg-dark-surface-container-high border-dark-primary'
+                : 'bg-dark-surface-container-low border-dark-outline-variant hover:border-dark-primary/60') +
+              '">' +
+              '<div class="flex items-center justify-between gap-1.5 w-full">' +
+                '<span class="w-4 h-4 rounded-sm border border-white/30 shrink-0" style="background:' + opt.swatch + '"></span>' +
+                statusBadge +
+              '</div>' +
+              '<div class="font-label text-[11px] font-semibold text-dark-on-surface truncate w-full">' + opt.name + '</div>' +
+            '</button>';
+          }).join('');
+          gridEl.querySelectorAll('button[data-cidx]').forEach(function (b) {
+            b.addEventListener('click', function () {
+              var i = parseInt(b.getAttribute('data-cidx'), 10);
+              var opt = list[i];
+              if (opt) buyOrEquipStyle(activeCustomiseTab, opt);
+            });
+          });
+        }
+        document.querySelectorAll('.crystal-btn').forEach(function (b) {
+          var isCur = b.getAttribute('data-crystal') === heroLook.crystalName;
+          b.classList.toggle('bg-dark-surface-container-high', isCur);
+          b.classList.toggle('border-dark-primary', isCur);
+          b.classList.toggle('text-dark-primary', isCur);
+          b.classList.toggle('bg-dark-surface-container', !isCur);
+          b.classList.toggle('border-dark-outline-variant', !isCur);
+          b.classList.toggle('text-dark-on-surface', !isCur);
+        });
+      }
+
+      function resetHeroLookToDefault(clearOwned) {
+        Object.assign(heroLook, DEFAULT_HERO_LOOK);
+        if (clearOwned) initOwnedStyles();
+        applyHeroLookToUI();
+      }
+
+      var btnRandomise = document.getElementById('btn-customise-random');
+      if (btnRandomise) {
+        btnRandomise.addEventListener('click', function () {
+          playSfx('tap');
+          CUSTOMISE_CATEGORIES.forEach(function (c) {
+            var ownedList = (CUSTOMISE_CATALOG[c.id] || []).filter(function (o) { return isStyleOwned(c.id, o.val); });
+            if (ownedList.length > 0) {
+              var pick = ownedList[Math.floor(Math.random() * ownedList.length)];
+              heroLook[c.id] = pick.val;
+            }
+          });
+          applyHeroLookToUI();
+          saveGameProgress();
+          renderCustomiseStudio();
+          drawCustomisePreview(performance.now());
+          showDiscovery('Randomised owned hero style!');
+        });
+      }
+      var btnResetLook = document.getElementById('btn-customise-reset');
+      if (btnResetLook) {
+        btnResetLook.addEventListener('click', function () {
+          playSfx('tap');
+          resetHeroLookToDefault(false);
+          saveGameProgress();
+          renderCustomiseStudio();
+          drawCustomisePreview(performance.now());
+          showDiscovery('Hero style reset to default!');
+        });
+      }
 
       document.querySelectorAll('.crystal-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
+          playSfx('tap');
           heroLook.crystalName = btn.getAttribute('data-crystal');
           heroLook.crystalColor = btn.getAttribute('data-color');
           document.getElementById('custom-weapon-pwr').textContent = 'WPN PWR ' + btn.getAttribute('data-pwr');
-          document.querySelectorAll('.crystal-btn').forEach(function (b) {
-            b.classList.remove('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
-            b.classList.add('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface');
-          });
-          btn.classList.remove('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface');
-          btn.classList.add('bg-dark-surface-container-high', 'border-dark-primary', 'text-dark-primary');
+          applyHeroLookToUI();
+          saveGameProgress();
+          renderCustomiseStudio();
         });
       });
 
@@ -3448,6 +3939,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('pet-evo-title').textContent = titles[petStage];
         document.getElementById('pet-evo-desc').textContent = descs[petStage];
         e.target.textContent = petStage >= 3 ? 'Max Evolution Reached' : 'Evolve Pet (Stage ' + (petStage + 1) + ')';
+        saveGameProgress();
       });
 
       // Ancient Ruins Chest & Boss Chamber
@@ -4616,6 +5108,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             welcomeClaimed: welcomeClaimed,
             petStage: petStage,
             heroLook: heroLook,
+            ownedStyles: ownedStyles,
             ruinsQuest: ruinsQuest,
             crystals: ruinsCrystals.map(function (c) { return c.collected; }),
             emberQuest: emberQuest,
@@ -4692,6 +5185,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (typeof data.welcomeClaimed === 'boolean') welcomeClaimed = data.welcomeClaimed;
           if (data.petStage) petStage = data.petStage;
           if (data.heroLook) Object.assign(heroLook, data.heroLook);
+          if (data.ownedStyles) Object.assign(ownedStyles, data.ownedStyles);
+          applyHeroLookToUI();
           if (typeof data.screenShakeEnabled === 'boolean') screenShakeEnabled = data.screenShakeEnabled;
           if (typeof data.bgmEnabled === 'boolean') bgmEnabled = data.bgmEnabled;
           if (typeof data.sfxEnabled === 'boolean') sfxEnabled = data.sfxEnabled;
@@ -7273,6 +7768,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         ctx2d.fillStyle = 'rgba(7,14,29,0.35)';
         ctx2d.fillRect(hx2 - 14, player.y - 2, 28, 8);
         if (!hideBlink) {
+          if (heroLook.aura && heroLook.aura !== 'none') {
+            var aCol2d = (AURA_META[heroLook.aura] || AURA_META.none).color;
+            ctx2d.strokeStyle = aCol2d;
+            ctx2d.lineWidth = 2;
+            ctx2d.beginPath();
+            ctx2d.ellipse(hx2, hy2 - 2, 20 + Math.sin(nowMs / 180) * 2, 6, 0, 0, Math.PI * 2);
+            ctx2d.stroke();
+            var mLim = isLiteActive() ? 2 : 4;
+            ctx2d.fillStyle = aCol2d;
+            for (var am = 0; am < mLim; am++) {
+              var aa = nowMs * 0.003 + (am * Math.PI * 2) / mLim;
+              ctx2d.fillRect(Math.round(hx2 + Math.cos(aa) * 22 - 2), Math.round(hy2 - 30 + Math.sin(aa * 1.5) * 14 - 2), 4, 4);
+            }
+          }
           ctx2d.save();
           if (player.deathTimer > 0) {
             ctx2d.translate(hx2, hy2);
@@ -7280,15 +7789,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             ctx2d.translate(-hx2, -hy2);
           }
           var legOff = Math.round(Math.sin(player.walkPhase) * 6 * player.moveSpeed);
-          ctx2d.fillStyle = heroLook.outfit;
+          ctx2d.fillStyle = heroLook.scarf || heroLook.outfit;
           ctx2d.fillRect(hx2 - player.facing * 14, hy2 - 34, 12, 24);
           ctx2d.fillStyle = '#1e293b'; ctx2d.fillRect(hx2 - 7 + legOff, hy2 - 14, 6, 14); ctx2d.fillRect(hx2 + 1 - legOff, hy2 - 14, 6, 14);
           ctx2d.fillStyle = heroLook.outfit; ctx2d.fillRect(hx2 - 10, hy2 - 36, 20, 22);
+          ctx2d.fillStyle = heroLook.scarf || heroLook.outfit; ctx2d.fillRect(hx2 - 11, hy2 - 38, 22, 5);
           ctx2d.fillStyle = '#fde6d8'; ctx2d.fillRect(hx2 - 10, hy2 - 56, 20, 20);
           ctx2d.fillStyle = heroLook.hair;
-          ctx2d.fillRect(hx2 - 12, hy2 - 60, 24, 9);
+          if (heroLook.hairStyle === 'bob') {
+            ctx2d.fillRect(hx2 - 12, hy2 - 60, 24, 9);
+            ctx2d.fillRect(hx2 - 12, hy2 - 52, 4, 12);
+            ctx2d.fillRect(hx2 + 8, hy2 - 52, 4, 12);
+          } else if (heroLook.hairStyle === 'twintail') {
+            ctx2d.fillRect(hx2 - 12, hy2 - 60, 24, 9);
+            ctx2d.fillRect(hx2 - 16, hy2 - 53, 5, 16);
+            ctx2d.fillRect(hx2 + 11, hy2 - 53, 5, 16);
+          } else if (heroLook.hairStyle === 'topknot') {
+            ctx2d.fillRect(hx2 - 12, hy2 - 60, 24, 8);
+            ctx2d.fillRect(hx2 - 4, hy2 - 68, 8, 9);
+          } else {
+            ctx2d.fillRect(hx2 - 12, hy2 - 60, 24, 9);
+          }
           ctx2d.fillStyle = heroLook.eye; ctx2d.fillRect(hx2 + player.facing * 4, hy2 - 48, 4, 5);
-          ctx2d.fillStyle = heroLook.crystalColor;
+          ctx2d.fillStyle = heroLook.weaponSkin || heroLook.crystalColor;
           ctx2d.fillRect(hx2 + player.facing * 10, hy2 - (player.attackTimer > 0 ? 18 : 34), player.facing * 18, 4);
           ctx2d.restore();
         }
@@ -7361,6 +7884,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           camReadout.textContent = degWrapped + '°';
         }
 
+        var modalCust = document.getElementById('modal-customise');
+        if (modalCust && !modalCust.hasAttribute('hidden') && typeof drawCustomisePreview === 'function') {
+          drawCustomisePreview(nowMs);
+        }
+
         if (use2DFallback || !renderer) {
           render2D(nowMs, inRuinsThriller || inEmberZone, daylight);
         } else {
@@ -7394,16 +7922,45 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           redMoon.visible = false;
         }
 
-        // Sync Customised 3D Hero Colors & Articulated Haath-Pair Swing Animation
+        // Sync Customised 3D Hero Colors, Hairstyle, Scarf, Aura & Blade Skin
         var flashNow = player.hitFlash > 0 && player.hitFlash % 4 < 2;
-        var heroColorKey = (flashNow ? '1' : '0') + '|' + heroLook.outfit + '|' + heroLook.hair + '|' + heroLook.eye + '|' + heroLook.crystalColor;
+        var heroColorKey = (flashNow ? '1' : '0') + '|' + heroLook.outfit + '|' + heroLook.scarf + '|' + heroLook.hair + '|' + heroLook.hairStyle + '|' + heroLook.eye + '|' + (heroLook.weaponSkin || heroLook.crystalColor) + '|' + (heroLook.aura || 'none');
         if (window._lastHeroColorKey !== heroColorKey) {
           window._lastHeroColorKey = heroColorKey;
           hero3D.outfitMat.color.set(flashNow ? '#ffffff' : heroLook.outfit);
-          hero3D.capeMat.color.set(flashNow ? '#ffffff' : heroLook.outfit);
+          hero3D.capeMat.color.set(flashNow ? '#ffffff' : (heroLook.scarf || heroLook.outfit));
           hero3D.hairMat.color.set(flashNow ? '#ffffff' : heroLook.hair);
           hero3D.eyeMat.color.set(heroLook.eye);
-          hero3D.bladeMat.color.set(heroLook.crystalColor);
+          hero3D.bladeMat.color.set(heroLook.weaponSkin || heroLook.crystalColor);
+          if (typeof hero3D.setHairStyle === 'function') {
+            hero3D.setHairStyle(heroLook.hairStyle || 'spiky');
+          }
+          if (hero3D.auraMat) {
+            var aInfo3 = AURA_META[heroLook.aura || 'none'] || AURA_META.none;
+            hero3D.auraMat.color.set(aInfo3.color);
+          }
+        }
+        if (hero3D.auraGroup) {
+          var hasAura = heroLook.aura && heroLook.aura !== 'none';
+          hero3D.auraGroup.visible = !!hasAura;
+          if (hasAura) {
+            var aTime = nowMs * 0.0028;
+            if (hero3D.auraRing) {
+              hero3D.auraRing.rotation.z = aTime;
+              hero3D.auraRing.scale.setScalar(1 + Math.sin(aTime * 2) * 0.08);
+            }
+            if (hero3D.auraMotes) {
+              var liteA = isLiteActive();
+              for (var mi = 0; mi < hero3D.auraMotes.length; mi++) {
+                var mote = hero3D.auraMotes[mi];
+                mote.visible = !liteA || mi < 2;
+                if (mote.visible) {
+                  var ma = aTime * 1.4 + (mi * Math.PI * 2) / hero3D.auraMotes.length;
+                  mote.position.set(Math.cos(ma) * 0.85, 0.45 + Math.sin(ma * 1.7 + mi) * 0.35, Math.sin(ma) * 0.85);
+                }
+              }
+            }
+          }
         }
 
         var hx = to3DX(player.x);
