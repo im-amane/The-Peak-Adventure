@@ -416,7 +416,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div id="elder-dialogue" hidden class="absolute inset-x-0 bottom-3 z-30 flex justify-center px-36 pointer-events-none">
       <div class="pointer-events-auto w-full max-w-[560px] rounded-lg bg-dark-surface-container-lowest/95 border-2 border-dark-tertiary/80 p-3 flex items-center gap-3 shadow-2xl">
         <div id="elder-dialogue-avatar-box" class="w-12 h-12 rounded-lg bg-dark-tertiary-container border-2 border-dark-tertiary flex items-center justify-center shrink-0">
-          <span id="elder-dialogue-avatar" class="font-display text-headline-md text-dark-on-tertiary-container">H</span>
+          <span id="elder-dialogue-avatar" class="material-symbols-outlined text-[28px] text-dark-on-tertiary-container" aria-hidden="true">face</span>
         </div>
         <div class="flex-1 flex flex-col gap-0.5 min-w-0">
           <div class="flex items-center justify-between gap-2">
@@ -459,6 +459,83 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </button>
           <button id="btn-chapter-freeroam" type="button" class="min-h-[44px] rounded bg-dark-primary text-dark-on-primary font-label text-label-lg">
             Free Roam
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1v1 DUEL ARENA HUD (Best of 3 vs AI Rival Kaito) -->
+    <div id="duel-hud" hidden class="pointer-events-none absolute top-3 inset-x-0 z-25 flex justify-center px-3">
+      <div class="glitch-panel pointer-events-auto w-full max-w-[660px] rounded-lg bg-dark-surface-container-lowest/92 border border-dark-secondary/70 px-3 py-2 flex items-center justify-between gap-3 shadow-2xl">
+        <!-- Hero Side -->
+        <div class="flex-1 min-w-0 flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-1.5">
+            <span id="duel-hero-name" class="font-headline text-[12px] text-dark-primary tracking-wide truncate">HERO</span>
+            <div id="duel-hero-pips" class="flex items-center gap-1 shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full border border-dark-primary bg-transparent"></span>
+              <span class="w-2.5 h-2.5 rounded-full border border-dark-primary bg-transparent"></span>
+            </div>
+          </div>
+          <div class="h-2.5 rounded-full bg-dark-surface-container-high overflow-hidden border border-dark-outline-variant/60">
+            <div id="duel-hero-hp-fill" class="h-full bg-dark-primary transition-all duration-100" style="width:100%"></div>
+          </div>
+          <span id="duel-hero-hp-text" class="font-mono text-[10px] text-dark-on-surface-variant tabular-nums">100 / 100 HP</span>
+        </div>
+
+        <!-- Round & Timer Center -->
+        <div class="shrink-0 flex flex-col items-center justify-center px-2.5 py-1 rounded bg-dark-surface-container border border-dark-outline-variant/70 min-w-[104px]">
+          <span id="duel-round-label" class="font-mono font-bold text-[10px] text-dark-tertiary tracking-wider">ROUND 1 / 3</span>
+          <span id="duel-timer-text" class="font-headline text-[18px] text-dark-on-surface leading-tight tabular-nums">60s</span>
+          <span class="font-mono text-[9px] text-dark-on-surface-variant">BEST OF 3</span>
+        </div>
+
+        <!-- AI Rival Kaito Side -->
+        <div class="flex-1 min-w-0 flex flex-col gap-1 text-right">
+          <div class="flex items-center justify-between gap-1.5">
+            <div id="duel-kaito-pips" class="flex items-center gap-1 shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full border border-dark-secondary bg-transparent"></span>
+              <span class="w-2.5 h-2.5 rounded-full border border-dark-secondary bg-transparent"></span>
+            </div>
+            <span class="font-headline text-[12px] text-dark-secondary tracking-wide truncate">KAITO · AI RIVAL</span>
+          </div>
+          <div class="h-2.5 rounded-full bg-dark-surface-container-high overflow-hidden border border-dark-outline-variant/60">
+            <div id="duel-kaito-hp-fill" class="h-full bg-dark-secondary transition-all duration-100 ml-auto" style="width:100%"></div>
+          </div>
+          <span id="duel-kaito-hp-text" class="font-mono text-[10px] text-dark-on-surface-variant tabular-nums">200 / 200 HP</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DUEL ROUND BANNER -->
+    <div id="duel-round-banner" hidden class="pointer-events-none absolute inset-x-0 top-24 z-30 flex justify-center">
+      <div class="px-6 py-2 rounded-lg bg-dark-surface-container-lowest/95 border-2 border-dark-tertiary shadow-2xl">
+        <span id="duel-round-banner-text" class="font-display text-headline-lg text-dark-tertiary tracking-widest uppercase">ROUND 1 · FIGHT!</span>
+      </div>
+    </div>
+
+    <!-- DUEL MATCH RESULT MODAL -->
+    <div id="modal-duel-result" hidden class="absolute inset-0 z-40 bg-dark-surface/85 flex items-center justify-center p-gutter-md">
+      <div class="glitch-panel w-full max-w-[440px] rounded-lg bg-dark-surface-container border-2 border-dark-secondary p-gutter-lg flex flex-col items-center gap-gutter-md text-center shadow-2xl">
+        <div class="flex items-center gap-2 text-dark-tertiary">
+          <span id="duel-result-icon" class="material-symbols-outlined text-[40px]" aria-hidden="true">emoji_events</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <h2 id="duel-result-title" class="font-display text-headline-lg text-dark-on-surface tracking-wide">VICTORY!</h2>
+          <p id="duel-result-sub" class="font-body text-body-md text-dark-on-surface-variant">AI Rival: Kaito the Stormblade · Score 2 - 0</p>
+        </div>
+        <div class="w-full rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex items-center justify-around font-mono text-label-sm">
+          <span id="duel-reward-coins" class="text-dark-tertiary">+100 COINS</span>
+          <span id="duel-reward-xp" class="text-dark-primary">+80 XP</span>
+        </div>
+        <span id="duel-result-record" class="font-mono text-[11px] text-dark-on-surface-variant">Duel Record: 1 W / 0 L</span>
+        <div class="w-full grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+          <button id="btn-duel-rematch" type="button" class="min-h-[44px] rounded bg-dark-secondary-container text-dark-on-secondary-container border border-dark-secondary font-label text-label-lg font-semibold flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">replay</span>
+            <span>Rematch</span>
+          </button>
+          <button id="btn-duel-exit" type="button" class="min-h-[44px] rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-lg flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+            <span>Exit to Home</span>
           </button>
         </div>
       </div>
@@ -601,9 +678,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">groups</span>
                 <span>Multiplayer</span>
               </button>
-              <button type="button" data-mode="duel" class="mode-btn px-2 py-1.5 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-[12px] flex items-center gap-1.5 hover:border-dark-secondary">
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swords</span>
-                <span>Duel</span>
+              <button type="button" id="mode-duel-btn" data-mode="duel" class="mode-btn relative px-2 py-1.5 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-[11px] flex items-center gap-1 hover:border-dark-secondary">
+                <span class="material-symbols-outlined text-[15px] shrink-0" aria-hidden="true">swords</span>
+                <span class="truncate">Duel (AI)</span>
+                <span id="duel-record-badge" class="ml-auto font-mono text-[9px] text-dark-tertiary shrink-0">W:0/L:0</span>
               </button>
               <button type="button" data-mode="freeroam" class="mode-btn px-2 py-1.5 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-[12px] flex items-center gap-1.5 hover:border-dark-tertiary">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">explore</span>
@@ -2669,6 +2747,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             : 'LV 01–0' + maxOpen + ' OPEN · REACH LV 08 TO UNLOCK ALL 25 AREAS';
         }
       }
+      var duelStats = { wins: 0, losses: 0 };
       var LEVEL_GATES = {
         'btn-menu': { lv: 2, label: 'Command Menu' },
         'btn-dash': { lv: 2, label: 'Anime Dash' },
@@ -2686,7 +2765,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         'btn-menu-guild': { lv: 8, label: 'Guild Hall' },
         'btn-menu-customise': { lv: 8, label: 'Hero Customise' },
         'btn-menu-arcade': { lv: 8, label: 'Tavern Arcade' },
-        'btn-menu-duel': { lv: 8, label: 'Boss Duel' }
+        'btn-menu-duel': { lv: 8, label: 'Boss Duel' },
+        'mode-duel-btn': { lv: 6, label: 'Duel' }
       };
       var ROADMAP_TIERS = [
         { lv: 1, title: 'Play · Joystick · Attack', icon: 'swords' },
@@ -2694,7 +2774,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         { lv: 3, title: 'World & Story Map', icon: 'map' },
         { lv: 4, title: 'Bag · Gear · Rifle', icon: 'backpack' },
         { lv: 5, title: 'Elemental Skills', icon: 'auto_awesome' },
-        { lv: 6, title: 'Kitsune Companion Pet', icon: 'pets' },
+        { lv: 6, title: 'Kitsune Pet & 1v1 Duel', icon: 'pets' },
         { lv: 7, title: 'Starlight Shop & Rewards', icon: 'storefront' },
         { lv: 8, title: 'ALL UNLOCKED + Guild', icon: 'castle' }
       ];
@@ -2820,6 +2900,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           }
         });
         renderLevelGrid();
+        var dRec = document.getElementById('duel-record-badge');
+        if (dRec && typeof duelStats !== 'undefined') dRec.textContent = 'W:' + duelStats.wins + '/L:' + duelStats.losses;
         if (typeof shopCatalog !== 'undefined' && typeof activeShopTab !== 'undefined' && typeof renderShop === 'function') renderShop();
       }
       syncUnlockSystem();
@@ -2835,17 +2917,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var playLabelEl = document.getElementById('btn-play-label');
       function updateModeButtons() {
         modeBtns.forEach(function (b) {
+          var isDuel = b.getAttribute('data-mode') === 'duel';
           var active = b.getAttribute('data-mode') === selectedGameMode;
           b.className = active
-            ? 'mode-btn px-2 py-1.5 rounded-md bg-dark-primary text-dark-on-primary border border-dark-primary font-label text-[12px] font-semibold flex items-center gap-1.5'
-            : 'mode-btn px-2 py-1.5 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-[12px] flex items-center gap-1.5 hover:border-dark-primary';
+            ? 'mode-btn relative px-2 py-1.5 rounded-md bg-dark-primary text-dark-on-primary border border-dark-primary font-label ' + (isDuel ? 'text-[11px] gap-1' : 'text-[12px] gap-1.5') + ' font-semibold flex items-center'
+            : 'mode-btn relative px-2 py-1.5 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label ' + (isDuel ? 'text-[11px] gap-1' : 'text-[12px] gap-1.5') + ' flex items-center hover:border-dark-primary';
         });
         if (playLabelEl) playLabelEl.textContent = MODE_LABELS[selectedGameMode] || 'PLAY';
       }
       modeBtns.forEach(function (b) {
         b.addEventListener('click', function () {
           playSfx('tap');
-          selectedGameMode = b.getAttribute('data-mode') || 'story';
+          var mode = b.getAttribute('data-mode') || 'story';
+          if (mode === 'duel' && !isFeatureUnlocked(6, 'Duel')) return;
+          selectedGameMode = mode;
           updateModeButtons();
         });
       });
@@ -2862,7 +2947,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (!hint || !txt) return;
         var inGameplay = startScreen.hasAttribute('hidden') && loadingScreen.hasAttribute('hidden');
         var dlgOpen = typeof elderDialogOpen !== 'undefined' && elderDialogOpen;
-        if (tutorialDone || !inGameplay || dlgOpen || isPaused) {
+        if (tutorialDone || !inGameplay || dlgOpen || isPaused || (typeof duelState !== 'undefined' && duelState.active)) {
           hint.setAttribute('hidden', '');
           return;
         }
@@ -2887,6 +2972,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       function enterLiveWorld(modeOverride) {
         var mode = modeOverride || selectedGameMode;
+        if (mode === 'duel' && !isFeatureUnlocked(6, 'Duel')) return;
         isPaused = false;
         startScreen.setAttribute('hidden', '');
         loadingScreen.setAttribute('hidden', '');
@@ -2895,13 +2981,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         hudLayer.removeAttribute('hidden');
         resizeCanvas();
         streamStage = 3;
+        if (mode === 'duel') {
+          if (typeof startDuelArena === 'function') startDuelArena();
+          updateTutorialUI();
+          showDiscovery('1v1 Duel Arena · Face AI Rival: Kaito the Stormblade!');
+          return;
+        }
+        if (typeof duelState !== 'undefined' && duelState.active && typeof exitDuelArena === 'function') {
+          exitDuelArena(false);
+        }
         updateTutorialUI();
         if (mode === 'multiplayer') {
           showDiscovery('Multiplayer Co-op Active · Ally Sora joined Emerald Valley!');
-        } else if (mode === 'duel') {
-          if (typeof openBossArena === 'function') openBossArena();
-          else document.getElementById('modal-boss-arena').removeAttribute('hidden');
-          showDiscovery('1v1 Duel Arena · Face the Shadow Guardian!');
         } else if (mode === 'freeroam') {
           showDiscovery('Free Roam Open World · Drag to Orbit 360° & Explore!');
         } else if (!welcomeClaimed && !tutorialDone) {
@@ -2979,6 +3070,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         dailyClaimDate = '';
         if (typeof guildState !== 'undefined') {
           guildState = { joined: false, name: '', color: '#0ea5e9', symbol: 'shield', contrib: 0, guildCoins: 0, quests: { kills: 0, crystals: 0, braziers: 0 } };
+        }
+        if (typeof duelStats !== 'undefined') {
+          duelStats.wins = 0;
+          duelStats.losses = 0;
         }
         if (typeof applyGearLook === 'function') applyGearLook();
         if (typeof syncSkillSlotsHUD === 'function') syncSkillSlotsHUD();
@@ -3112,7 +3207,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         },
         {
           id: 'Ch. 02',
-          title: 'Ch. 02 · The Hidden Sakura Cave',
+          title: 'CH.02 · Emberfall Ruins',
           speaker: 'KITSUNE PUP · WHISPERING WOODS',
           dialogue: '"My ears sense an ancient crystal sleeping inside the mossy cave west of the village! Let\'s uncover it before dusk falls."',
           obj: 'Objective: Discover the Secret Sakura Cave & open its Crystal Chest.',
@@ -4526,6 +4621,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             emberQuest: emberQuest,
             braziers: emberBraziers.map(function (b) { return b.lit; }),
             guildState: guildState,
+            duelStats: typeof duelStats !== 'undefined' ? duelStats : { wins: 0, losses: 0 },
             screenShakeEnabled: screenShakeEnabled,
             bgmEnabled: bgmEnabled,
             sfxEnabled: sfxEnabled,
@@ -4622,6 +4718,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             Object.assign(guildState, data.guildState);
             if (!guildState.quests) guildState.quests = { kills: 0, crystals: 0, braziers: 0 };
           }
+          if (data.duelStats && typeof duelStats !== 'undefined') {
+            duelStats.wins = Number(data.duelStats.wins) || 0;
+            duelStats.losses = Number(data.duelStats.losses) || 0;
+          }
         } catch (e) {}
       }
 
@@ -4671,8 +4771,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (screenShakeEnabled && !isLiteActive()) shakeTimer = 7;
         addFloatingText(player.x, player.y - 54, '-' + reduced + (crystalShieldTimer > 0 ? ' SHIELD' : ' HP'), crystalShieldTimer > 0 ? '#a855f7' : '#f43f5e');
         updateHpHud();
+        if (typeof duelState !== 'undefined' && duelState.active && typeof updateDuelHud === 'function') updateDuelHud();
         if (playerStats.hp <= 0) {
-          player.deathTimer = 1;
+          if (typeof duelState !== 'undefined' && duelState.active && typeof endDuelRound === 'function') {
+            endDuelRound('kaito');
+          } else {
+            player.deathTimer = 1;
+          }
         }
       }
 
@@ -4844,7 +4949,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var spk = document.getElementById('elder-dialogue-speaker');
         var ava = document.getElementById('elder-dialogue-avatar');
         if (spk) spk.textContent = dialogueMode === 'ren' ? 'SCOUT REN' : 'ELDER HANA';
-        if (ava) ava.textContent = dialogueMode === 'ren' ? 'local_fire_department' : 'face_3';
+        if (ava) ava.textContent = dialogueMode === 'ren' ? 'local_fire_department' : 'face';
         elderDialogOpen = true;
         elderIdx = 0;
         document.getElementById('elder-dialogue').hidden = false;
@@ -5411,7 +5516,328 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var camX = 0;
       var _lastGateToast = 0;
 
+      var DUEL_ARENA = { x: 1450, y: 400, r: 142 };
+      var duelState = {
+        active: false,
+        round: 1,
+        heroWins: 0,
+        kaitoWins: 0,
+        timer: 60,
+        roundPause: 0,
+        matchEnded: false,
+        savedPos: { x: 230, y: 400 }
+      };
+      var kaito = {
+        x: 1535, y: 400, z: 0, vx: 0, vy: 0,
+        hp: 200, maxHp: 200, yaw: -Math.PI / 2, walkPhase: 0,
+        hitFlash: 0, kbx: 0, kby: 0,
+        aiState: 'approach', stateTimer: 40, atkCd: 30, dashCd: 110,
+        windupTimer: 0, attackTimer: 0, dashTimer: 0, strafeDir: 1
+      };
+      var _duelBannerTimer = null;
+
+      function showDuelBanner(msg, durMs) {
+        var ban = document.getElementById('duel-round-banner');
+        var txt = document.getElementById('duel-round-banner-text');
+        if (!ban || !txt) return;
+        txt.textContent = msg;
+        ban.hidden = false;
+        clearTimeout(_duelBannerTimer);
+        _duelBannerTimer = setTimeout(function () { ban.hidden = true; }, durMs || 1500);
+      }
+
+      function updateDuelHud() {
+        var hName = document.getElementById('duel-hero-name');
+        if (hName) hName.textContent = 'HERO · LV ' + String(getPlayerLv()).padStart(2, '0');
+        var hFill = document.getElementById('duel-hero-hp-fill');
+        var hTxt = document.getElementById('duel-hero-hp-text');
+        if (hFill) hFill.style.width = Math.max(0, Math.round((playerStats.hp / playerStats.maxHp) * 100)) + '%';
+        if (hTxt) hTxt.textContent = Math.max(0, Math.round(playerStats.hp)) + ' / ' + playerStats.maxHp + ' HP';
+
+        var kFill = document.getElementById('duel-kaito-hp-fill');
+        var kTxt = document.getElementById('duel-kaito-hp-text');
+        if (kFill) kFill.style.width = Math.max(0, Math.round((kaito.hp / kaito.maxHp) * 100)) + '%';
+        if (kTxt) kTxt.textContent = Math.max(0, Math.round(kaito.hp)) + ' / ' + kaito.maxHp + ' HP';
+
+        var rLbl = document.getElementById('duel-round-label');
+        var tTxt = document.getElementById('duel-timer-text');
+        if (rLbl) rLbl.textContent = 'ROUND ' + duelState.round + ' / 3';
+        if (tTxt) tTxt.textContent = Math.max(0, Math.ceil(duelState.timer)) + 's';
+
+        var hPips = document.getElementById('duel-hero-pips');
+        if (hPips) {
+          Array.prototype.forEach.call(hPips.children, function (pip, idx) {
+            pip.className = idx < duelState.heroWins
+              ? 'w-2.5 h-2.5 rounded-full border border-dark-primary bg-dark-primary shadow'
+              : 'w-2.5 h-2.5 rounded-full border border-dark-primary bg-transparent';
+          });
+        }
+        var kPips = document.getElementById('duel-kaito-pips');
+        if (kPips) {
+          Array.prototype.forEach.call(kPips.children, function (pip, idx) {
+            pip.className = idx < duelState.kaitoWins
+              ? 'w-2.5 h-2.5 rounded-full border border-dark-secondary bg-dark-secondary shadow'
+              : 'w-2.5 h-2.5 rounded-full border border-dark-secondary bg-transparent';
+          });
+        }
+      }
+
+      function resetDuelRoundPositions() {
+        player.x = DUEL_ARENA.x - 84;
+        player.y = DUEL_ARENA.y;
+        player.z = 0; player.vz = 0; player.kbx = 0; player.kby = 0;
+        player.yaw = Math.PI / 2; player.facing = 1;
+        player.invuln = 24; player.hitFlash = 0; player.deathTimer = 0;
+        playerStats.hp = playerStats.maxHp;
+        updateHpHud();
+
+        kaito.maxHp = 180 + getPlayerLv() * 15;
+        kaito.hp = kaito.maxHp;
+        kaito.x = DUEL_ARENA.x + 84;
+        kaito.y = DUEL_ARENA.y;
+        kaito.z = 0; kaito.kbx = 0; kaito.kby = 0;
+        kaito.yaw = -Math.PI / 2;
+        kaito.hitFlash = 0; kaito.aiState = 'approach';
+        kaito.atkCd = 36; kaito.dashCd = 90;
+        kaito.windupTimer = 0; kaito.attackTimer = 0; kaito.dashTimer = 0;
+        duelState.timer = 60;
+        duelState.roundPause = 0;
+        updateDuelHud();
+      }
+
+      function startDuelArena() {
+        if (!duelState.active) {
+          duelState.savedPos = { x: player.x, y: player.y };
+        }
+        duelState.active = true;
+        duelState.round = 1;
+        duelState.heroWins = 0;
+        duelState.kaitoWins = 0;
+        duelState.matchEnded = false;
+        gameOverActive = false;
+        var gm = document.getElementById('modal-gameover');
+        if (gm) gm.hidden = true;
+        var dr = document.getElementById('modal-duel-result');
+        if (dr) dr.hidden = true;
+        var qt = document.getElementById('quest-tracker');
+        if (qt) qt.hidden = true;
+        var rb = document.getElementById('ruins-boss-bar');
+        if (rb) rb.hidden = true;
+        var dh = document.getElementById('duel-hud');
+        if (dh) dh.hidden = false;
+        resetDuelRoundPositions();
+        camOrbitYaw = -Math.PI / 2;
+        camUserLastDrag = Date.now();
+        showDuelBanner('ROUND 1 · FIGHT!', 1400);
+      }
+
+      function finishDuelMatch() {
+        duelState.matchEnded = true;
+        var heroWon = duelState.heroWins > duelState.kaitoWins;
+        if (heroWon) {
+          duelStats.wins++;
+          registerComboAndXp(80, 100);
+          playSfx('crystal');
+        } else {
+          duelStats.losses++;
+          registerComboAndXp(25, 25);
+        }
+        if (typeof saveGameProgress === 'function') saveGameProgress();
+        if (typeof syncUnlockSystem === 'function') syncUnlockSystem();
+
+        var title = document.getElementById('duel-result-title');
+        var icon = document.getElementById('duel-result-icon');
+        var sub = document.getElementById('duel-result-sub');
+        var rCoins = document.getElementById('duel-reward-coins');
+        var rXp = document.getElementById('duel-reward-xp');
+        var rRec = document.getElementById('duel-result-record');
+        if (title) {
+          title.textContent = heroWon ? 'VICTORY!' : 'DEFEAT';
+          title.className = heroWon
+            ? 'font-display text-headline-lg text-dark-primary tracking-wide'
+            : 'font-display text-headline-lg text-dark-secondary tracking-wide';
+        }
+        if (icon) icon.textContent = heroWon ? 'emoji_events' : 'swords';
+        if (sub) sub.textContent = 'AI Rival: Kaito the Stormblade · Score ' + duelState.heroWins + ' - ' + duelState.kaitoWins;
+        if (rCoins) rCoins.textContent = heroWon ? '+100 COINS' : '+25 COINS';
+        if (rXp) rXp.textContent = heroWon ? '+80 XP' : '+25 XP';
+        if (rRec) rRec.textContent = 'Duel Record: ' + duelStats.wins + ' W / ' + duelStats.losses + ' L';
+        var modal = document.getElementById('modal-duel-result');
+        if (modal) modal.hidden = false;
+      }
+
+      function endDuelRound(winner) {
+        if (!duelState.active || duelState.roundPause > 0 || duelState.matchEnded) return;
+        if (winner === 'hero') {
+          duelState.heroWins++;
+          showDuelBanner('ROUND ' + duelState.round + ' WON!', 1200);
+        } else {
+          duelState.kaitoWins++;
+          showDuelBanner('ROUND ' + duelState.round + ' LOST!', 1200);
+        }
+        updateDuelHud();
+        duelState.roundPause = 75;
+      }
+
+      function exitDuelArena(returnHome) {
+        duelState.active = false;
+        duelState.matchEnded = false;
+        var dh = document.getElementById('duel-hud');
+        if (dh) dh.hidden = true;
+        var ban = document.getElementById('duel-round-banner');
+        if (ban) ban.hidden = true;
+        var dr = document.getElementById('modal-duel-result');
+        if (dr) dr.hidden = true;
+        var qt = document.getElementById('quest-tracker');
+        if (qt) qt.hidden = false;
+        player.x = duelState.savedPos.x || 230;
+        player.y = duelState.savedPos.y || 400;
+        player.z = 0; player.vz = 0; player.kbx = 0; player.kby = 0;
+        player.deathTimer = 0;
+        playerStats.hp = playerStats.maxHp;
+        updateHpHud();
+        if (returnHome) {
+          hudLayer.setAttribute('hidden', '');
+          startScreen.removeAttribute('hidden');
+          if (typeof syncUnlockSystem === 'function') syncUnlockSystem();
+        }
+      }
+
+      document.getElementById('btn-duel-rematch').addEventListener('click', function () {
+        playSfx('tap');
+        startDuelArena();
+      });
+      document.getElementById('btn-duel-exit').addEventListener('click', function () {
+        playSfx('tap');
+        exitDuelArena(true);
+      });
+
+      function updateDuel(dt, dtSec, stNow) {
+        if (duelState.matchEnded) return;
+        if (duelState.roundPause > 0) {
+          duelState.roundPause -= dt;
+          if (duelState.roundPause <= 0) {
+            if (duelState.heroWins >= 2 || duelState.kaitoWins >= 2) {
+              finishDuelMatch();
+            } else {
+              duelState.round++;
+              resetDuelRoundPositions();
+              showDuelBanner('ROUND ' + duelState.round + ' · FIGHT!', 1300);
+            }
+          }
+          return;
+        }
+
+        duelState.timer = Math.max(0, duelState.timer - dtSec);
+        if (duelState.timer <= 0) {
+          var heroPct = playerStats.hp / playerStats.maxHp;
+          var kaitoPct = kaito.hp / kaito.maxHp;
+          endDuelRound(heroPct >= kaitoPct ? 'hero' : 'kaito');
+          return;
+        }
+
+        if (kaito.hitFlash > 0) kaito.hitFlash--;
+        if (kaito.atkCd > 0) kaito.atkCd -= dt;
+        if (kaito.dashCd > 0) kaito.dashCd -= dt;
+        if (kaito.attackTimer > 0) kaito.attackTimer--;
+
+        var dx = player.x - kaito.x;
+        var dy = player.y - kaito.y;
+        var dist = Math.hypot(dx, dy) || 1;
+        kaito.yaw = Math.atan2(dx, dy);
+
+        // AI Rival Kaito State Machine: approach, strafe, dash, telegraphed windup -> strike
+        var kMoveX = 0, kMoveY = 0;
+        if (kaito.windupTimer > 0) {
+          kaito.windupTimer -= dt;
+          if (kaito.windupTimer <= 0) {
+            kaito.attackTimer = 14;
+            kaito.atkCd = 54;
+            kaito.aiState = 'strafe';
+            kaito.stateTimer = 42;
+            playSfx('hit');
+            for (var kp = 0; kp < (isLiteActive() ? 4 : 8); kp++) {
+              var ka = (Math.PI * 2 * kp) / (isLiteActive() ? 4 : 8);
+              spawnParticle({ x: kaito.x + Math.sin(kaito.yaw) * 20, y: kaito.y - 16, vx: Math.cos(ka) * 3.6, vy: Math.sin(ka) * 3.6, life: 14, type: 'plasma' });
+            }
+            if (dist < 68) {
+              var kDmg = 16 + Math.floor(getPlayerLv() * 1.5);
+              damagePlayer(kDmg, kaito.x, kaito.y);
+            }
+          }
+        } else if (kaito.dashTimer > 0) {
+          kaito.dashTimer -= dt;
+          kMoveX = (dx / dist) * 5.2;
+          kMoveY = (dy / dist) * 5.2;
+        } else if (dist > 52) {
+          kaito.aiState = 'approach';
+          kMoveX = (dx / dist) * 2.45;
+          kMoveY = (dy / dist) * 2.45;
+          kaito.walkPhase += 0.22 * dt;
+          if (dist > 95 && kaito.dashCd <= 0) {
+            kaito.dashTimer = 12;
+            kaito.dashCd = 140;
+            addFloatingText(kaito.x, kaito.y - 44, 'STORM DASH!', '#38bdf8');
+          }
+        } else if (kaito.atkCd <= 0) {
+          kaito.windupTimer = 28;
+          kaito.aiState = 'windup';
+          addFloatingText(kaito.x, kaito.y - 46, '!', '#f43f5e');
+        } else {
+          // Lateral strafe around Hero while waiting for attack cooldown
+          kaito.stateTimer -= dt;
+          if (kaito.stateTimer <= 0) {
+            kaito.strafeDir *= -1;
+            kaito.stateTimer = 38;
+          }
+          kMoveX = (-dy / dist) * 1.85 * kaito.strafeDir;
+          kMoveY = (dx / dist) * 1.85 * kaito.strafeDir;
+          kaito.walkPhase += 0.18 * dt;
+        }
+
+        var knx = kaito.x + kMoveX * dt + kaito.kbx * dt;
+        var kny = kaito.y + kMoveY * dt + kaito.kby * dt;
+        kaito.kbx *= 0.78;
+        kaito.kby *= 0.78;
+        var kDistCenter = Math.hypot(knx - DUEL_ARENA.x, kny - DUEL_ARENA.y);
+        if (kDistCenter > DUEL_ARENA.r - 14) {
+          var kScale = (DUEL_ARENA.r - 14) / kDistCenter;
+          knx = DUEL_ARENA.x + (knx - DUEL_ARENA.x) * kScale;
+          kny = DUEL_ARENA.y + (kny - DUEL_ARENA.y) * kScale;
+        }
+        kaito.x = knx;
+        kaito.y = kny;
+
+        // Hero Attack / Skill / Bullet hitting Kaito
+        var hitMelee = (player.attackTimer === 14 || player.skillBurst === 20) && dist < 74;
+        var hitBullet = false;
+        bullets.forEach(function (b) {
+          if (b.life > 0 && Math.hypot(b.x - kaito.x, b.y - (kaito.y - 16)) < 26) { b.life = 0; hitBullet = true; }
+        });
+        if (hitMelee || hitBullet) {
+          var atkMult = stNow.atk / 20;
+          var dmg = Math.round((player.skillBurst === 20 ? 38 : 22) * atkMult);
+          kaito.hp = Math.max(0, kaito.hp - dmg);
+          kaito.hitFlash = 10;
+          kaito.kbx = (dx / dist) * -5.2;
+          kaito.kby = (dy / dist) * -5.2;
+          if (hitMelee) hitStopTimer = 2;
+          addFloatingText(kaito.x, kaito.y - 42, player.skillBurst === 20 ? '-' + dmg + ' CRIT!' : '-' + dmg, '#89CEFF');
+          for (var p = 0; p < (isLiteActive() ? 4 : 7); p++) {
+            spawnParticle({ x: kaito.x, y: kaito.y - 16, vx: (Math.random() - 0.5) * 4.5, vy: (Math.random() - 0.5) * 4.5, life: 15, type: 'plasma' });
+          }
+          if (kaito.hp <= 0) {
+            endDuelRound('hero');
+            return;
+          }
+        }
+        updateDuelHud();
+      }
+
       function isBlocked(nx, ny) {
+        if (duelState.active) {
+          return Math.hypot(nx - DUEL_ARENA.x, ny - DUEL_ARENA.y) > DUEL_ARENA.r - 12;
+        }
         if (nx < 30 || nx > WORLD_W - 30 || ny < 245 || ny > 575) return true;
         if (nx > 450 && nx < 540 && (ny < 365 || ny > 430)) return true;
         if (nx > 90 && nx < 220 && ny > 265 && ny < 345) return true;
@@ -5590,7 +6016,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             if (cp) cp.hidden = true;
           }
         }
-        if (!shadowBoss.active && playerStats.hp < playerStats.maxHp && Math.random() < 0.02) {
+        if (!shadowBoss.active && !duelState.active && playerStats.hp < playerStats.maxHp && Math.random() < 0.02) {
           playerStats.hp = Math.min(playerStats.maxHp, playerStats.hp + 1);
           updateHpHud();
         }
@@ -5615,6 +6041,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (sp.y > 560 || sp.x < 0) { sp.x = Math.random() * WORLD_W; sp.y = 30; }
         }
 
+        if (duelState.active) {
+          updateDuel(dt, dtSec, stNow);
+        } else {
         // Exploration Discoveries (Hidden Cave, Ancient Ruins, Eastern Shrine, Elder Hana Dialogue)
         if (!discovered.cave && Math.hypot(player.x - 78, player.y - 475) < 48) {
           discovered.cave = true;
@@ -6067,6 +6496,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             }
           }
         });
+        }
 
         // Bullets, Boss Orbs, particles & floating texts
         bullets = bullets.filter(function (b) { b.x += b.vx * dt; b.y += (b.vy || 0) * dt; b.life--; return b.life > 0; });
@@ -6387,6 +6817,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // Instantiate Modular Low-Poly Voxel 3D Models (Hero, NPC, Pet, Monsters, Boss)
       var hero3D = AM.createHeroModel({ outfit: heroLook.outfit, hair: heroLook.hair, eye: heroLook.eye, crystal: heroLook.crystalColor });
       scene.add(hero3D.group);
+
+      // 1v1 Duel Arena 3D Ring + 4 Corner Banners/Torches + Kaito the Stormblade
+      var duelArenaGroup = new THREE.Group();
+      duelArenaGroup.position.set(to3DX(DUEL_ARENA.x), 0.03, to3DZ(DUEL_ARENA.y));
+      var duelFloorMesh = new THREE.Mesh(
+        new THREE.CircleGeometry(DUEL_ARENA.r * 0.08, 24),
+        new THREE.MeshLambertMaterial({ color: 0x1e293b })
+      );
+      duelFloorMesh.rotation.x = -Math.PI / 2;
+      duelArenaGroup.add(duelFloorMesh);
+      var duelBorderMesh = new THREE.Mesh(
+        new THREE.RingGeometry(DUEL_ARENA.r * 0.076, DUEL_ARENA.r * 0.081, 24),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+      );
+      duelBorderMesh.rotation.x = -Math.PI / 2;
+      duelBorderMesh.position.y = 0.02;
+      duelArenaGroup.add(duelBorderMesh);
+      var arenaR3 = DUEL_ARENA.r * 0.078;
+      [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(function (cDir) {
+        var bx = cDir[0] * arenaR3 * 0.72, bz = cDir[1] * arenaR3 * 0.72;
+        var post = new THREE.Mesh(new THREE.BoxGeometry(0.55, 3.6, 0.55), AM.pbrMat(0x475569, 'stone'));
+        post.position.set(bx, 1.8, bz);
+        var banner = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.6, 0.75), new THREE.MeshBasicMaterial({ color: 0x0ea5e9 }));
+        banner.position.set(bx, 2.3, bz);
+        var dFlame = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.62, 0.52), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        dFlame.position.set(bx, 3.95, bz);
+        torchFlames.push(dFlame);
+        duelArenaGroup.add(post, banner, dFlame);
+      });
+      duelArenaGroup.visible = false;
+      scene.add(duelArenaGroup);
+
+      var kaito3D = AM.createHeroModel({ outfit: '#312e81', hair: '#38bdf8', eye: '#a855f7', crystal: '#818cf8' });
+      kaito3D.group.visible = false;
+      scene.add(kaito3D.group);
 
       var elder3D = AM.createNPCModel({ outfit: '#fbbf24', hair: '#f472b6', eye: '#f59e0b', crystal: '#fbbf24' });
       scene.add(elder3D.group);
@@ -6710,6 +7175,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ctx2d.fillStyle = ch.opened ? '#475569' : '#f59e0b';
           ctx2d.fillRect(Math.round(ch.x - camX - 11), ch.y - 14, 22, 14);
         });
+
+        // 1v1 Duel Arena Ring & AI Rival Kaito (2D Fallback)
+        if (duelState.active) {
+          var dax = Math.round(DUEL_ARENA.x - camX);
+          ctx2d.fillStyle = 'rgba(30, 41, 59, 0.88)';
+          ctx2d.beginPath();
+          ctx2d.arc(dax, DUEL_ARENA.y, DUEL_ARENA.r, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.strokeStyle = '#38bdf8';
+          ctx2d.lineWidth = 4;
+          ctx2d.stroke();
+          var kx2 = Math.round(kaito.x - camX), ky2 = Math.round(kaito.y);
+          ctx2d.fillStyle = kaito.hitFlash > 0 ? '#ffffff' : (kaito.windupTimer > 0 && Math.floor(nowMs / 80) % 2 === 0 ? '#f43f5e' : '#312e81');
+          ctx2d.fillRect(kx2 - 11, ky2 - 36, 22, 26);
+          ctx2d.fillStyle = '#fde6d8';
+          ctx2d.fillRect(kx2 - 9, ky2 - 54, 18, 18);
+          ctx2d.fillStyle = '#38bdf8';
+          ctx2d.fillRect(kx2 - 11, ky2 - 58, 22, 8);
+          ctx2d.fillStyle = '#818cf8';
+          ctx2d.fillRect(kx2 + (kaito.yaw >= 0 ? 11 : -27), ky2 - 30, 16, 4);
+          if (kaito.windupTimer > 0) {
+            ctx2d.strokeStyle = '#f43f5e'; ctx2d.lineWidth = 2;
+            ctx2d.beginPath(); ctx2d.arc(kx2, ky2 - 18, 28, 0, Math.PI * 2); ctx2d.stroke();
+          }
+        }
 
         // Pixel Elder Hana & Scout Ren NPCs
         var nx = Math.round(npc.x - camX), ny = npc.y + (elderDialogOpen && dialogueMode === 'elder' ? Math.round(Math.sin(nowMs / 110) * 3) : Math.round(Math.sin(nowMs / 360) * 1.5));
@@ -7090,6 +7580,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           elder3D.hairTail.rotation.x = windWave * 0.1;
           questExclaim.visible = !ruinsQuest.talkedToElder;
           questExclaim.position.y = 4.65 + Math.sin(nowMs / 220) * 0.25;
+        }
+
+        // Sync 3D Duel Arena & AI Rival Kaito the Stormblade
+        duelArenaGroup.visible = duelState.active;
+        kaito3D.group.visible = duelState.active;
+        if (duelState.active) {
+          var kx3 = to3DX(kaito.x), kz3 = to3DZ(kaito.y);
+          var kWindShake = kaito.windupTimer > 0 ? Math.sin(nowMs / 28) * 0.12 : 0;
+          kaito3D.group.position.set(kx3 + kWindShake, 0, kz3);
+          kaito3D.group.rotation.y = kaito.yaw;
+          var kSwing = Math.sin(kaito.walkPhase) * 0.72;
+          kaito3D.leftLeg.rotation.x = kSwing;
+          kaito3D.rightLeg.rotation.x = -kSwing;
+          kaito3D.leftArm.rotation.x = -kSwing * 0.8;
+          if (kaito.attackTimer > 0) {
+            var kAtkP = 1 - (kaito.attackTimer / 14);
+            kaito3D.rightArm.rotation.x = -2.2 + kAtkP * 3.1;
+          } else if (kaito.windupTimer > 0) {
+            kaito3D.rightArm.rotation.x = -2.1;
+          } else {
+            kaito3D.rightArm.rotation.x = kSwing * 0.8;
+          }
+          var kOutfitHex = kaito.hitFlash > 0 ? '#ffffff' : (kaito.windupTimer > 0 && Math.floor(nowMs / 80) % 2 === 0 ? '#f43f5e' : '#312e81');
+          kaito3D.outfitMat.color.set(kOutfitHex);
         }
 
         // Sync Evolving 3D Anime Pet Companion (unlocks at Level 6)
