@@ -329,7 +329,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- MIDDLE HUD: Slim Quest Tracker (Left) + Free 360° Camera & Zoom Pod (Right Edge) -->
       <div class="flex items-center justify-between gap-4 my-auto">
-        <div id="quest-tracker" class="glitch-panel pointer-events-none w-52 rounded-md bg-dark-surface-container-lowest/90 border border-dark-primary/45 p-2.5 flex flex-col gap-1 shadow-lg">
+        <div id="quest-tracker" class="glitch-panel pointer-events-none w-48 rounded-md bg-dark-surface-container-lowest/92 border border-dark-tertiary/55 p-2 flex flex-col gap-1 shadow-lg">
           <div class="flex items-center justify-between border-b border-dark-outline-variant/80 pb-1">
             <span class="glitch-title font-headline font-semibold text-[11px] text-dark-tertiary tracking-wider">CH.1 · CRYSTAL RUINS</span>
             <span id="qt-progress" class="font-mono font-semibold text-[11px] text-dark-primary tabular-nums">0/3</span>
@@ -401,7 +401,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
 
     <!-- FIRST-TIME PLAYER TUTORIAL HINT (Compact bottom-center, non-blocking) -->
-    <div id="tutorial-hint" hidden class="pointer-events-none absolute inset-x-0 bottom-4 z-25 flex justify-center px-4">
+    <div id="tutorial-hint" hidden class="pointer-events-none absolute inset-x-0 bottom-4 z-25 flex justify-center px-36">
       <div class="pointer-events-auto max-w-[420px] rounded-full bg-dark-surface-container-lowest/95 border border-dark-primary/70 px-4 py-1.5 flex items-center gap-3 shadow-xl">
         <span class="material-symbols-outlined text-[18px] text-dark-primary shrink-0" aria-hidden="true">tips_and_updates</span>
         <span id="tutorial-hint-text" class="font-body text-[12px] text-dark-on-surface">Step 1/4: Move with Joystick or WASD keys</span>
@@ -412,7 +412,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
 
     <!-- ELDER HANA ANIME DIALOGUE BOX (Centered between Joystick and Combat Cluster, zero overlap) -->
-    <div id="elder-dialogue" hidden class="absolute inset-x-0 bottom-3 z-30 flex justify-center pointer-events-none">
+    <div id="elder-dialogue" hidden class="absolute inset-x-0 bottom-3 z-30 flex justify-center px-36 pointer-events-none">
       <div class="pointer-events-auto w-full max-w-[540px] rounded-lg bg-dark-surface-container-lowest/95 border-2 border-dark-tertiary/80 p-3 flex items-center gap-3 shadow-2xl">
         <div class="w-12 h-12 rounded-lg bg-dark-tertiary-container border-2 border-dark-tertiary flex items-center justify-center shrink-0">
           <span class="font-display text-headline-md text-dark-on-tertiary-container">H</span>
@@ -1400,6 +1400,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex flex-col">
               <span class="font-label text-label-md text-dark-on-surface">Graphics Quality</span>
               <span id="settings-gfx-desc" class="font-body text-[12px] text-dark-on-surface-variant">Auto-adaptive for smooth 60FPS</span>
+              <span id="settings-lod-badge" class="font-mono text-[10px] text-dark-primary">Area LOD: 34m 3D · 94m Photo</span>
             </div>
             <div class="flex items-center gap-1" id="settings-gfx-buttons">
               <button type="button" data-gfx="lite" class="px-2.5 py-1 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant">Lite</button>
@@ -4115,6 +4116,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var gfxBtns = document.querySelectorAll('#gfx-mode-buttons button[data-gfx], #settings-gfx-buttons button[data-gfx]');
       var gfxDesc = document.getElementById('gfx-mode-desc');
       var setGfxDesc = document.getElementById('settings-gfx-desc');
+      var setLodBadge = document.getElementById('settings-lod-badge');
       function updateGfxButtons() {
         gfxBtns.forEach(function (b) {
           var active = b.getAttribute('data-gfx') === gfxMode;
@@ -4127,8 +4129,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           : gfxMode === 'ultra'
             ? 'Anime Ultra: Full sakura petals & speed lines'
             : (autoLite ? 'Auto (Lite active for smooth 60FPS)' : 'Auto-adaptive for smooth 60FPS');
+        var lodText = (gfxMode === 'lite' || (gfxMode === 'auto' && autoLite))
+          ? 'Area LOD: 24m 3D · 60m Photo'
+          : gfxMode === 'ultra'
+            ? 'Area LOD: 44m 3D · 110m Photo'
+            : 'Area LOD: 34m 3D · 94m Photo';
         if (gfxDesc) gfxDesc.textContent = descText;
         if (setGfxDesc) setGfxDesc.textContent = descText;
+        if (setLodBadge) setLodBadge.textContent = lodText;
       }
       gfxBtns.forEach(function (b) {
         b.addEventListener('click', function () {
@@ -4148,13 +4156,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var camUserLastDrag = 0;
       window.__camState = function () { return { yaw: camOrbitYaw, pitch: camOrbitPitch, zoom: camZoomDist }; };
 
-      document.getElementById('btn-camera').addEventListener('click', function () {
+      function resetCameraBehindHero(toastMsg) {
         var behindYaw = (typeof player.yaw === 'number' ? player.yaw : 0) + Math.PI;
         camOrbitYaw = behindYaw;
         camOrbitPitch = 0.46;
         camZoomDist = 14.5;
         camUserLastDrag = 0;
-        if (typeof showDiscovery === 'function') showDiscovery('Camera Centered Behind Hero · Drag Anywhere to Orbit 360°');
+        if (toastMsg && typeof showDiscovery === 'function') showDiscovery(toastMsg);
+      }
+      document.getElementById('btn-camera').addEventListener('click', function () {
+        resetCameraBehindHero('Camera Centered Behind Hero · Drag Anywhere to Orbit 360°');
       });
       document.getElementById('btn-zoom-in').addEventListener('click', function () {
         camZoomDist = Math.max(5.0, camZoomDist - 2.5);
@@ -4189,9 +4200,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         ring.classList.add('burst');
       }
 
-      // Free 360° Finger/Mouse Drag Orbit & Pinch-to-Zoom on World Stage
+      // Free 360° Finger/Mouse Drag Orbit, Double-Tap Reset & Pinch-to-Zoom on World Stage
       var camPointers = {};
       var camLastPinchDist = 0;
+      var lastWorldTapTime = 0;
+      var lastWorldTapX = 0, lastWorldTapY = 0;
       function isUiControlTarget(t) {
         if (!t || !t.closest) return false;
         return !!t.closest('#joystick-zone, button, a, input, select, textarea, #elder-dialogue, #tutorial-hint, [id^="modal-"]');
@@ -4204,6 +4217,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           setTimeout(function () { btnEl.classList.remove('btn-pushed'); }, 110);
         }
         if (isUiControlTarget(e.target)) return;
+        var nowTap = Date.now();
+        if (Object.keys(camPointers).length === 0 && nowTap - lastWorldTapTime < 280 && Math.hypot(e.clientX - lastWorldTapX, e.clientY - lastWorldTapY) < 22) {
+          lastWorldTapTime = 0;
+          resetCameraBehindHero('Camera Reset Behind Hero');
+        } else {
+          lastWorldTapTime = nowTap;
+          lastWorldTapX = e.clientX;
+          lastWorldTapY = e.clientY;
+        }
         camPointers[e.pointerId] = { x: e.clientX, y: e.clientY };
         var ids = Object.keys(camPointers);
         if (ids.length === 2) {
@@ -5445,7 +5467,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var tex = new THREE.CanvasTexture(cv);
         tex.magFilter = THREE.NearestFilter;
         tex.minFilter = THREE.NearestFilter;
-        impostorMats[kind] = new THREE.SpriteMaterial({ map: tex, transparent: true });
+        impostorMats[kind] = new THREE.SpriteMaterial({ map: tex, transparent: true, fog: true });
         return impostorMats[kind];
       }
       function registerCull(obj, worldX, worldZ, impostorKind, impW, impH) {
@@ -6194,7 +6216,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           }
         });
 
-        // Free 360° 3rd-Person Orbit Camera Follow + Zoom In/Out
+        // Free 360° 3rd-Person Orbit Camera Follow + Zoom In/Out + Ground & Building Collision Clamp
         var onStart = !startScreen.hasAttribute('hidden');
         var activeDist = onStart ? 10.2 : camZoomDist;
         var activePitch = onStart ? 0.42 : camOrbitPitch;
@@ -6204,36 +6226,65 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var shakeX = (shakeTimer > 0 && screenShakeEnabled && !lite) ? (Math.random() - 0.5) * 0.6 : 0;
         var shakeY = (shakeTimer > 0 && screenShakeEnabled && !lite) ? (Math.random() - 0.5) * 0.4 : 0;
         var targetCamX = hx + Math.sin(activeYaw) * horizDist + shakeX;
-        var targetCamY = hy + 1.5 + vertDist + shakeY;
+        var targetCamY = Math.max(1.25, hy + 1.5 + vertDist + shakeY);
         var targetCamZ = hz + Math.cos(activeYaw) * horizDist;
+        var lookTargetY = hy + (onStart ? 2.1 : 1.6);
+        var camBoxes = [
+          { minX: -65.5, maxX: -53.5, minZ: -13.5, maxZ: -2.5, maxY: 8.5 },
+          { minX: -70.5, maxX: -61.5, minZ: 1.5, maxZ: 10.5, maxY: 6.5 }
+        ];
+        for (var bi = 0; bi < camBoxes.length; bi++) {
+          var cb = camBoxes[bi];
+          if (targetCamX > cb.minX && targetCamX < cb.maxX && targetCamZ > cb.minZ && targetCamZ < cb.maxZ && targetCamY < cb.maxY) {
+            if (targetCamY > cb.maxY - 2.2) {
+              targetCamY = cb.maxY + 0.6;
+            } else {
+              for (var step = 0.85; step >= 0.25; step -= 0.12) {
+                var tx = hx + (targetCamX - hx) * step;
+                var ty = Math.max(1.25, lookTargetY + (targetCamY - lookTargetY) * step);
+                var tz = hz + (targetCamZ - hz) * step;
+                if (!(tx > cb.minX && tx < cb.maxX && tz > cb.minZ && tz < cb.maxZ && ty < cb.maxY)) {
+                  targetCamX = tx; targetCamY = ty; targetCamZ = tz;
+                  break;
+                }
+              }
+            }
+          }
+        }
         camera.position.x += (targetCamX - camera.position.x) * 0.18;
         camera.position.y += (targetCamY - camera.position.y) * 0.18;
         camera.position.z += (targetCamZ - camera.position.z) * 0.18;
-        camera.lookAt(hx, hy + (onStart ? 2.1 : 1.6), hz);
+        if (camera.position.y < 1.2) camera.position.y = 1.2;
+        camera.lookAt(hx, lookTargetY, hz);
 
-        // Area-Based Streaming: Active Area = 3D Pixel Models | Distant = 2D Photo Impostors | Offscreen = Hidden
-        var nearDist = lite ? 24 : 34;
-        var farDist = lite ? 60 : 94;
+        // Throttled Area-Based LOD Streaming: Active Area = 3D Pixel Models | Distant = 2D Photo Impostors | Offscreen = Hidden
+        var nearDist = lite ? 24 : (gfxMode === 'ultra' ? 44 : 34);
+        var farDist = lite ? 60 : (gfxMode === 'ultra' ? 110 : 94);
         var nearDistSq = nearDist * nearDist;
+        var nearHystSq = (nearDist + 2.5) * (nearDist + 2.5);
         var farDistSq = farDist * farDist;
         var cullDistSq = nearDistSq;
         var camFwdX = -Math.sin(activeYaw);
         var camFwdZ = -Math.cos(activeYaw);
-        for (var ci = 0; ci < cullables.length; ci++) {
-          var cItem = cullables[ci];
-          var cdx = cItem.x - hx;
-          var cdz = cItem.z - hz;
-          var d2 = cdx * cdx + cdz * cdz;
-          var inFront = d2 <= farDistSq && ((cItem.x - camera.position.x) * camFwdX + (cItem.z - camera.position.z) * camFwdZ) > -12;
-          if (!inFront) {
-            cItem.obj.visible = false;
-            if (cItem.impostor) cItem.impostor.visible = false;
-          } else if (d2 <= nearDistSq || !cItem.impostor) {
-            cItem.obj.visible = true;
-            if (cItem.impostor) cItem.impostor.visible = false;
-          } else {
-            cItem.obj.visible = false;
-            cItem.impostor.visible = true;
+        window._lodTick = (window._lodTick || 0) + 1;
+        var lodMoved = Math.abs(hx - (window._lodLastX || 0)) + Math.abs(hz - (window._lodLastZ || 0)) > 1.8;
+        if (window._lodTick % 4 === 1 || lodMoved) {
+          window._lodLastX = hx;
+          window._lodLastZ = hz;
+          for (var ci = 0; ci < cullables.length; ci++) {
+            var cItem = cullables[ci];
+            var cdx = cItem.x - hx;
+            var cdz = cItem.z - hz;
+            var d2 = cdx * cdx + cdz * cdz;
+            var inFront = d2 <= farDistSq && ((cItem.x - camera.position.x) * camFwdX + (cItem.z - camera.position.z) * camFwdZ) > -14;
+            if (!inFront) {
+              cItem.obj.visible = false;
+              if (cItem.impostor) cItem.impostor.visible = false;
+            } else {
+              var use3D = !cItem.impostor || (cItem.obj.visible ? d2 <= nearHystSq : d2 <= nearDistSq);
+              cItem.obj.visible = use3D;
+              if (cItem.impostor) cItem.impostor.visible = !use3D;
+            }
           }
         }
 
