@@ -24,7 +24,6 @@
     }
 
     var tex = {
-      // Woven Textile / Kapde Texture
       cloth: makeTex(64, function (ctx, s) {
         ctx.fillStyle = '#e8edf5';
         ctx.fillRect(0, 0, s, s);
@@ -38,7 +37,6 @@
         }
       }, 2, 2),
 
-      // Plaster / Stucco House Wall Texture (Ghar ki Deewar)
       wall: makeTex(64, function (ctx, s) {
         ctx.fillStyle = '#f5efe2';
         ctx.fillRect(0, 0, s, s);
@@ -53,21 +51,19 @@
         ctx.stroke();
       }, 2, 1),
 
-      // Ceramic Roof Tile Texture (Kawara Shingles)
       roof: makeTex(64, function (ctx, s) {
         ctx.fillStyle = '#d8dce6';
         ctx.fillRect(0, 0, s, s);
         for (var row = 0; row < s; row += 16) {
-          ctx.fillStyle = 'rgba(0,0,0,0.16)';
+          ctx.fillStyle = 'rgba(0,0,0,0.18)';
           ctx.fillRect(0, row + 13, s, 3);
           for (var col = (row % 32 === 0 ? 0 : 8); col < s; col += 16) {
-            ctx.fillStyle = 'rgba(255,255,255,0.18)';
+            ctx.fillStyle = 'rgba(255,255,255,0.2)';
             ctx.fillRect(col, row + 2, 12, 10);
           }
         }
-      }, 3, 2),
+      }, 4, 3),
 
-      // Planked Wood Grain Texture (Lakdi)
       wood: makeTex(64, function (ctx, s) {
         ctx.fillStyle = '#c89b6e';
         ctx.fillRect(0, 0, s, s);
@@ -83,7 +79,6 @@
         ctx.beginPath(); ctx.ellipse(48, 54, 4, 2, 0, 0, Math.PI * 2); ctx.fill();
       }, 2, 2),
 
-      // Chiseled Stone / Rock Texture (Patthar)
       stone: makeTex(64, function (ctx, s) {
         ctx.fillStyle = '#94a3b8';
         ctx.fillRect(0, 0, s, s);
@@ -101,7 +96,6 @@
         }
       }, 3, 3),
 
-      // Lush Meadow Grass Texture (Ghaas)
       grass: makeTex(128, function (ctx, s) {
         ctx.fillStyle = '#22c55e';
         ctx.fillRect(0, 0, s, s);
@@ -113,7 +107,6 @@
         }
       }, 18, 8),
 
-      // Packed Earth & Pebble Path Texture
       path: makeTex(64, function (ctx, s) {
         ctx.fillStyle = '#e7cfa0';
         ctx.fillRect(0, 0, s, s);
@@ -123,12 +116,11 @@
         }
       }, 18, 1),
 
-      // Organic Leaf & Blossom Cluster Texture
       foliage: makeTex(64, function (ctx, s) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, s, s);
         for (var i = 0; i < 95; i++) {
-          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.12)';
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.14)';
           ctx.beginPath();
           ctx.arc((i * 19) % s, (i * 31) % s, 4, 0, Math.PI * 2);
           ctx.fill();
@@ -157,7 +149,46 @@
       return out;
     }
 
-    // 3. Real-Shape Sculpted Low-Poly Geometries (Cached for zero-GC 60FPS)
+    // 3. Sculpted Real-Shape Geometries (Cached once for zero-GC 60FPS)
+    var torsoPts = [
+      new THREE.Vector2(0.01, -0.62),
+      new THREE.Vector2(0.36, -0.58), // hips
+      new THREE.Vector2(0.31, -0.18), // tapered waist
+      new THREE.Vector2(0.45, 0.28),  // athletic chest
+      new THREE.Vector2(0.40, 0.56),  // shoulders
+      new THREE.Vector2(0.16, 0.64),  // neck base
+      new THREE.Vector2(0.01, 0.66)
+    ];
+
+    var haoriPts = [
+      new THREE.Vector2(0.48, -0.72), // flared coat hem
+      new THREE.Vector2(0.37, -0.22), // cinched waist
+      new THREE.Vector2(0.49, 0.26),  // chest
+      new THREE.Vector2(0.43, 0.56)   // collar line
+    ];
+
+    var thighPts = [
+      new THREE.Vector2(0.18, 0.0),
+      new THREE.Vector2(0.16, -0.24),
+      new THREE.Vector2(0.125, -0.48)
+    ];
+
+    var calfPts = [
+      new THREE.Vector2(0.13, 0.0),
+      new THREE.Vector2(0.145, -0.2),
+      new THREE.Vector2(0.105, -0.46)
+    ];
+
+    var headPts = [
+      new THREE.Vector2(0.01, -0.58), // tapered anime chin
+      new THREE.Vector2(0.28, -0.50), // jawline
+      new THREE.Vector2(0.50, -0.24), // cheeks
+      new THREE.Vector2(0.58, 0.04),  // temples
+      new THREE.Vector2(0.54, 0.34),  // cranium
+      new THREE.Vector2(0.34, 0.54),
+      new THREE.Vector2(0.01, 0.60)
+    ];
+
     var slimeLathePts = [
       new THREE.Vector2(0.01, 0),
       new THREE.Vector2(0.95, 0.05),
@@ -167,23 +198,85 @@
       new THREE.Vector2(0.01, 1.24)
     ];
 
+    // Curved Hair Lock Geometry
+    var hairLockCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0.04, -0.22, 0.10),
+      new THREE.Vector3(0.02, -0.46, 0.06),
+      new THREE.Vector3(-0.02, -0.66, -0.02)
+    ]);
+
+    // Curved Katana Blade Geometry
+    var katanaShape = new THREE.Shape();
+    katanaShape.moveTo(0, 0);
+    katanaShape.quadraticCurveTo(0.05, 0.95, 0.14, 1.85);
+    katanaShape.lineTo(0.02, 1.98);
+    katanaShape.quadraticCurveTo(-0.02, 1.0, -0.06, 0);
+    katanaShape.closePath();
+
+    // Curved Gnarled Tree Trunk & Branch Geometries
+    var treeTrunkCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0.14, 1.0, 0.06),
+      new THREE.Vector3(-0.08, 2.2, -0.04),
+      new THREE.Vector3(0.06, 3.1, 0.02)
+    ]);
+    var branchCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0.65, 0.55, 0.15),
+      new THREE.Vector3(1.35, 0.95, 0.25)
+    ]);
+
+    // Craggy Displaced Rock Mountain Geometry
+    function makeCraggyPeakGeo(radius, height, segs, seed) {
+      var g = new THREE.ConeGeometry(radius, height, segs, 4);
+      var pos = g.attributes.position;
+      for (var i = 0; i < pos.count; i++) {
+        var vx = pos.getX(i);
+        var vy = pos.getY(i);
+        var vz = pos.getZ(i);
+        var hRatio = (vy + height * 0.5) / height;
+        if (hRatio > 0.02 && hRatio < 0.96) {
+          var n = Math.sin(vx * 0.42 + seed) * Math.cos(vz * 0.42 - seed) * (radius * 0.16 * (1 - hRatio * 0.5));
+          pos.setX(i, vx + n);
+          pos.setZ(i, vz - n * 0.8);
+          pos.setY(i, vy + Math.sin(vx * 0.7 + vz * 0.5) * 0.6);
+        }
+      }
+      g.computeVertexNormals();
+      return g;
+    }
+
     var geo = {
-      leg: new THREE.CylinderGeometry(0.18, 0.14, 0.72, 8),
-      boot: new THREE.CylinderGeometry(0.16, 0.2, 0.46, 8),
-      bootToe: new THREE.SphereGeometry(0.19, 8, 6),
-      torso: new THREE.CylinderGeometry(0.48, 0.38, 1.26, 10),
-      vest: new THREE.CylinderGeometry(0.55, 0.46, 0.94, 10),
-      shoulder: new THREE.SphereGeometry(0.22, 8, 6),
-      arm: new THREE.CylinderGeometry(0.15, 0.12, 0.58, 8),
-      gauntlet: new THREE.CylinderGeometry(0.16, 0.14, 0.4, 8),
-      head: new THREE.SphereGeometry(0.64, 12, 10),
-      sclera: new THREE.SphereGeometry(0.13, 8, 6),
-      iris: new THREE.SphereGeometry(0.095, 8, 6),
-      pupil: new THREE.SphereGeometry(0.055, 6, 6),
-      shine: new THREE.SphereGeometry(0.035, 6, 6),
-      hairCap: new THREE.SphereGeometry(0.68, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62),
-      spike: new THREE.ConeGeometry(0.24, 0.68, 6),
-      tailSpike: new THREE.ConeGeometry(0.22, 0.94, 6),
+      torso: new THREE.LatheGeometry(torsoPts, 12),
+      haori: new THREE.LatheGeometry(haoriPts, 12),
+      neck: new THREE.CylinderGeometry(0.14, 0.16, 0.26, 8),
+      thigh: new THREE.LatheGeometry(thighPts, 9),
+      calf: new THREE.LatheGeometry(calfPts, 9),
+      knee: new THREE.SphereGeometry(0.13, 8, 6),
+      bootToe: new THREE.SphereGeometry(0.16, 8, 6),
+      shoulder: new THREE.SphereGeometry(0.19, 8, 6),
+      upperArm: new THREE.CylinderGeometry(0.13, 0.105, 0.46, 8),
+      foreArm: new THREE.CylinderGeometry(0.115, 0.09, 0.42, 8),
+      palm: new THREE.BoxGeometry(0.14, 0.14, 0.09),
+      finger: new THREE.CylinderGeometry(0.022, 0.017, 0.12, 5),
+      thumb: new THREE.CylinderGeometry(0.024, 0.02, 0.09, 5),
+      head: new THREE.LatheGeometry(headPts, 14),
+      ear: new THREE.SphereGeometry(0.11, 7, 6),
+      nose: new THREE.ConeGeometry(0.045, 0.11, 5),
+      brow: new THREE.BoxGeometry(0.16, 0.026, 0.03),
+      mouth: new THREE.BoxGeometry(0.10, 0.02, 0.02),
+      sclera: new THREE.SphereGeometry(0.125, 8, 6),
+      iris: new THREE.SphereGeometry(0.09, 8, 6),
+      pupil: new THREE.SphereGeometry(0.052, 6, 6),
+      shine: new THREE.SphereGeometry(0.032, 6, 6),
+      hairCap: new THREE.SphereGeometry(0.61, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.58),
+      hairLock: new THREE.TubeGeometry(hairLockCurve, 6, 0.095, 6, false),
+      spike: new THREE.ConeGeometry(0.20, 0.62, 6),
+      tailSpike: new THREE.ConeGeometry(0.20, 0.92, 6),
+      katana: new THREE.ExtrudeGeometry(katanaShape, { depth: 0.04, bevelEnabled: false }),
+      capeUpper: new THREE.CylinderGeometry(0.54, 0.66, 0.84, 10, 1, true, Math.PI * 0.72, Math.PI * 0.56),
+      capeLower: new THREE.CylinderGeometry(0.66, 0.82, 0.82, 10, 1, true, Math.PI * 0.70, Math.PI * 0.60),
       shadow: new THREE.CircleGeometry(1.12, 12),
       petBody: new THREE.SphereGeometry(0.5, 10, 8),
       petHead: new THREE.SphereGeometry(0.42, 10, 8),
@@ -191,15 +284,41 @@
       petEar: new THREE.ConeGeometry(0.16, 0.48, 5),
       petTail: new THREE.SphereGeometry(0.26, 8, 6),
       slimeBody: new THREE.LatheGeometry(slimeLathePts, 14),
-      trunk: new THREE.CylinderGeometry(0.24, 0.48, 2.9, 8),
-      crownMain: new THREE.SphereGeometry(1.85, 10, 8),
-      crownSide: new THREE.SphereGeometry(1.2, 9, 7)
+      trunk: new THREE.TubeGeometry(treeTrunkCurve, 8, 0.34, 7, false),
+      rootFlare: new THREE.CylinderGeometry(0.32, 0.58, 0.75, 7),
+      branch: new THREE.TubeGeometry(branchCurve, 5, 0.11, 6, false),
+      foliageCluster: new THREE.IcosahedronGeometry(1.15, 1),
+      craggyPeakMain: makeCraggyPeakGeo(15, 22, 10, 1.3),
+      craggyPeakSide: makeCraggyPeakGeo(10, 14, 9, 3.7),
+      snowCap: makeCraggyPeakGeo(5.6, 8.2, 10, 1.3)
     };
 
     var scleraMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     var pupilMat = new THREE.MeshBasicMaterial({ color: 0x090d16 });
 
-    // 1. HERO MODEL (Sculpted Anatomy + Textile Kapde + Metal Katana + Flowing 2-Segment Cape)
+    // Helper: Sculpted Hand with 4 Fingers + Thumb (Haath & Ungli)
+    function createHandMesh(skinMat, gloveMat, gripSword) {
+      var hand = new THREE.Group();
+      var palm = new THREE.Mesh(geo.palm, gloveMat);
+      addOutline(palm, 1.07);
+      hand.add(palm);
+
+      var curl = gripSword ? 0.85 : 0.22;
+      for (var f = 0; f < 4; f++) {
+        var fg = new THREE.Mesh(geo.finger, skinMat);
+        fg.position.set(-0.045 + f * 0.03, -0.095, gripSword ? 0.04 : 0.01);
+        fg.rotation.x = curl;
+        hand.add(fg);
+      }
+      var th = new THREE.Mesh(geo.thumb, skinMat);
+      th.position.set(0.08, -0.03, 0.045);
+      th.rotation.z = -0.65;
+      th.rotation.x = 0.35;
+      hand.add(th);
+      return hand;
+    }
+
+    // 1. HERO MODEL (Sculpted Anatomy, Haath-Pair-Ungli, Chehra, Layered Baal, Flowing Cape)
     function createHeroModel(opts) {
       var g = new THREE.Group();
       var shadow = new THREE.Mesh(geo.shadow, new THREE.MeshBasicMaterial({ color: 0x090d16, transparent: true, opacity: 0.34 }));
@@ -211,123 +330,161 @@
       g.add(body);
 
       var legMat = pbrMat(0x334155, 'cloth');
-      var bootMat = pbrMat(0x1e293b, 'wood', { roughness: 0.65 });
-      var leftLegPivot = new THREE.Group(); leftLegPivot.position.set(-0.28, 1.15, 0);
-      var lLeg = new THREE.Mesh(geo.leg, legMat); lLeg.position.y = -0.34;
-      var lBoot = new THREE.Mesh(geo.boot, bootMat); lBoot.position.set(0, -0.84, 0.02);
-      var lToe = new THREE.Mesh(geo.bootToe, bootMat); lToe.position.set(0, -0.96, 0.12); lToe.scale.set(1, 0.65, 1.3);
-      addOutline(lLeg, 1.06); addOutline(lBoot, 1.05);
-      leftLegPivot.add(lLeg, lBoot, lToe);
+      var bootMat = pbrMat(0x1e293b, 'wood', { roughness: 0.62 });
 
-      var rightLegPivot = new THREE.Group(); rightLegPivot.position.set(0.28, 1.15, 0);
-      var rLeg = new THREE.Mesh(geo.leg, legMat); rLeg.position.y = -0.34;
-      var rBoot = new THREE.Mesh(geo.boot, bootMat); rBoot.position.set(0, -0.84, 0.02);
-      var rToe = new THREE.Mesh(geo.bootToe, bootMat); rToe.position.set(0, -0.96, 0.12); rToe.scale.set(1, 0.65, 1.3);
-      addOutline(rLeg, 1.06); addOutline(rBoot, 1.05);
-      rightLegPivot.add(rLeg, rBoot, rToe);
+      function buildLeg(sideX) {
+        var piv = new THREE.Group();
+        piv.position.set(sideX, 1.18, 0);
+        var thigh = new THREE.Mesh(geo.thigh, legMat);
+        var knee = new THREE.Mesh(geo.knee, legMat); knee.position.y = -0.48;
+        var calf = new THREE.Mesh(geo.calf, bootMat); calf.position.y = -0.48;
+        var foot = new THREE.Mesh(geo.bootToe, bootMat);
+        foot.position.set(0, -0.96, 0.11);
+        foot.scale.set(0.95, 0.62, 1.45);
+        addOutline(thigh, 1.06); addOutline(calf, 1.05); addOutline(foot, 1.05);
+        piv.add(thigh, knee, calf, foot);
+        return piv;
+      }
+      var leftLegPivot = buildLeg(-0.24);
+      var rightLegPivot = buildLeg(0.24);
       body.add(leftLegPivot, rightLegPivot);
 
+      // Sculpted Torso + Flared Haori Coat
       var torso = new THREE.Mesh(geo.torso, pbrMat(0xf8fafc, 'cloth'));
-      torso.position.y = 1.82;
-      torso.scale.set(1.05, 1, 0.72);
+      torso.position.y = 1.78;
+      torso.scale.set(1.04, 1, 0.74);
       addOutline(torso, 1.05);
       body.add(torso);
 
-      var outfitMat = pbrMat(opts.outfit || '#38bdf8', 'cloth');
-      var vest = new THREE.Mesh(geo.vest, outfitMat);
-      vest.position.y = 1.84;
-      vest.scale.set(1.06, 1, 0.76);
-      addOutline(vest, 1.04);
-      body.add(vest);
+      var outfitMat = pbrMat(opts.outfit || '#38bdf8', 'cloth', { side: THREE.DoubleSide });
+      var haori = new THREE.Mesh(geo.haori, outfitMat);
+      haori.position.y = 1.80;
+      haori.scale.set(1.05, 1, 0.78);
+      addOutline(haori, 1.04);
+      body.add(haori);
 
-      var collar = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.54, 0.24, 10, 1, true), outfitMat);
-      collar.position.set(0, 2.46, -0.02);
-      body.add(collar);
-
-      var belt = new THREE.Mesh(new THREE.CylinderGeometry(0.49, 0.5, 0.18, 10), pbrMat(0x92400e, 'wood'));
-      belt.position.y = 1.36;
-      belt.scale.set(1.06, 1, 0.78);
-      var buckle = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.1), pbrMat(0xfbbf24, 'metal'));
-      buckle.position.set(0, 1.36, 0.39);
+      var belt = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.41, 0.14, 10), pbrMat(0x92400e, 'wood'));
+      belt.position.y = 1.54;
+      belt.scale.set(1.06, 1, 0.8);
+      var buckle = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.08), pbrMat(0xfbbf24, 'metal'));
+      buckle.position.set(0, 1.54, 0.34);
       body.add(belt, buckle);
 
-      // 2-Segment Flowing Textile Cape
+      // 2-Segment Curved Flowing Textile Cape
       var capeMat = pbrMat(opts.outfit || '#38bdf8', 'cloth', { side: THREE.DoubleSide });
       var capePivot = new THREE.Group();
-      capePivot.position.set(0, 2.38, -0.34);
-      var capeUpper = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.86, 0.07), capeMat);
-      capeUpper.position.set(0, -0.43, -0.04);
-      addOutline(capeUpper, 1.04);
+      capePivot.position.set(0, 2.34, -0.18);
+      var capeUpper = new THREE.Mesh(geo.capeUpper, capeMat);
+      capeUpper.position.set(0, -0.42, 0);
       var capeLowerPivot = new THREE.Group();
       capeLowerPivot.position.set(0, -0.82, -0.04);
-      var capeLower = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.84, 0.06), capeMat);
-      capeLower.position.set(0, -0.41, 0);
-      addOutline(capeLower, 1.04);
+      var capeLower = new THREE.Mesh(geo.capeLower, capeMat);
+      capeLower.position.set(0, -0.40, 0);
       capeLowerPivot.add(capeLower);
       capePivot.add(capeUpper, capeLowerPivot);
       body.add(capePivot);
 
-      var skinMat = pbrMat(0xfde6d8, null, { roughness: 0.72, metalness: 0.0 });
-      var leftArmPivot = new THREE.Group(); leftArmPivot.position.set(-0.66, 2.32, 0);
-      var lSh = new THREE.Mesh(geo.shoulder, outfitMat);
-      var lArm = new THREE.Mesh(geo.arm, skinMat); lArm.position.y = -0.3;
-      var lGaunt = new THREE.Mesh(geo.gauntlet, outfitMat); lGaunt.position.y = -0.74;
-      addOutline(lArm, 1.06); addOutline(lGaunt, 1.06);
-      leftArmPivot.add(lSh, lArm, lGaunt);
+      var skinMat = pbrMat(0xfde6d8, null, { roughness: 0.70, metalness: 0.0 });
+      var neck = new THREE.Mesh(geo.neck, skinMat);
+      neck.position.y = 2.46;
+      body.add(neck);
 
-      var rightArmPivot = new THREE.Group(); rightArmPivot.position.set(0.66, 2.32, 0);
-      var rSh = new THREE.Mesh(geo.shoulder, outfitMat);
-      var rArm = new THREE.Mesh(geo.arm, skinMat); rArm.position.y = -0.3;
-      var rGaunt = new THREE.Mesh(geo.gauntlet, outfitMat); rGaunt.position.y = -0.74;
-      addOutline(rArm, 1.06); addOutline(rGaunt, 1.06);
+      // Sculpted Arms + Hands + Fingers (Haath & Ungli)
+      function buildArm(sideX, hasSword) {
+        var piv = new THREE.Group();
+        piv.position.set(sideX, 2.26, 0);
+        var sh = new THREE.Mesh(geo.shoulder, outfitMat);
+        var uArm = new THREE.Mesh(geo.upperArm, skinMat); uArm.position.y = -0.24;
+        var fArm = new THREE.Mesh(geo.foreArm, outfitMat); fArm.position.y = -0.64;
+        var hand = createHandMesh(skinMat, outfitMat, hasSword);
+        hand.position.set(0, -0.90, 0.02);
+        addOutline(uArm, 1.06); addOutline(fArm, 1.06);
+        piv.add(sh, uArm, fArm, hand);
+        return piv;
+      }
+      var leftArmPivot = buildArm(-0.56, false);
+      var rightArmPivot = buildArm(0.56, true);
 
-      var hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.42, 6), pbrMat(0x1e293b, 'wood'));
-      hilt.position.set(0, -0.94, 0.18);
+      // Curved Anime Katana in Right Hand
+      var hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.38, 6), pbrMat(0x1e293b, 'wood'));
+      hilt.position.set(0, -0.94, 0.16);
       hilt.rotation.x = Math.PI / 2.2;
-      var tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 8), pbrMat(0xfbbf24, 'metal'));
-      tsuba.position.set(0, -0.94, 0.4);
+      var tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 8), pbrMat(0xfbbf24, 'metal'));
+      tsuba.position.set(0, -0.94, 0.36);
       tsuba.rotation.x = Math.PI / 2.2;
       var bladeMat = pbrMat(opts.crystal || '#89ceff', 'metal', { emissive: opts.crystal || '#38bdf8', emissiveIntensity: 0.35 });
-      var sword = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.9, 0.16), bladeMat);
-      sword.position.set(0, -0.94, 1.3);
+      var sword = new THREE.Mesh(geo.katana, bladeMat);
+      sword.position.set(-0.02, -0.94, 0.38);
       sword.rotation.x = Math.PI / 2.2;
-      addOutline(sword, 1.08);
-      rightArmPivot.add(rSh, rArm, rGaunt, hilt, tsuba, sword);
+      addOutline(sword, 1.07);
+      rightArmPivot.add(hilt, tsuba, sword);
       body.add(leftArmPivot, rightArmPivot);
 
+      // Sculpted Anime Head & Face (Chehra: Chin, Nose, Ears, Brows, Eyes, Mouth)
       var headGroup = new THREE.Group();
       headGroup.position.y = 2.98;
       body.add(headGroup);
 
       var head = new THREE.Mesh(geo.head, skinMat);
-      head.scale.set(1.02, 0.98, 0.95);
-      addOutline(head, 1.05);
+      head.scale.set(1.0, 1.0, 0.94);
+      addOutline(head, 1.045);
       headGroup.add(head);
 
-      var eyeMat = new THREE.MeshBasicMaterial({ color: opts.eye || '#0ea5e9' });
-      [-0.22, 0.22].forEach(function (ex) {
-        var sclera = new THREE.Mesh(geo.sclera, scleraMat); sclera.position.set(ex, -0.02, 0.54); sclera.scale.set(0.95, 1.15, 0.5);
-        var iris = new THREE.Mesh(geo.iris, eyeMat); iris.position.set(ex, -0.03, 0.57); iris.scale.set(0.9, 1.15, 0.5);
-        var pupil = new THREE.Mesh(geo.pupil, pupilMat); pupil.position.set(ex, -0.04, 0.59); pupil.scale.set(0.85, 1.1, 0.5);
-        var shine = new THREE.Mesh(geo.shine, scleraMat); shine.position.set(ex + 0.04, 0.04, 0.61);
-        headGroup.add(sclera, iris, pupil, shine);
+      [-0.55, 0.55].forEach(function (earX) {
+        var ear = new THREE.Mesh(geo.ear, skinMat);
+        ear.position.set(earX, -0.06, -0.02);
+        ear.scale.set(0.55, 1.15, 0.75);
+        addOutline(ear, 1.06);
+        headGroup.add(ear);
       });
 
-      var hairMat = pbrMat(opts.hair || '#1e3a8a', null, { roughness: 0.55 });
+      var nose = new THREE.Mesh(geo.nose, skinMat);
+      nose.position.set(0, -0.13, 0.54);
+      nose.rotation.x = Math.PI * 0.35;
+      var mouth = new THREE.Mesh(geo.mouth, pbrMat(0xc27066, null));
+      mouth.position.set(0, -0.31, 0.48);
+      headGroup.add(nose, mouth);
+
+      var eyeMat = new THREE.MeshBasicMaterial({ color: opts.eye || '#0ea5e9' });
+      var hairMat = pbrMat(opts.hair || '#1e3a8a', null, { roughness: 0.52 });
+
+      [-0.21, 0.21].forEach(function (ex) {
+        var sclera = new THREE.Mesh(geo.sclera, scleraMat); sclera.position.set(ex, -0.02, 0.50); sclera.scale.set(0.95, 1.15, 0.45);
+        var iris = new THREE.Mesh(geo.iris, eyeMat); iris.position.set(ex, -0.03, 0.53); iris.scale.set(0.9, 1.15, 0.45);
+        var pupil = new THREE.Mesh(geo.pupil, pupilMat); pupil.position.set(ex, -0.04, 0.55); pupil.scale.set(0.85, 1.1, 0.45);
+        var shine = new THREE.Mesh(geo.shine, scleraMat); shine.position.set(ex + 0.04, 0.04, 0.57);
+        var brow = new THREE.Mesh(geo.brow, hairMat);
+        brow.position.set(ex, 0.16, 0.52);
+        brow.rotation.z = ex < 0 ? -0.18 : 0.18;
+        headGroup.add(sclera, iris, pupil, shine, brow);
+      });
+
+      // Layered Anime Hair (Cap + Curved Bangs/Side Locks + Crown Spikes + Back Tails)
       var hairCap = new THREE.Mesh(geo.hairCap, hairMat);
-      hairCap.position.set(0, 0.05, -0.03);
+      hairCap.position.set(0, 0.06, -0.03);
       addOutline(hairCap, 1.04);
       headGroup.add(hairCap);
 
+      // Curved front & side hair locks framing the anime face
       [
-        [0, 0.75, -0.06, 0, 0, 0.35],
-        [-0.34, 0.62, 0.08, 0.25, 0, 0.44],
-        [0.34, 0.62, 0.08, 0.25, 0, -0.44],
-        [-0.45, 0.38, -0.18, -0.35, 0, 0.64],
-        [0.45, 0.38, -0.18, -0.35, 0, -0.64],
-        [0, 0.34, 0.48, 0.95, 0, 0],
-        [-0.22, 0.32, 0.44, 0.85, 0, 0.24],
-        [0.22, 0.32, 0.44, 0.85, 0, -0.24]
+        [-0.36, 0.34, 0.36, 0.1, 0.35, 0.18],
+        [0.36, 0.34, 0.36, 0.1, -0.35, -0.18],
+        [-0.14, 0.42, 0.46, 0.28, 0.1, 0.12],
+        [0.14, 0.42, 0.46, 0.28, -0.1, -0.12]
+      ].forEach(function (lk) {
+        var lock = new THREE.Mesh(geo.hairLock, hairMat);
+        lock.position.set(lk[0], lk[1], lk[2]);
+        lock.rotation.set(lk[3], lk[4], lk[5]);
+        addOutline(lock, 1.06);
+        headGroup.add(lock);
+      });
+
+      [
+        [0, 0.72, -0.06, 0, 0, 0.32],
+        [-0.32, 0.58, 0.08, 0.25, 0, 0.44],
+        [0.32, 0.58, 0.08, 0.25, 0, -0.44],
+        [-0.44, 0.36, -0.18, -0.35, 0, 0.62],
+        [0.44, 0.36, -0.18, -0.35, 0, -0.62]
       ].forEach(function (sp) {
         var spike = new THREE.Mesh(geo.spike, hairMat);
         spike.position.set(sp[0], sp[1], sp[2]);
@@ -337,12 +494,12 @@
       });
 
       var hairTailPivot = new THREE.Group();
-      hairTailPivot.position.set(0, 0.16, -0.54);
+      hairTailPivot.position.set(0, 0.16, -0.52);
       var tail1 = new THREE.Mesh(geo.tailSpike, hairMat);
-      tail1.position.set(-0.18, -0.25, -0.2); tail1.rotation.x = -0.85;
+      tail1.position.set(-0.17, -0.25, -0.2); tail1.rotation.x = -0.85;
       addOutline(tail1, 1.06);
       var tail2 = new THREE.Mesh(geo.tailSpike, hairMat);
-      tail2.position.set(0.18, -0.23, -0.2); tail2.rotation.x = -0.85;
+      tail2.position.set(0.17, -0.23, -0.2); tail2.rotation.x = -0.85;
       addOutline(tail2, 1.06);
       hairTailPivot.add(tail1, tail2);
       headGroup.add(hairTailPivot);
@@ -366,7 +523,7 @@
       };
     }
 
-    // 2. ANIME KITSUNE PET MODEL (Real Sculpted Body, Snout, Paws, Fluffy Wagging Tail)
+    // 2. ANIME KITSUNE PET MODEL
     function createPetModel() {
       var g = new THREE.Group();
       var bodyMat = pbrMat(0xf472b6, 'cloth', { roughness: 0.78 });
@@ -407,7 +564,7 @@
       return { group: g, bodyMat: bodyMat, tailPivot: tailPivot };
     }
 
-    // 3. ANIME ELDER NPC MODEL (Wooden Spirit Staff + Glowing Crystal + Quest '!')
+    // 3. ANIME ELDER NPC MODEL
     function createNPCModel(opts) {
       var npcRig = createHeroModel(opts);
       var staff = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.2, 8), pbrMat(0x92400e, 'wood'));
@@ -426,13 +583,13 @@
       return npcRig;
     }
 
-    // 4. ANIME MONSTER MODELS (Glossy Lathe Slime, Chiseled Stone Golem, Armored Ronin)
+    // 4. ANIME MONSTER MODELS
     function createMonsterModel(m) {
       var mg = new THREE.Group();
       var sc = m.r * 0.088;
       var isGolem = m.name.indexOf('Golem') !== -1;
       var mat = isGolem
-        ? pbrMat(m.color, 'stone')
+        ? pbrMat(m.color, 'stone', { flatShading: true })
         : (m.elite ? pbrMat(m.color, 'cloth') : pbrMat(m.color, null, { roughness: 0.18, metalness: 0.08 }));
 
       var body = new THREE.Mesh(isGolem ? new THREE.DodecahedronGeometry(1.0, 0) : geo.slimeBody, mat);
@@ -452,8 +609,8 @@
         var crest = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.72, 5), pbrMat(0xfbbf24, 'metal'));
         crest.position.set(0, sc * 1.55, 0);
         addOutline(crest, 1.08);
-        var katana = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.75, 0.18), pbrMat(0xf43f5e, 'metal', { emissive: 0xe11d48, emissiveIntensity: 0.4 }));
-        katana.position.set(sc + 0.35, sc * 0.9, 0.5);
+        var katana = new THREE.Mesh(geo.katana, pbrMat(0xf43f5e, 'metal', { emissive: 0xe11d48, emissiveIntensity: 0.4 }));
+        katana.position.set(sc + 0.35, sc * 0.5, 0.4);
         katana.rotation.x = Math.PI / 3;
         mg.add(crest, katana);
       } else if (isGolem) {
@@ -471,7 +628,7 @@
       return { group: mg, mat: mat, body: body, origColor: m.color };
     }
 
-    // 5. ANIME SHADOW GUARDIAN BOSS MODEL (Armored Torso, Pauldrons, Clawed Arms, Rune Halo)
+    // 5. ANIME SHADOW GUARDIAN BOSS MODEL
     function createBossModel() {
       var g = new THREE.Group();
       var bodyMat = pbrMat(0x1e1b4b, 'stone', { roughness: 0.6, metalness: 0.35 });
@@ -502,78 +659,154 @@
       return { group: g, bodyMat: bodyMat, armL: armL, armR: armR, halo: halo };
     }
 
-    // 6. REAL-SHAPE TEXTURED GUILD HALL HOUSE (Stone Base, Plaster Wall, Timber Beams, Tiled Roof, Wood Door)
+    // 6. REAL ARCHITECTURAL GUILD HALL HOUSE (Ghar ki Asal Aakriti: Chhat, Eaves, Chimney, Khidki + Shutters, Paneled Darwaza + Handle, Porch Steps)
     function createHouseModel() {
       var g = new THREE.Group();
-      var base = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.6, 7.2), pbrMat(0x64748b, 'stone'));
-      base.position.y = 0.3;
-
-      var gBody = new THREE.Mesh(new THREE.BoxGeometry(10.2, 4.3, 6.6), pbrMat(0xfef3c7, 'wall'));
-      gBody.position.y = 2.65;
-      addOutline(gBody, 1.02);
-
-      // Timber Corner Posts & Horizontal Beam (Lakdi)
+      var stoneMat = pbrMat(0x64748b, 'stone');
+      var wallMat = pbrMat(0xfef3c7, 'wall');
       var woodMat = pbrMat(0x78350f, 'wood');
-      [[-5.05, 3.25], [5.05, 3.25], [-5.05, -3.25], [5.05, -3.25]].forEach(function (pos) {
-        var post = new THREE.Mesh(new THREE.BoxGeometry(0.4, 4.4, 0.4), woodMat);
-        post.position.set(pos[0], 2.65, pos[1]);
+      var roofMat = pbrMat(0xbe123c, 'roof');
+      var goldMat = pbrMat(0xfbbf24, 'metal');
+
+      // Stone foundation + front porch steps
+      var base = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.65, 7.4), stoneMat);
+      base.position.y = 0.32;
+      var step1 = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.28, 1.1), stoneMat);
+      step1.position.set(0, 0.14, 4.15);
+      var step2 = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.28, 0.7), stoneMat);
+      step2.position.set(0, 0.42, 3.85);
+      g.add(base, step1, step2);
+
+      // Plaster Walls + Timber Framing
+      var gBody = new THREE.Mesh(new THREE.BoxGeometry(10.0, 4.2, 6.4), wallMat);
+      gBody.position.y = 2.75;
+      addOutline(gBody, 1.02);
+      g.add(gBody);
+
+      [[-4.95, 3.15], [4.95, 3.15], [-4.95, -3.15], [4.95, -3.15]].forEach(function (pos) {
+        var post = new THREE.Mesh(new THREE.BoxGeometry(0.36, 4.3, 0.36), woodMat);
+        post.position.set(pos[0], 2.75, pos[1]);
         g.add(post);
       });
-      var beam = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.35, 6.9), woodMat);
-      beam.position.y = 4.75;
 
-      var gRoof = new THREE.Mesh(new THREE.ConeGeometry(7.9, 3.1, 4), pbrMat(0xbe123c, 'roof'));
-      gRoof.rotation.y = Math.PI / 4;
-      gRoof.position.y = 6.35;
-      addOutline(gRoof, 1.03);
+      // Dual-Pitched Overhanging Kawara Roof (Chhat) + Ridge Beam + Stone Chimney
+      var roofSlopeL = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.28, 4.7), roofMat);
+      roofSlopeL.position.set(0, 5.75, -1.9);
+      roofSlopeL.rotation.x = -0.54;
+      addOutline(roofSlopeL, 1.02);
+      var roofSlopeR = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.28, 4.7), roofMat);
+      roofSlopeR.position.set(0, 5.75, 1.9);
+      roofSlopeR.rotation.x = 0.54;
+      addOutline(roofSlopeR, 1.02);
+      var ridge = new THREE.Mesh(new THREE.BoxGeometry(11.9, 0.34, 0.48), woodMat);
+      ridge.position.y = 6.95;
+      var chimney = new THREE.Mesh(new THREE.BoxGeometry(1.05, 2.2, 1.05), stoneMat);
+      chimney.position.set(3.2, 6.75, -1.4);
+      var chimneyCap = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.2, 1.3), woodMat);
+      chimneyCap.position.set(3.2, 7.9, -1.4);
+      g.add(roofSlopeL, roofSlopeR, ridge, chimney, chimneyCap);
 
-      var gDoor = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.8, 0.25), pbrMat(0x92400e, 'wood'));
-      gDoor.position.set(0, 1.7, 3.38);
-      addOutline(gDoor, 1.05);
+      // Detailed Framed Door (Darwaza) + Handle + Warm Porch Lantern
+      var doorFrame = new THREE.Mesh(new THREE.BoxGeometry(2.25, 3.05, 0.28), woodMat);
+      doorFrame.position.set(0, 2.15, 3.22);
+      var gDoor = new THREE.Mesh(new THREE.BoxGeometry(1.85, 2.8, 0.22), pbrMat(0x92400e, 'wood'));
+      gDoor.position.set(0, 2.05, 3.30);
+      var handle = new THREE.Mesh(new THREE.SphereGeometry(0.11, 7, 6), goldMat);
+      handle.position.set(0.65, 2.0, 3.45);
+      var lantern = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+      lantern.position.set(-1.35, 3.2, 3.45);
+      g.add(doorFrame, gDoor, handle, lantern);
 
+      // Detailed Framed Windows (Khidki) with Wooden Sill, Mullions & Shutters
       var winMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.45, roughness: 0.2 });
-      var gWin1 = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.2, 0.2), winMat);
-      gWin1.position.set(-3.1, 2.8, 3.38);
-      var gWin2 = gWin1.clone(); gWin2.position.x = 3.1;
+      [-3.15, 3.15].forEach(function (wx) {
+        var winGroup = new THREE.Group();
+        winGroup.position.set(wx, 2.85, 3.25);
+        var frame = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.45, 0.16), woodMat);
+        var glass = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.15, 0.2), winMat);
+        var mulV = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.2, 0.24), woodMat);
+        var mulH = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 0.24), woodMat);
+        var sill = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.14, 0.32), woodMat);
+        sill.position.y = -0.75;
+        var shL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.25, 0.12), pbrMat(0x92400e, 'wood'));
+        shL.position.set(-0.98, 0, 0.05);
+        var shR = shL.clone(); shR.position.x = 0.98;
+        winGroup.add(frame, glass, mulV, mulH, sill, shL, shR);
+        g.add(winGroup);
+      });
 
-      g.add(base, gBody, beam, gRoof, gDoor, gWin1, gWin2);
       return g;
     }
 
-    // 7. REAL-SHAPE TEXTURED TREE MODEL (Gnarled Wood Trunk + Multi-Cluster Organic Foliage)
+    // 7. REAL BRANCHING TREE MODEL (Ped ki Tehni-Patte: Gnarled Curved Trunk, Roots, Forked Branches, Layered Organic Foliage)
     function createTreeModel(isSakura) {
       var tg = new THREE.Group();
-      var trunk = new THREE.Mesh(geo.trunk, pbrMat(0x78350f, 'wood'));
-      trunk.position.y = 1.45;
+      var barkMat = pbrMat(0x78350f, 'wood');
+      var root = new THREE.Mesh(geo.rootFlare, barkMat);
+      root.position.y = 0.35;
+      var trunk = new THREE.Mesh(geo.trunk, barkMat);
       addOutline(trunk, 1.05);
+      tg.add(root, trunk);
 
+      // 4 Forked Branches (Tehni) extending into the canopy
+      var branchAngles = [0.2, 1.8, 3.4, 5.0];
+      branchAngles.forEach(function (ang, idx) {
+        var br = new THREE.Mesh(geo.branch, barkMat);
+        br.position.set(0, 2.25 + (idx % 2) * 0.45, 0);
+        br.rotation.y = ang;
+        tg.add(br);
+      });
+
+      // Layered Organic Leaf / Blossom Clusters (Patte)
       var crownGroup = new THREE.Group();
-      crownGroup.position.y = 3.55;
+      crownGroup.position.y = 3.5;
       var mainCol = isSakura ? 0xf472b6 : 0x22c55e;
       var sideCol = isSakura ? 0xfbcfe8 : 0x4ade80;
+      var mainLeafMat = pbrMat(mainCol, 'foliage', { roughness: 0.88, flatShading: true });
+      var sideLeafMat = pbrMat(sideCol, 'foliage', { roughness: 0.88, flatShading: true });
 
-      var cMain = new THREE.Mesh(geo.crownMain, pbrMat(mainCol, 'foliage', { roughness: 0.9 }));
-      cMain.scale.set(1.15, 0.88, 1.1);
-      addOutline(cMain, 1.04);
+      [
+        [0, 0.45, 0, 1.35, 1.0, 1.35, true],
+        [1.25, -0.15, 0.45, 0.95, 0.82, 0.95, false],
+        [-1.18, -0.22, -0.35, 0.92, 0.80, 0.92, false],
+        [0.45, -0.05, -1.15, 0.85, 0.78, 0.85, true],
+        [-0.35, 0.15, 1.12, 0.88, 0.76, 0.88, false]
+      ].forEach(function (cl) {
+        var leafMesh = new THREE.Mesh(geo.foliageCluster, cl[6] ? mainLeafMat : sideLeafMat);
+        leafMesh.position.set(cl[0], cl[1], cl[2]);
+        leafMesh.scale.set(cl[3], cl[4], cl[5]);
+        if (cl[6]) addOutline(leafMesh, 1.04);
+        crownGroup.add(leafMesh);
+      });
 
-      var cSide1 = new THREE.Mesh(geo.crownSide, pbrMat(sideCol, 'foliage', { roughness: 0.9 }));
-      cSide1.position.set(1.25, -0.35, 0.45);
-      var cSide2 = new THREE.Mesh(geo.crownSide, pbrMat(sideCol, 'foliage', { roughness: 0.9 }));
-      cSide2.position.set(-1.15, -0.45, -0.35);
-
-      crownGroup.add(cMain, cSide1, cSide2);
-      tg.add(trunk, crownGroup);
+      tg.add(crownGroup);
       return { group: tg, crown: crownGroup };
     }
 
-    // 8. REAL-SHAPE TEXTURED MOUNTAIN MODEL (Chiseled Stone Peak + Snow Cap)
+    // 8. REAL CRAGGY ROCK MOUNTAIN MODEL (Pahad ki Asal Chattan: Multi-Ridge Jagged Rock + Snow Cap)
     function createMountainModel(hM) {
       var mg = new THREE.Group();
-      var rock = new THREE.Mesh(new THREE.ConeGeometry(16, hM, 7), pbrMat(0x475569, 'stone'));
-      rock.position.y = hM / 2 - 0.5;
-      var snow = new THREE.Mesh(new THREE.ConeGeometry(5.8, hM * 0.36, 7), pbrMat(0xf8fafc, null, { roughness: 0.7 }));
-      snow.position.y = hM * 0.82 - 0.5;
-      mg.add(rock, snow);
+      var scaleY = hM / 22;
+      var rockMat = pbrMat(0x475569, 'stone', { flatShading: true, roughness: 0.95 });
+      var snowMat = pbrMat(0xf8fafc, null, { flatShading: true, roughness: 0.72 });
+
+      var mainPeak = new THREE.Mesh(geo.craggyPeakMain, rockMat);
+      mainPeak.scale.set(1, scaleY, 1);
+      mainPeak.position.y = hM * 0.5 - 0.5;
+
+      var ridgeL = new THREE.Mesh(geo.craggyPeakSide, rockMat);
+      ridgeL.scale.set(1.1, scaleY * 0.9, 1.0);
+      ridgeL.position.set(-8.5, hM * 0.31 - 0.5, 2.5);
+
+      var ridgeR = new THREE.Mesh(geo.craggyPeakSide, rockMat);
+      ridgeR.scale.set(0.95, scaleY * 0.82, 1.05);
+      ridgeR.position.set(9.2, hM * 0.28 - 0.5, -1.8);
+
+      var snow = new THREE.Mesh(geo.snowCap, snowMat);
+      snow.scale.set(1, scaleY, 1);
+      snow.position.y = hM * 0.82 - 0.4;
+
+      mg.add(mainPeak, ridgeL, ridgeR, snow);
       return mg;
     }
 
