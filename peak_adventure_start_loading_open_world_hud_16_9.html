@@ -160,7 +160,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
     [hidden] { display: none !important; }
     .game-frame-16-9 { position: fixed; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center center; }
-    #world-canvas, #world-canvas-2d { image-rendering: pixelated; image-rendering: crisp-edges; }
     .lite-gfx .backdrop-blur-md { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   </style>
 </head>
@@ -423,13 +422,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </div>
 
-    <!-- MATURE ANIME THRILLER START SCREEN (Live 3D/2D World & Hero Visible in Center!) -->
-    <div id="start-screen" class="absolute inset-0 z-20 flex flex-col justify-between p-5 pointer-events-none bg-gradient-to-r from-dark-surface-container-lowest/90 via-transparent to-dark-surface-container-lowest/90">
-      <!-- Top Bar: Thriller Tag + Audio/Voice Controls -->
+    <!-- HOME / MENU SCREEN (Shown after Loading Screen; Live 3D Cartoon World & Hero Visible in Center) -->
+    <div id="start-screen" hidden class="absolute inset-0 z-20 flex flex-col justify-between p-5 pointer-events-none bg-gradient-to-r from-dark-surface-container-lowest/85 via-transparent to-dark-surface-container-lowest/85">
+      <!-- Top Bar: World Tag + Audio/Voice Controls -->
       <div class="relative z-10 w-full flex items-center justify-between pointer-events-auto">
-        <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-md bg-dark-surface-container-lowest/90 border border-dark-secondary-container/70 shadow-lg">
-          <span class="w-2 h-2 rounded-full bg-dark-secondary-container animate-pulse" aria-hidden="true"></span>
-          <span class="font-mono font-semibold text-[12px] text-dark-secondary tracking-widest">3D PIXEL WORLD · 16:9</span>
+        <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-md bg-dark-surface-container-lowest/90 border border-dark-primary/60 shadow-lg">
+          <span class="w-2 h-2 rounded-full bg-dark-primary animate-pulse" aria-hidden="true"></span>
+          <span class="font-mono font-semibold text-[12px] text-dark-primary tracking-widest">CARTOON OPEN WORLD · 16:9</span>
         </div>
         <div class="flex items-center gap-2">
           <button id="btn-start-audio" type="button" aria-label="Toggle Sound" class="w-9 h-9 rounded-md bg-dark-surface-container-lowest/90 border border-dark-primary/50 text-dark-on-surface flex items-center justify-center shadow">
@@ -441,18 +440,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
 
-      <!-- Main Row: Left Hero Preview & Play/Continue | Center Open Live 3D World & Hero | Right Level 1-8 Unlock Roadmap -->
+      <!-- Main Row: Left Menu + Mode Select | Center Open Live Cartoon World & Hero | Right Level 1-8 Unlock Roadmap -->
       <div class="relative z-10 flex items-center justify-between gap-4 my-auto">
-        <!-- LEFT SIDEBAR: Title + Character Preview + Big PLAY & CONTINUE -->
-        <div class="pointer-events-auto w-[300px] rounded-lg bg-dark-surface-container-lowest/90 backdrop-blur-md border border-dark-primary/45 p-4 flex flex-col gap-3 shadow-2xl">
-          <div class="flex flex-col gap-0.5 border-b border-dark-outline-variant/80 pb-2.5">
-            <span class="font-mono text-[11px] text-dark-secondary tracking-widest">VOXEL ACTION RPG</span>
+        <!-- LEFT SIDEBAR: Title + Character Preview + Mode Select + PLAY & CONTINUE -->
+        <div class="pointer-events-auto w-[312px] rounded-lg bg-dark-surface-container-lowest/90 backdrop-blur-md border border-dark-primary/45 p-3.5 flex flex-col gap-2.5 shadow-2xl">
+          <div class="flex flex-col gap-0.5 border-b border-dark-outline-variant/80 pb-2">
+            <span class="font-mono text-[10px] text-dark-primary tracking-widest">SURFACE CARTOON ACTION RPG</span>
             <h1 class="font-display text-headline-lg text-dark-on-surface tracking-wider" data-design-text-token="headline-lg">PEAK ADVENTURE</h1>
           </div>
 
-          <!-- Hero Character Preview Card (Zero-404 Procedural Anime Portrait) -->
-          <div class="rounded-md bg-dark-surface-container/90 border border-dark-outline-variant p-2.5 flex items-center gap-3">
-            <div class="w-16 h-16 rounded-md overflow-hidden border border-dark-primary/60 bg-dark-surface-container-lowest shrink-0 flex items-center justify-center">
+          <!-- Hero Character Preview Card -->
+          <div class="rounded-md bg-dark-surface-container/90 border border-dark-outline-variant p-2 flex items-center gap-2.5">
+            <div class="w-12 h-12 rounded-md overflow-hidden border border-dark-primary/60 bg-dark-surface-container-lowest shrink-0 flex items-center justify-center">
               <svg viewBox="0 0 64 64" class="w-full h-full" aria-label="Hero preview">
                 <defs>
                   <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
@@ -474,27 +473,49 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
             <div class="flex-1 min-w-0 flex flex-col gap-0.5">
               <div class="flex items-center justify-between">
-                <span class="font-headline text-[14px] text-dark-on-surface truncate">Kuro · Shadow Blade</span>
-                <span id="start-lv-badge" class="px-1.5 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono font-bold text-[11px]">LV 01</span>
+                <span class="font-headline text-[13px] text-dark-on-surface truncate">Kuro · Shadow Blade</span>
+                <span id="start-lv-badge" class="px-1.5 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono font-bold text-[10px]">LV 01</span>
               </div>
-              <span class="font-body text-[12px] text-dark-on-surface-variant">Sakura Peak · Crystal Ruins</span>
-              <span class="font-mono text-[11px] text-dark-tertiary">Katana · Live 3D Pixel World</span>
+              <span class="font-body text-[11px] text-dark-on-surface-variant">Emerald Valley · River &amp; Village</span>
             </div>
           </div>
 
-          <!-- Big PLAY + CONTINUE Buttons -->
-          <button id="btn-play" type="button" class="w-full min-h-[48px] rounded-md bg-dark-secondary-container text-dark-on-secondary-container border border-dark-secondary hover:opacity-95 shadow-lg flex items-center justify-center gap-2 transition-opacity duration-state-change">
-            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">play_arrow</span>
-            <span class="font-headline text-headline-md tracking-wider" data-design-text-token="headline-md">PLAY</span>
+          <!-- Game Mode Selection (Story, Multiplayer, Duel, Free Roam) -->
+          <div class="flex flex-col gap-1">
+            <span class="font-mono text-[10px] text-dark-on-surface-variant tracking-wider">SELECT MODE</span>
+            <div id="mode-select-grid" class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-mode="story" class="mode-btn px-2 py-1.5 rounded-md bg-dark-primary text-dark-on-primary border border-dark-primary font-label text-[12px] font-semibold flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_stories</span>
+                <span>Story</span>
+              </button>
+              <button type="button" data-mode="multiplayer" class="mode-btn px-2 py-1.5 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-[12px] flex items-center gap-1.5 hover:border-dark-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">groups</span>
+                <span>Multiplayer</span>
+              </button>
+              <button type="button" data-mode="duel" class="mode-btn px-2 py-1.5 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-[12px] flex items-center gap-1.5 hover:border-dark-secondary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swords</span>
+                <span>Duel</span>
+              </button>
+              <button type="button" data-mode="freeroam" class="mode-btn px-2 py-1.5 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-[12px] flex items-center gap-1.5 hover:border-dark-tertiary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">explore</span>
+                <span>Free Roam</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Big PLAY + CONTINUE + MAP Buttons -->
+          <button id="btn-play" type="button" class="w-full min-h-[44px] rounded-md bg-dark-secondary-container text-dark-on-secondary-container border border-dark-secondary hover:opacity-95 shadow-lg flex items-center justify-center gap-2 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">play_arrow</span>
+            <span id="btn-play-label" class="font-headline text-headline-md tracking-wider" data-design-text-token="headline-md">PLAY STORY</span>
           </button>
 
           <div class="grid grid-cols-3 gap-2">
-            <button id="btn-continue" type="button" class="col-span-2 min-h-[38px] rounded-md bg-dark-primary text-dark-on-primary font-label text-[13px] font-semibold flex items-center justify-center gap-1.5 hover:bg-dark-primary-container transition-colors">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fast_forward</span>
+            <button id="btn-continue" type="button" class="col-span-2 min-h-[36px] rounded-md bg-dark-primary text-dark-on-primary font-label text-[12px] font-semibold flex items-center justify-center gap-1.5 hover:bg-dark-primary-container transition-colors">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">fast_forward</span>
               <span>Continue</span>
             </button>
-            <button id="btn-start-map" type="button" class="min-h-[38px] rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-[12px] flex items-center justify-center gap-1 hover:border-dark-primary">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">map</span>
+            <button id="btn-start-map" type="button" class="min-h-[36px] rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-[12px] flex items-center justify-center gap-1 hover:border-dark-primary">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">map</span>
               <span>Map</span>
             </button>
           </div>
@@ -528,8 +549,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </div>
 
-    <!-- LOADING SCREEN (Shown after tapping PLAY, procedural sci-fi backdrop) -->
-    <div id="loading-screen" hidden class="absolute inset-0 z-30 bg-dark-surface flex flex-col items-center justify-between p-gutter-xl overflow-hidden">
+    <!-- LOADING SCREEN (Shown FIRST on launch before Home / Menu Screen) -->
+    <div id="loading-screen" class="absolute inset-0 z-30 bg-dark-surface flex flex-col items-center justify-between p-gutter-xl overflow-hidden">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(14,165,233,0.22),rgba(12,19,34,0.96)_70%)]"></div>
 
       <div class="relative z-10 w-full flex items-center justify-between">
@@ -1086,17 +1107,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   function createAnimeModels(THREE, modelOpts) {
     var liteModels = !!(modelOpts && modelOpts.lite);
-    // 1. Ultra-Compact 8x8 / 16x16 Nearest-Neighbor Pixel-Art Textures (Low VRAM & fast mobile upload)
+    // 1. Clean Stylized Cartoon Textures (Lightweight 8x8 / 16x16 with smooth LinearFilter)
     function makePixelTex(size, drawFn, repeatX, repeatY) {
       var c = document.createElement('canvas');
       c.width = size;
       c.height = size;
       var ctx = c.getContext('2d');
-      ctx.imageSmoothingEnabled = false;
+      ctx.imageSmoothingEnabled = true;
       drawFn(ctx, size);
       var t = new THREE.CanvasTexture(c);
-      t.magFilter = THREE.NearestFilter;
-      t.minFilter = THREE.NearestFilter;
+      t.magFilter = THREE.LinearFilter;
+      t.minFilter = THREE.LinearFilter;
       t.generateMipmaps = false;
       t.wrapS = THREE.RepeatWrapping;
       t.wrapT = THREE.RepeatWrapping;
@@ -1107,83 +1128,69 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     var tex = {
       cloth: makePixelTex(8, function (ctx, s) {
-        ctx.fillStyle = '#e8edf5';
+        ctx.fillStyle = '#f1f5f9';
         ctx.fillRect(0, 0, s, s);
-        for (var y = 0; y < s; y += 2) {
-          for (var x = 0; x < s; x += 2) {
-            ctx.fillStyle = (x + y) % 4 === 0 ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.14)';
-            ctx.fillRect(x, y, 1, 1);
-          }
-        }
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fillRect(0, 0, s, s / 2);
       }, 2, 2),
 
       wall: makePixelTex(8, function (ctx, s) {
-        ctx.fillStyle = '#f5efe2';
+        ctx.fillStyle = '#faf5eb';
         ctx.fillRect(0, 0, s, s);
-        ctx.fillStyle = 'rgba(160,145,120,0.22)';
-        ctx.fillRect(0, 3, s, 1);
-        ctx.fillRect(0, 7, s, 1);
+        ctx.fillStyle = 'rgba(200,185,160,0.12)';
+        ctx.fillRect(0, s - 1, s, 1);
       }, 2, 1),
 
       roof: makePixelTex(8, function (ctx, s) {
-        ctx.fillStyle = '#d8dce6';
+        ctx.fillStyle = '#e2e8f0';
         ctx.fillRect(0, 0, s, s);
-        for (var y = 0; y < s; y += 4) {
-          ctx.fillStyle = 'rgba(0,0,0,0.24)';
-          ctx.fillRect(0, y + 3, s, 1);
-          ctx.fillStyle = 'rgba(255,255,255,0.22)';
-          ctx.fillRect(y % 8 === 0 ? 0 : 2, y, 2, 2);
-        }
+        ctx.fillStyle = 'rgba(0,0,0,0.12)';
+        ctx.fillRect(0, 3, s, 1);
+        ctx.fillRect(0, 7, s, 1);
       }, 4, 3),
 
       wood: makePixelTex(8, function (ctx, s) {
-        ctx.fillStyle = '#c89b6e';
+        ctx.fillStyle = '#d4a373';
         ctx.fillRect(0, 0, s, s);
-        ctx.fillStyle = 'rgba(70,35,10,0.34)';
+        ctx.fillStyle = 'rgba(90,50,20,0.16)';
         ctx.fillRect(0, 0, s, 1);
         ctx.fillRect(0, 4, s, 1);
       }, 2, 2),
 
       stone: makePixelTex(8, function (ctx, s) {
-        ctx.fillStyle = '#94a3b8';
+        ctx.fillStyle = '#cbd5e1';
         ctx.fillRect(0, 0, s, s);
-        ctx.fillStyle = 'rgba(15,23,42,0.28)';
+        ctx.fillStyle = 'rgba(15,23,42,0.10)';
         ctx.fillRect(0, 0, s, 1);
         ctx.fillRect(0, 4, s, 1);
-        ctx.fillRect(0, 0, 1, 4);
-        ctx.fillRect(4, 4, 1, 4);
       }, 3, 3),
 
       grass: makePixelTex(16, function (ctx, s) {
-        ctx.fillStyle = '#22c55e';
+        ctx.fillStyle = '#34d399';
         ctx.fillRect(0, 0, s, s);
-        for (var y = 0; y < s; y += 2) {
-          for (var x = 0; x < s; x += 2) {
-            var h = ((x * 13 + y * 29) % 7);
-            if (h === 0) { ctx.fillStyle = '#16a34a'; ctx.fillRect(x, y, 2, 2); }
-            else if (h === 2) { ctx.fillStyle = '#4ade80'; ctx.fillRect(x, y, 2, 2); }
-          }
-        }
-      }, 24, 10),
+        ctx.fillStyle = '#4ade80';
+        ctx.fillRect(2, 3, 3, 2);
+        ctx.fillRect(10, 11, 3, 2);
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(7, 5, 3, 2);
+      }, 18, 8),
 
       path: makePixelTex(8, function (ctx, s) {
-        ctx.fillStyle = '#e7cfa0';
+        ctx.fillStyle = '#f3dcb3';
         ctx.fillRect(0, 0, s, s);
-        ctx.fillStyle = 'rgba(146,110,60,0.28)';
-        ctx.fillRect(1, 2, 2, 2);
-        ctx.fillRect(5, 6, 2, 2);
-      }, 22, 2),
+        ctx.fillStyle = 'rgba(180,140,80,0.14)';
+        ctx.fillRect(2, 2, 3, 2);
+      }, 20, 2),
 
       foliage: makePixelTex(8, function (ctx, s) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, s, s);
-        ctx.fillStyle = 'rgba(0,0,0,0.16)';
-        ctx.fillRect(0, 0, 2, 2);
-        ctx.fillRect(4, 4, 2, 2);
-      }, 2, 2)
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(0, 0, s, 3);
+      }, 1, 1)
     };
 
-    // 2. Lightweight Mobile-Fast Material Helper (MeshLambertMaterial avoids heavy PBR BRDF on low-end GPUs)
+    // 2. Lightweight Mobile-Fast Cartoon Material Helper
     function pbrMat(colorHex, texKey, extra) {
       var opts = { color: colorHex };
       if (texKey && tex[texKey]) opts.map = tex[texKey];
@@ -1193,6 +1200,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (extra.transparent !== undefined) opts.transparent = extra.transparent;
         if (extra.opacity !== undefined) opts.opacity = extra.opacity;
         if (extra.side !== undefined) opts.side = extra.side;
+        if (extra.flatShading !== undefined) opts.flatShading = extra.flatShading;
       }
       return new THREE.MeshLambertMaterial(opts);
     }
@@ -1857,39 +1865,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       return g;
     }
 
-    // 7. VOXEL TREE MODEL (Blocky Trunk, Roots, Forked Branches & Layered Pixel Foliage Cubes)
+    // 7. CLEAN CARTOON TREE MODEL (Tapered Trunk + Puffy Rounded Cartoon Foliage)
+    var cartoonTrunkGeo = new THREE.CylinderGeometry(0.28, 0.46, 3.1, 6);
+    var cartoonLeafGeo = new THREE.DodecahedronGeometry(1.38, 0);
+    var cartoonLeafSubGeo = new THREE.DodecahedronGeometry(1.05, 0);
     function createTreeModel(isSakura) {
       var tg = new THREE.Group();
-      var barkMat = pbrMat(0x78350f, 'wood');
-      var root = new THREE.Mesh(geo.rootFlare, barkMat);
-      root.position.y = 0.32;
-      var trunk = new THREE.Mesh(geo.trunk, barkMat);
-      trunk.position.y = 1.65;
+      var barkMat = pbrMat(0x854d0e, 'wood');
+      var trunk = new THREE.Mesh(cartoonTrunkGeo, barkMat);
+      trunk.position.y = 1.55;
       addOutline(trunk, 1.05);
-      tg.add(root, trunk);
-
-      [0.2, 1.8, 3.4, 5.0].forEach(function (ang, idx) {
-        var br = new THREE.Mesh(geo.branch, barkMat);
-        br.position.set(Math.cos(ang) * 0.55, 2.35 + (idx % 2) * 0.4, Math.sin(ang) * 0.55);
-        br.rotation.y = ang;
-        tg.add(br);
-      });
+      tg.add(trunk);
 
       var crownGroup = new THREE.Group();
-      crownGroup.position.y = 3.6;
+      crownGroup.position.y = 3.7;
       var mainCol = isSakura ? 0xf472b6 : 0x22c55e;
       var sideCol = isSakura ? 0xfbcfe8 : 0x4ade80;
-      var mainLeafMat = pbrMat(mainCol, 'foliage', { roughness: 0.88 });
-      var sideLeafMat = pbrMat(sideCol, 'foliage', { roughness: 0.88 });
+      var mainLeafMat = pbrMat(mainCol, null, { flatShading: true });
+      var sideLeafMat = pbrMat(sideCol, null, { flatShading: true });
 
       [
-        [0, 0.45, 0, 1.45, 1.05, 1.45, true],
-        [1.25, -0.15, 0.40, 1.0, 0.85, 1.0, false],
-        [-1.20, -0.20, -0.35, 1.0, 0.85, 1.0, false],
-        [0.40, -0.05, -1.15, 0.95, 0.80, 0.95, true],
-        [-0.35, 0.15, 1.12, 0.95, 0.80, 0.95, false]
+        [0, 0.45, 0, 1.35, 1.05, 1.35, true],
+        [1.15, -0.15, 0.35, 1.0, 0.9, 1.0, false],
+        [-1.15, -0.20, -0.30, 1.0, 0.9, 1.0, false],
+        [0.35, -0.05, -1.05, 0.95, 0.85, 0.95, true],
+        [-0.30, 0.15, 1.05, 0.95, 0.85, 0.95, false]
       ].forEach(function (cl) {
-        var leafMesh = new THREE.Mesh(cl[6] ? geo.foliageCube : geo.foliageSub, cl[6] ? mainLeafMat : sideLeafMat);
+        var leafMesh = new THREE.Mesh(cl[6] ? cartoonLeafGeo : cartoonLeafSubGeo, cl[6] ? mainLeafMat : sideLeafMat);
         leafMesh.position.set(cl[0], cl[1], cl[2]);
         leafMesh.scale.set(cl[3], cl[4], cl[5]);
         if (cl[6]) addOutline(leafMesh, 1.04);
@@ -1900,35 +1902,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       return { group: tg, crown: crownGroup };
     }
 
-    // 8. VOXEL STEPPED MOUNTAIN MODEL (Pahad: Stacked Blocky Rock Tiers + Snow-Capped Pixel Peak)
-    var mtnRockMat = pbrMat(0x475569, 'stone');
-    var mtnRockDarkMat = pbrMat(0x334155, 'stone');
-    var mtnSnowMat = pbrMat(0xf8fafc, 'wall');
+    // 8. CLEAN CARTOON MOUNTAIN MODEL (Faceted Low-Poly Peaks + Snow Cap)
+    var mtnRockMat = pbrMat(0x64748b, null, { flatShading: true });
+    var mtnRockDarkMat = pbrMat(0x475569, null, { flatShading: true });
+    var mtnSnowMat = pbrMat(0xf8fafc, null, { flatShading: true });
+    var mtnPeakGeo = new THREE.ConeGeometry(13.5, 20, 6);
+    var mtnSnowGeo = new THREE.ConeGeometry(5.6, 8.2, 6);
+    var mtnRidgeGeo = new THREE.ConeGeometry(8.2, 12, 5);
     function createMountainModel(hM) {
       var mg = new THREE.Group();
       var scaleY = hM / 20;
 
-      // 4 Stepped Voxel Tiers for Main Peak (Reusing geo.unitBox for zero extra geometry memory)
-      [
-        [24, 5.2, 18, 2.6, mtnRockDarkMat],
-        [18, 5.0, 14, 7.6, mtnRockMat],
-        [12, 4.6, 10, 12.2, mtnRockMat],
-        [7.2, 4.2, 6.2, 16.4, mtnSnowMat],
-        [3.6, 2.8, 3.2, 19.4, mtnSnowMat]
-      ].forEach(function (t) {
-        var block = new THREE.Mesh(geo.unitBox, t[4]);
-        block.scale.set(t[0], t[1] * scaleY, t[2]);
-        block.position.y = t[3] * scaleY;
-        mg.add(block);
-      });
+      var peak = new THREE.Mesh(mtnPeakGeo, mtnRockMat);
+      peak.scale.set(1, scaleY, 0.88);
+      peak.position.y = 10 * scaleY;
+      mg.add(peak);
 
-      // Flanking Voxel Side Ridges
-      var ridgeL = new THREE.Mesh(geo.unitBox, mtnRockDarkMat);
-      ridgeL.scale.set(11, 8.5 * scaleY, 10);
-      ridgeL.position.set(-10.5, 4.2 * scaleY, 2.5);
-      var ridgeR = new THREE.Mesh(geo.unitBox, mtnRockDarkMat);
-      ridgeR.scale.set(10, 7.5 * scaleY, 10);
-      ridgeR.position.set(11.0, 3.7 * scaleY, -2.0);
+      var snowCap = new THREE.Mesh(mtnSnowGeo, mtnSnowMat);
+      snowCap.scale.set(1, scaleY, 0.88);
+      snowCap.position.y = 16.0 * scaleY;
+      mg.add(snowCap);
+
+      var ridgeL = new THREE.Mesh(mtnRidgeGeo, mtnRockDarkMat);
+      ridgeL.scale.set(1, scaleY, 0.9);
+      ridgeL.position.set(-9.5, 6 * scaleY, 2.2);
+      var ridgeR = new THREE.Mesh(mtnRidgeGeo, mtnRockDarkMat);
+      ridgeR.scale.set(0.95, scaleY * 0.9, 0.9);
+      ridgeR.position.set(10.0, 5.4 * scaleY, -1.8);
       mg.add(ridgeL, ridgeR);
       return mg;
     }
@@ -2223,7 +2223,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
       syncUnlockSystem();
 
-      function enterLiveWorld() {
+      var selectedGameMode = 'story';
+      var MODE_LABELS = {
+        story: 'PLAY STORY',
+        multiplayer: 'PLAY MULTIPLAYER',
+        duel: 'ENTER DUEL',
+        freeroam: 'FREE ROAM'
+      };
+      var modeBtns = document.querySelectorAll('#mode-select-grid .mode-btn');
+      var playLabelEl = document.getElementById('btn-play-label');
+      function updateModeButtons() {
+        modeBtns.forEach(function (b) {
+          var active = b.getAttribute('data-mode') === selectedGameMode;
+          b.className = active
+            ? 'mode-btn px-2 py-1.5 rounded-md bg-dark-primary text-dark-on-primary border border-dark-primary font-label text-[12px] font-semibold flex items-center gap-1.5'
+            : 'mode-btn px-2 py-1.5 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-[12px] flex items-center gap-1.5 hover:border-dark-primary';
+        });
+        if (playLabelEl) playLabelEl.textContent = MODE_LABELS[selectedGameMode] || 'PLAY';
+      }
+      modeBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          selectedGameMode = b.getAttribute('data-mode') || 'story';
+          updateModeButtons();
+        });
+      });
+
+      function enterLiveWorld(modeOverride) {
+        var mode = modeOverride || selectedGameMode;
         startScreen.setAttribute('hidden', '');
         loadingScreen.setAttribute('hidden', '');
         var sb = document.getElementById('start-story-beat');
@@ -2231,7 +2257,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         hudLayer.removeAttribute('hidden');
         resizeCanvas();
         streamStage = 3;
-        if (!welcomeClaimed) {
+        if (mode === 'multiplayer') {
+          showDiscovery('Multiplayer Co-op Active · Ally Sora joined Emerald Valley!');
+        } else if (mode === 'duel') {
+          if (typeof openBossArena === 'function') openBossArena();
+          else document.getElementById('modal-boss-arena').removeAttribute('hidden');
+          showDiscovery('1v1 Duel Arena · Face the Shadow Guardian!');
+        } else if (mode === 'freeroam') {
+          showDiscovery('Free Roam Open World · Drag to Orbit 360° & Explore!');
+        } else if (!welcomeClaimed) {
           setTimeout(function () {
             document.getElementById('modal-welcome').removeAttribute('hidden');
           }, 250);
@@ -2245,42 +2279,43 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       }
 
-      // Start -> Connection-Aware Progressive Loading -> Background Streaming HUD
+      // 1. Initial Boot Loading Screen -> Home / Menu Screen (Never skips straight into gameplay)
       var loadStatus = document.getElementById('load-status');
       var loadTip = document.getElementById('load-tip');
-      document.getElementById('btn-play').addEventListener('click', function () {
-        startScreen.setAttribute('hidden', '');
-        loadingScreen.removeAttribute('hidden');
-        startBgm();
+      (function runBootLoading() {
         var pct = 0;
-        var timer = setInterval(function () {
-          pct += 10;
+        var bootTimer = setInterval(function () {
+          pct += 12;
           if (pct > 100) pct = 100;
           loadBar.style.width = pct + '%';
           loadPct.textContent = pct + '%';
           if (pct < 35) {
-            loadStatus.textContent = 'Preloading Heroes, Monsters & Items...';
-          } else if (pct < 65) {
-            loadStatus.textContent = 'Loading Nearby Village Chunk...';
+            loadStatus.textContent = 'Preparing Cartoon Open World...';
+          } else if (pct < 70) {
+            loadStatus.textContent = 'Loading Emerald Valley, River & Village...';
             loadTip.textContent = storyTips[0];
-          } else if (pct < 85) {
-            loadStatus.textContent = 'Connecting to World Server...';
-            loadTip.textContent = 'Slow connection detected — syncing world state...';
           } else {
-            loadStatus.textContent = 'Streaming Distant Mountains...';
+            loadStatus.textContent = 'Ready for Mode Selection...';
             loadTip.textContent = storyTips[1];
           }
           if (pct >= 100) {
-            clearInterval(timer);
-            enterLiveWorld();
+            clearInterval(bootTimer);
+            loadingScreen.setAttribute('hidden', '');
+            startScreen.removeAttribute('hidden');
+            resizeCanvas();
           }
-        }, 70);
+        }, 45);
+      })();
+
+      document.getElementById('btn-play').addEventListener('click', function () {
+        startBgm();
+        enterLiveWorld(selectedGameMode);
       });
       var btnContinue = document.getElementById('btn-continue');
       if (btnContinue) {
         btnContinue.addEventListener('click', function () {
           startBgm();
-          enterLiveWorld();
+          enterLiveWorld('story');
         });
       }
       var btnStartMap = document.getElementById('btn-start-map');
@@ -4073,11 +4108,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         registerCull(mtn, mSpec[0]);
       });
       var animeCloudMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+      var cloudPuffGeo = new THREE.DodecahedronGeometry(1.6, 0);
       var cloud3DMeshes = clouds.map(function (c, idx) {
         var cg = new THREE.Group();
-        var c1 = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.8, 2.2), animeCloudMat);
-        var c2 = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.3, 1.8), animeCloudMat); c2.position.set(-2.4, -0.25, 0);
-        var c3 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.2, 1.8), animeCloudMat); c3.position.set(2.4, -0.3, 0);
+        var c1 = new THREE.Mesh(cloudPuffGeo, animeCloudMat); c1.scale.set(1.4, 0.75, 0.9);
+        var c2 = new THREE.Mesh(cloudPuffGeo, animeCloudMat); c2.scale.set(1.0, 0.6, 0.8); c2.position.set(-2.1, -0.25, 0);
+        var c3 = new THREE.Mesh(cloudPuffGeo, animeCloudMat); c3.scale.set(0.95, 0.55, 0.8); c3.position.set(2.1, -0.3, 0);
         cg.add(c1, c2, c3);
         cg.position.set(to3DX(c.x), 18 + (idx % 2) * 3, -28);
         scene.add(cg);
@@ -4492,9 +4528,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           redMoon.visible = true;
           redMoon.position.x = to3DX(player.x) + 12;
         } else if (daylight > 0.45) {
-          renderer.setClearColor(0x38bdf8, 1);
-          scene.fog.color.setHex(0x7dd3fc);
-          hemiLight.intensity = 1.05;
+          renderer.setClearColor(0x56ccf2, 1);
+          scene.fog.color.setHex(0xa5f3fc);
+          hemiLight.intensity = 1.15;
           dirLight.intensity = 1.25;
           redMoon.visible = false;
         } else {
