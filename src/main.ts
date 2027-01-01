@@ -1,0 +1,681 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import regionsData from '../data/world/regions.json';
+import './style.css';
+
+/**
+ * Peak Adventure — Phase 2: Auralis 3D world foundation.
+ * Region names/ids come from Phase 1 data (data/world/regions.json);
+ * this file only adds their 3D placement and environment.
+ */
+
+type RegionId =
+  | 'skyreach_village' | 'verdant_forest' | 'frostpeak_mountains'
+  | 'ancient_ruins' | 'flame_gorge' | 'crystal_cavern' | 'shadow_citadel';
+
+const REGION_POS: Record<RegionId, THREE.Vector2> = {
+  skyreach_village: new THREE.Vector2(0, 270),
+  verdant_forest: new THREE.Vector2(-220, 175),
+  frostpeak_mountains: new THREE.Vector2(-265, -95),
+  shadow_citadel: new THREE.Vector2(-120, -260),
+  ancient_ruins: new THREE.Vector2(75, -275),
+  crystal_cavern: new THREE.Vector2(250, -140),
+  flame_gorge: new THREE.Vector2(260, 115),
+};
+
+const regionName = new Map<string, string>(
+  (regionsData.regions as Array<{ id: string; name: string }>).map((r) => [r.id, r.name]),
+);
+
+// ---------- renderer / scene / camera ----------
+const app = document.getElementById('app')!;
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87b8dd);
+scene.fog = new THREE.Fog(0xa8c8e4, 520, 1500);
+
+const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.5, 2600);
+camera.position.set(120, 150, 560);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 55, 60);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 35;
+controls.maxDistance = 950;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.update();
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x4a6b46, 0.95));
+const sun = new THREE.DirectionalLight(0xfff1cf, 2.4);
+sun.position.set(420, 560, 300);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -520; sun.shadow.camera.right = 520;
+sun.shadow.camera.top = 520; sun.shadow.camera.bottom = -520;
+sun.shadow.camera.far = 1600;
+sun.shadow.bias = -0.0006;
+scene.add(sun);
+const peakGlow = new THREE.PointLight(0x7fe8ff, 90000, 620, 1.8);
+peakGlow.position.set(0, 235, 0);
+scene.add(peakGlow);
+
+// ---------- deterministic random ----------
+let seed = 1234567;
+const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const rr = (a: number, b: number) => a + rand() * (b - a);
+
+// ---------- terrain height ----------
+const riverPts = [
+  new THREE.Vector2(-235, -70), new THREE.Vector2(-205, 30), new THREE.Vector2(-165, 120),
+  new THREE.Vector2(-95, 205), new THREE.Vector2(-35, 300), new THREE.Vector2(45, 365),
+];
+function distToSegment(p: THREE.Vector2, a: THREE.Vector2, b: THREE.Vector2): number {
+  const ab = b.clone().sub(a); const t = THREE.MathUtils.clamp(p.clone().sub(a).dot(ab) / ab.lengthSq(), 0, 1);
+  return p.distanceTo(a.clone().add(ab.multiplyScalar(t)));
+}
+function riverDist(x: number, z: number): number {
+  const p = new THREE.Vector2(x, z); let d = Infinity;
+  for (let i = 0; i < riverPts.length - 1; i++) d = Math.min(d, distToSegment(p, riverPts[i], riverPts[i + 1]));
+  return d;
+}
+const gauss = (x: number, z: number, c: THREE.Vector2, sigma: number) =>
+  Math.exp(-((x - c.x) ** 2 + (z - c.y) ** 2) / (2 * sigma * sigma));
+
+export function terrainHeight(x: number, z: number): number {
+  let h = 7 * Math.sin(x * 0.012) + 6 * Math.cos(z * 0.014) + 3.5 * Math.sin((x + z) * 0.03);
+  h += 120 * gauss(x, z, new THREE.Vector2(0, 0), 105);                    // the Peak shoulder
+  h += 62 * gauss(x, z, REGION_POS.frostpeak_mountains, 95);
+  h += 20 * gauss(x, z, REGION_POS.verdant_forest, 110);
+  h += 16 * gauss(x, z, REGION_POS.crystal_cavern, 85);
+  h += 12 * gauss(x, z, REGION_POS.ancient_ruins, 90);
+  h += 34 * gauss(x, z, REGION_POS.shadow_citadel, 85);
+  h += 26 * gauss(x, z, new THREE.Vector2(300, 40), 70);                   // gorge rim
+  h -= 30 * gauss(x, z, REGION_POS.flame_gorge, 62);                        // gorge floor
+  const dEdge = Math.hypot(x, z);
+  if (dEdge > 400) h += (dEdge - 400) * 0.55;                               // border ranges
+  const village = gauss(x, z, REGION_POS.skyreach_village, 78);
+  h = THREE.MathUtils.lerp(h, 14 + 4 * Math.sin(x * 0.05), village * 0.85); // terraced village shelf
+  const rd = riverDist(x, z);
+  if (rd < 26) h -= (26 - rd) * 0.55;                                       // river carve
+  return h;
+}
+
+// ---------- materials ----------
+const mat = (color: number, opts: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
+  new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0.02, ...opts });
+const MAT = {
+  wood: mat(0x8a5a33), darkWood: mat(0x5d3c20), stone: mat(0x9aa0a4), darkStone: mat(0x4c5058),
+  cream: mat(0xf3e3c2), tealRoof: mat(0x1f7a7d), redRoof: mat(0xa63d2e), gold: mat(0xd9a441, { metalness: 0.55, roughness: 0.35 }),
+  trunk: mat(0x6b4423), leaf: mat(0x2e7d3f), leafLight: mat(0x53a84f), pine: mat(0x1f5c46),
+  snow: mat(0xf4f8fc, { roughness: 0.65 }), rock: mat(0x7d8288, { flatShading: true }),
+  basalt: mat(0x35302e, { flatShading: true }), sand: mat(0xd9bd85),
+  crystal: mat(0x63e6ff, { emissive: 0x1b9ec4, emissiveIntensity: 1.15, roughness: 0.2, flatShading: true }),
+  crystalViolet: mat(0xb98cff, { emissive: 0x6d3fd4, emissiveIntensity: 1.1, roughness: 0.2, flatShading: true }),
+  lava: mat(0xff5a1f, { emissive: 0xd63c00, emissiveIntensity: 1.7, roughness: 0.4 }),
+  water: mat(0x2e9fd8, { transparent: true, opacity: 0.82, roughness: 0.15, metalness: 0.1 }),
+  window: mat(0xffd98a, { emissive: 0xffb84d, emissiveIntensity: 1.5 }),
+  shadowWall: mat(0x2c2f3d, { flatShading: true }), ruinStone: mat(0xc9b48c, { flatShading: true }),
+};
+
+// ---------- terrain mesh with painted vertex colours ----------
+{
+  const SIZE = 980, SEG = 190;
+  const geo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+  const cGrass = new THREE.Color(0x5da653), cForest = new THREE.Color(0x2f7a3e),
+    cSnow = new THREE.Color(0xeef4fa), cRock = new THREE.Color(0x828a91),
+    cVolcanic = new THREE.Color(0x4a3430), cCrystal = new THREE.Color(0x6a5a8f),
+    cShadow = new THREE.Color(0x3d4356), cSand = new THREE.Color(0xd9bd85),
+    cVillage = new THREE.Color(0x79b85e), tmp = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), h = terrainHeight(x, z);
+    pos.setY(i, h);
+    tmp.copy(cGrass);
+    tmp.lerp(cForest, gauss(x, z, REGION_POS.verdant_forest, 120));
+    tmp.lerp(cVillage, gauss(x, z, REGION_POS.skyreach_village, 85));
+    tmp.lerp(cSand, gauss(x, z, REGION_POS.ancient_ruins, 95));
+    tmp.lerp(cCrystal, gauss(x, z, REGION_POS.crystal_cavern, 90) * 0.8);
+    tmp.lerp(cShadow, gauss(x, z, REGION_POS.shadow_citadel, 95));
+    tmp.lerp(cVolcanic, gauss(x, z, REGION_POS.flame_gorge, 95));
+    tmp.lerp(cRock, THREE.MathUtils.clamp((h - 42) / 45, 0, 0.85));
+    tmp.lerp(cSnow, THREE.MathUtils.clamp((h - 78) / 38, 0, 1));
+    const jitter = 0.94 + 0.1 * Math.abs(Math.sin(x * 12.9898 + z * 78.233));
+    colors[i * 3] = tmp.r * jitter; colors[i * 3 + 1] = tmp.g * jitter; colors[i * 3 + 2] = tmp.b * jitter;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  const terrain = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+  terrain.receiveShadow = true;
+  terrain.name = 'auralis-terrain';
+  scene.add(terrain);
+}
+
+// ---------- sky dome, sun disc, clouds ----------
+{
+  const skyGeo = new THREE.SphereGeometry(1500, 24, 16);
+  const skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color(0x3d7ac2) }, mid: { value: new THREE.Color(0x9fc9e8) }, low: { value: new THREE.Color(0xf6e3bb) } },
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `varying vec3 vP; uniform vec3 top; uniform vec3 mid; uniform vec3 low;
+      void main(){ float t = clamp(normalize(vP).y, -0.08, 1.0);
+        vec3 c = t < 0.22 ? mix(low, mid, smoothstep(-0.08, 0.22, t)) : mix(mid, top, smoothstep(0.22, 0.85, t));
+        gl_FragColor = vec4(c, 1.0); }`,
+  });
+  scene.add(new THREE.Mesh(skyGeo, skyMat));
+}
+const clouds = new THREE.Group();
+{
+  const cloudMat = mat(0xffffff, { transparent: true, opacity: 0.88, roughness: 1 });
+  const puff = new THREE.SphereGeometry(1, 10, 8);
+  for (let i = 0; i < 26; i++) {
+    const cloud = new THREE.Group();
+    const n = 3 + Math.floor(rand() * 3);
+    for (let j = 0; j < n; j++) {
+      const m = new THREE.Mesh(puff, cloudMat);
+      m.position.set(j * rr(9, 15) - n * 6, rr(-2, 2), rr(-5, 5));
+      m.scale.set(rr(11, 20), rr(3.5, 5.5), rr(7, 11));
+      cloud.add(m);
+    }
+    const a = rand() * Math.PI * 2, d = rr(180, 620);
+    cloud.position.set(Math.cos(a) * d, rr(215, 300), Math.sin(a) * d);
+    clouds.add(cloud);
+  }
+  scene.add(clouds);
+}
+
+// ---------- the Peak (central landmark) ----------
+const peakRings: THREE.Mesh[] = [];
+{
+  const peak = new THREE.Group(); peak.name = 'the-peak';
+  const coneGeo = new THREE.ConeGeometry(150, 300, 42, 9);
+  const p = coneGeo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const n = 1 + 0.13 * Math.sin(Math.atan2(z, x) * 7 + y * 0.045) + 0.07 * Math.sin(y * 0.11);
+    p.setX(i, x * n); p.setZ(i, z * n);
+  }
+  coneGeo.computeVertexNormals();
+  const mountain = new THREE.Mesh(coneGeo, mat(0x6f7d8c, { flatShading: true }));
+  mountain.position.y = 128; mountain.castShadow = true; mountain.receiveShadow = true;
+  peak.add(mountain);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(58, 118, 36, 4), MAT.snow);
+  cap.position.y = 219; cap.castShadow = true;
+  peak.add(cap);
+  // Resonite spire + orbiting Veyr rings
+  const spire = new THREE.Mesh(new THREE.OctahedronGeometry(17, 0), MAT.crystal);
+  spire.scale.set(0.62, 3.1, 0.62); spire.position.y = 318; spire.name = 'resonite-spire';
+  peak.add(spire);
+  for (let i = 0; i < 3; i++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(46 - i * 9, 1.6, 8, 64),
+      mat(0xc9a24d, { metalness: 0.75, roughness: 0.3, emissive: 0x6b4a00, emissiveIntensity: 0.35 }));
+    ring.position.y = 292 - i * 26;
+    ring.rotation.x = Math.PI / 2 + (i - 1) * 0.24;
+    peakRings.push(ring); peak.add(ring);
+  }
+  scene.add(peak);
+}
+
+// ---------- water: river ribbon + village lake ----------
+const waterMeshes: THREE.Mesh[] = [];
+function ribbon(points: THREE.Vector2[], width: number, material: THREE.Material, lift = 0.55, yOverride?: number): THREE.Mesh {
+  const verts: number[] = [], idx: number[] = [];
+  points.forEach((pt, i) => {
+    const prev = points[Math.max(0, i - 1)], next = points[Math.min(points.length - 1, i + 1)];
+    const dir = next.clone().sub(prev).normalize();
+    const side = new THREE.Vector2(-dir.y, dir.x).multiplyScalar(width / 2);
+    for (const s of [-1, 1]) {
+      const x = pt.x + side.x * s, z = pt.y + side.y * s;
+      verts.push(x, yOverride ?? terrainHeight(x, z) + lift, z);
+    }
+    if (i > 0) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  const mesh = new THREE.Mesh(g, material);
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  return mesh;
+}
+{
+  const curve = new THREE.CatmullRomCurve3(riverPts.map((p) => new THREE.Vector3(p.x, 0, p.y)));
+  const pts = curve.getPoints(60).map((v) => new THREE.Vector2(v.x, v.z));
+  const river = ribbon(pts, 17, MAT.water, 0);
+  // sit the river surface just above its carved bed
+  const rp = river.geometry.attributes.position;
+  for (let i = 0; i < rp.count; i++) rp.setY(i, terrainHeight(rp.getX(i), rp.getZ(i)) + 3.2);
+  river.geometry.computeVertexNormals();
+  waterMeshes.push(river);
+  const lake = new THREE.Mesh(new THREE.CircleGeometry(58, 40), MAT.water);
+  lake.rotation.x = -Math.PI / 2;
+  lake.position.set(95, terrainHeight(95, 345) + 2.4, 345);
+  lake.receiveShadow = true;
+  scene.add(lake); waterMeshes.push(lake);
+  const falls = new THREE.Mesh(new THREE.PlaneGeometry(13, 46),
+    mat(0xbfeaff, { transparent: true, opacity: 0.75, roughness: 0.1, side: THREE.DoubleSide }));
+  falls.position.set(-222, terrainHeight(-222, -38) + 16, -38);
+  falls.rotation.y = 0.7;
+  scene.add(falls); waterMeshes.push(falls);
+}
+
+// ---------- paths connecting the regions ----------
+const pathMat = mat(0xcbb27f, { roughness: 1 });
+function path(a: THREE.Vector2, b: THREE.Vector2, bend = 0.18): void {
+  const mid = a.clone().add(b).multiplyScalar(0.5);
+  const side = new THREE.Vector2(-(b.y - a.y), b.x - a.x).normalize().multiplyScalar(a.distanceTo(b) * bend);
+  const curve = new THREE.QuadraticBezierCurve3(
+    new THREE.Vector3(a.x, 0, a.y),
+    new THREE.Vector3(mid.x + side.x, 0, mid.y + side.y),
+    new THREE.Vector3(b.x, 0, b.y));
+  ribbon(curve.getPoints(36).map((v) => new THREE.Vector2(v.x, v.z)), 8, pathMat, 0.5);
+}
+path(REGION_POS.skyreach_village, REGION_POS.verdant_forest);
+path(REGION_POS.skyreach_village, REGION_POS.flame_gorge, -0.22);
+path(REGION_POS.verdant_forest, REGION_POS.frostpeak_mountains);
+path(REGION_POS.flame_gorge, REGION_POS.crystal_cavern);
+path(REGION_POS.crystal_cavern, REGION_POS.ancient_ruins);
+path(REGION_POS.ancient_ruins, REGION_POS.shadow_citadel);
+path(REGION_POS.shadow_citadel, REGION_POS.frostpeak_mountains);
+path(REGION_POS.skyreach_village, new THREE.Vector2(28, 128), 0.1); // Peak viewpoint trail
+
+// ---------- shared builders ----------
+function box(w: number, h: number, d: number, material: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+function prismRoof(w: number, h: number, d: number, material: THREE.Material): THREE.Mesh {
+  const g = new THREE.CylinderGeometry(0.01, 1, 1, 4, 1);
+  const m = new THREE.Mesh(g, material);
+  m.scale.set(w * 0.72, h, d * 0.72);
+  m.rotation.y = Math.PI / 4;
+  m.castShadow = true;
+  return m;
+}
+function house(x: number, z: number, s = 1, wall: THREE.Material = MAT.cream, roof: THREE.Material = MAT.tealRoof, rotY = 0): THREE.Group {
+  const g = new THREE.Group();
+  const y = terrainHeight(x, z);
+  g.position.set(x, y, z); g.rotation.y = rotY;
+  g.add(box(13 * s, 8 * s, 11 * s, wall, 0, 4 * s, 0));
+  const r = prismRoof(15.5 * s, 6 * s, 13 * s, roof); r.position.y = 11 * s; g.add(r);
+  g.add(box(3 * s, 5.4 * s, 0.5, MAT.darkWood, 0, 2.7 * s, 5.7 * s));                 // door
+  g.add(box(2.2 * s, 2.2 * s, 0.4, MAT.window, -3.6 * s, 4.6 * s, 5.7 * s));          // windows
+  g.add(box(2.2 * s, 2.2 * s, 0.4, MAT.window, 3.6 * s, 4.6 * s, 5.7 * s));
+  g.add(box(1.6 * s, 4.5 * s, 1.6 * s, MAT.stone, 4.2 * s, 11.5 * s, -2.5 * s));       // chimney
+  scene.add(g);
+  return g;
+}
+function tower(x: number, z: number, h: number, r: number, wall: THREE.Material, roof: THREE.Material): THREE.Group {
+  const g = new THREE.Group();
+  g.position.set(x, terrainHeight(x, z), z);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.82, r, h, 12), wall);
+  body.position.y = h / 2; body.castShadow = true; body.receiveShadow = true; g.add(body);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 1.35, r * 2.1, 12), roof);
+  cap.position.y = h + r; cap.castShadow = true; g.add(cap);
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + 0.4;
+    g.add(box(1.5, 2.6, 0.4, MAT.window, Math.cos(a) * r * 0.92, h * (0.45 + 0.14 * i), Math.sin(a) * r * 0.92));
+  }
+  scene.add(g);
+  return g;
+}
+function crystalCluster(x: number, z: number, s = 1, material: THREE.Material = MAT.crystal): void {
+  const g = new THREE.Group();
+  g.position.set(x, terrainHeight(x, z), z);
+  for (let i = 0; i < 5; i++) {
+    const c = new THREE.Mesh(new THREE.OctahedronGeometry(rr(2.2, 4.4) * s, 0), material);
+    c.scale.y = rr(2.2, 3.6);
+    c.position.set(rr(-4, 4) * s, rr(3, 7) * s, rr(-4, 4) * s);
+    c.rotation.set(rr(-0.3, 0.3), rand() * Math.PI, rr(-0.3, 0.3));
+    c.castShadow = true;
+    g.add(c);
+  }
+  scene.add(g);
+}
+function label(text: string, pos: THREE.Vector2, height: number): void {
+  const canvas = document.createElement('canvas'); canvas.width = 640; canvas.height = 128;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = 'rgba(8,22,42,0.62)';
+  ctx.beginPath(); ctx.roundRect(70, 22, 500, 84, 42); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,233,168,0.8)'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#fff3cf'; ctx.font = '600 44px Georgia, serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, 320, 66);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false,
+  }));
+  sprite.scale.set(96, 19.2, 1);
+  sprite.position.set(pos.x, terrainHeight(pos.x, pos.y) + height, pos.y);
+  scene.add(sprite);
+}
+
+// ---------- instanced nature (trees, pines, rocks) ----------
+function scatter(count: number, accept: (x: number, z: number) => boolean): THREE.Vector2[] {
+  const out: THREE.Vector2[] = [];
+  let guard = count * 30;
+  while (out.length < count && guard-- > 0) {
+    const a = rand() * Math.PI * 2, d = 95 + Math.pow(rand(), 0.7) * 360;
+    const x = Math.cos(a) * d, z = Math.sin(a) * d;
+    if (accept(x, z)) out.push(new THREE.Vector2(x, z));
+  }
+  return out;
+}
+const dummy = new THREE.Object3D();
+function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: THREE.Vector2[],
+  place: (p: THREE.Vector2, i: number) => void): void {
+  const mesh = new THREE.InstancedMesh(geo, material, spots.length);
+  spots.forEach((p, i) => { place(p, i); dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix); });
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  mesh.instanceMatrix.needsUpdate = true;
+  scene.add(mesh);
+}
+{
+  const nearRegion = (x: number, z: number, r: number) =>
+    Object.values(REGION_POS).some((c) => Math.hypot(x - c.x, z - c.y) < r);
+  const treeSpots = scatter(520, (x, z) => {
+    const h = terrainHeight(x, z);
+    return h > 2 && h < 62 && riverDist(x, z) > 16
+      && Math.hypot(x - REGION_POS.flame_gorge.x, z - REGION_POS.flame_gorge.y) > 95
+      && Math.hypot(x - REGION_POS.shadow_citadel.x, z - REGION_POS.shadow_citadel.y) > 80
+      && Math.hypot(x, z - 270) > 62; // keep village clearing open
+  });
+  instanced(new THREE.CylinderGeometry(0.55, 0.95, 7, 6), MAT.trunk, treeSpots, (p) => {
+    const s = rr(0.8, 1.7);
+    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 3.2 * s, p.y);
+    dummy.scale.setScalar(s); dummy.rotation.set(0, rand() * Math.PI, 0);
+  });
+  instanced(new THREE.IcosahedronGeometry(5.2, 1), MAT.leaf, treeSpots, (p) => {
+    const s = rr(0.8, 1.7);
+    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 10.5 * s, p.y);
+    dummy.scale.set(s, s * rr(0.9, 1.35), s); dummy.rotation.set(0, rand() * Math.PI, 0);
+  });
+  const pineSpots = scatter(240, (x, z) => {
+    const h = terrainHeight(x, z);
+    return h > 26 && h < 95 && riverDist(x, z) > 14 && !nearRegion(x, z, 34);
+  });
+  instanced(new THREE.ConeGeometry(4.6, 15, 8), MAT.pine, pineSpots, (p) => {
+    const s = rr(0.8, 1.6);
+    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 8.5 * s, p.y);
+    dummy.scale.setScalar(s); dummy.rotation.set(0, rand() * Math.PI, 0);
+  });
+  const rockSpots = scatter(260, (x, z) => terrainHeight(x, z) > 0 && riverDist(x, z) > 12);
+  instanced(new THREE.DodecahedronGeometry(3, 0), MAT.rock, rockSpots, (p) => {
+    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 1, p.y);
+    dummy.scale.set(rr(0.5, 2.1), rr(0.4, 1.4), rr(0.5, 2.1));
+    dummy.rotation.set(rand() * 3, rand() * 3, rand() * 3);
+  });
+}
+
+// ---------- Skyreach Village (starting region, most detail) ----------
+let windmillBlades: THREE.Group;
+{
+  const c = REGION_POS.skyreach_village;
+  // terraced houses in two arcs facing the Peak
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 1.5 + Math.PI * 0.72;
+    const d = i % 2 === 0 ? 34 : 52;
+    house(c.x + Math.cos(a) * d, c.y + Math.sin(a) * d * 0.82, rr(0.85, 1.2),
+      MAT.cream, i % 3 === 0 ? MAT.redRoof : MAT.tealRoof, -a + Math.PI / 2);
+  }
+  // Vale Workshop — bigger, with forge chimney, awning and crystal sign
+  const ws = house(c.x - 14, c.y + 6, 1.55, mat(0xe8d3ae), MAT.redRoof, 0.25);
+  ws.name = 'vale-workshop';
+  ws.add(box(15, 0.6, 7, MAT.tealRoof, 0, 7.6, 9.5));
+  const sign = new THREE.Mesh(new THREE.OctahedronGeometry(1.7, 0), MAT.crystal);
+  sign.scale.y = 2.2; sign.position.set(8.6, 10.5, 8.6); ws.add(sign);
+  // Ferry Dock on the lake + sky-ferry boat
+  const dock = new THREE.Group(); dock.name = 'ferry-dock';
+  dock.position.set(52, terrainHeight(52, 330) + 2.2, 330); dock.rotation.y = -0.5;
+  for (let i = 0; i < 9; i++) dock.add(box(7, 0.7, 3.4, MAT.wood, 0, 0, i * 3.6));
+  for (const sx of [-3, 3]) for (let i = 0; i < 4; i++) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 6, 6), MAT.darkWood);
+    post.position.set(sx, -2, i * 9); dock.add(post);
+  }
+  const boat = new THREE.Group(); boat.position.set(9, -0.6, 20); boat.rotation.y = 0.35;
+  const hull = box(6, 2.6, 17, MAT.darkWood, 0, 0, 0); hull.scale.x = 1; boat.add(hull);
+  boat.add(box(5, 2.4, 6, MAT.cream, 0, 2.4, -3));
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 15, 6), MAT.darkWood);
+  mast.position.y = 8; boat.add(mast);
+  const sailShape = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0, 11), new THREE.Vector2(6.5, 1.5)]);
+  const sail = new THREE.Mesh(new THREE.ShapeGeometry(sailShape),
+    mat(0xfff4dc, { side: THREE.DoubleSide }));
+  sail.position.set(0.3, 2.6, 0); sail.rotation.y = Math.PI / 2; boat.add(sail);
+  dock.add(boat); scene.add(dock);
+  // Windmill Heights
+  const wm = tower(c.x - 78, c.y + 38, 30, 6.5, MAT.cream, MAT.redRoof);
+  wm.name = 'windmill-heights';
+  windmillBlades = new THREE.Group();
+  windmillBlades.position.set(0, 27, 7.2);
+  for (let i = 0; i < 4; i++) {
+    const blade = box(2.6, 17, 0.35, mat(0xf7ecd2), 0, 8.5, 0);
+    const holder = new THREE.Group(); holder.rotation.z = (i / 4) * Math.PI * 2;
+    holder.add(blade); windmillBlades.add(holder);
+  }
+  wm.add(windmillBlades);
+  // Gale-crystal lanterns + banners around the plaza
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const x = c.x + Math.cos(a) * 24, z = c.y + Math.sin(a) * 20;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 9, 6), MAT.darkWood);
+    pole.position.set(x, terrainHeight(x, z) + 4.5, z); pole.castShadow = true; scene.add(pole);
+    const lamp = new THREE.Mesh(new THREE.OctahedronGeometry(1.25, 0), MAT.crystal);
+    lamp.scale.y = 1.8; lamp.position.set(x, terrainHeight(x, z) + 9.6, z); scene.add(lamp);
+  }
+  crystalCluster(c.x + 30, c.y - 34, 0.9);
+  // arched bridge over the river on the Verdant path
+  const bridge = new THREE.Group(); bridge.name = 'river-bridge';
+  const bx = -78, bz = 222;
+  bridge.position.set(bx, terrainHeight(bx, bz) + 4.5, bz); bridge.rotation.y = 0.85;
+  for (let i = 0; i < 11; i++) {
+    const t = i / 10 - 0.5;
+    const plank = box(9, 0.7, 3.1, MAT.wood, 0, Math.cos(t * Math.PI) * 3.4, t * 34);
+    plank.rotation.x = -Math.sin(t * Math.PI) * 0.42;
+    bridge.add(plank);
+  }
+  for (const sx of [-4.4, 4.4]) for (let i = 0; i < 6; i++) {
+    const t = i / 5 - 0.5;
+    bridge.add(box(0.55, 4.6, 0.55, MAT.darkWood, sx, Math.cos(t * Math.PI) * 3.4 + 2.2, t * 34));
+  }
+  scene.add(bridge);
+}
+
+// ---------- other six regions (recognizable blockouts) ----------
+{
+  // Verdant Forest — canopy town platforms + Heartroot giant tree
+  const c = REGION_POS.verdant_forest;
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2, d = rr(26, 48);
+    const x = c.x + Math.cos(a) * d, z = c.y + Math.sin(a) * d;
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 3.4, 34, 8), MAT.trunk);
+    trunk.position.set(x, terrainHeight(x, z) + 17, z); trunk.castShadow = true; scene.add(trunk);
+    const deck = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 1.4, 10), MAT.wood);
+    deck.position.set(x, terrainHeight(x, z) + 30, z); deck.castShadow = true; scene.add(deck);
+    house(x, z, 0.8, mat(0xd8c49a), MAT.leaf, rand() * 3).position.y = terrainHeight(x, z) + 30.7;
+    const canopy = new THREE.Mesh(new THREE.IcosahedronGeometry(13, 1), MAT.leafLight);
+    canopy.position.set(x, terrainHeight(x, z) + 47, z); canopy.castShadow = true; scene.add(canopy);
+  }
+  const heart = new THREE.Mesh(new THREE.CylinderGeometry(7, 12, 62, 10), MAT.trunk);
+  heart.position.set(c.x, terrainHeight(c.x, c.y) + 31, c.y); heart.castShadow = true; scene.add(heart);
+  const heartTop = new THREE.Mesh(new THREE.IcosahedronGeometry(30, 1), MAT.leaf);
+  heartTop.position.set(c.x, terrainHeight(c.x, c.y) + 78, c.y); heartTop.castShadow = true; scene.add(heartTop);
+  crystalCluster(c.x + 18, c.y + 22, 1.1, mat(0x7dff9a, { emissive: 0x1f9e4d, emissiveIntensity: 1.1, flatShading: true }));
+
+  // Frostpeak — glacier village + Veyr observatory dome
+  const f = REGION_POS.frostpeak_mountains;
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    house(f.x + Math.cos(a) * rr(30, 52), f.y + Math.sin(a) * rr(26, 44), rr(0.8, 1.05),
+      mat(0xdfe9f2), MAT.snow, rand() * 3);
+  }
+  const obs = tower(f.x + 16, f.y - 20, 34, 10, MAT.stone, MAT.gold);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(11.5, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), MAT.gold);
+  dome.position.y = 38; dome.castShadow = true; obs.add(dome);
+  crystalCluster(f.x - 30, f.y + 28, 1, mat(0xaee9ff, { emissive: 0x3d9fd6, emissiveIntensity: 1.1, flatShading: true }));
+
+  // Flame Gorge — lava floor, basalt spires, forge huts
+  const g = REGION_POS.flame_gorge;
+  const lava = new THREE.Mesh(new THREE.CircleGeometry(46, 28), MAT.lava);
+  lava.rotation.x = -Math.PI / 2;
+  lava.position.set(g.x, terrainHeight(g.x, g.y) + 3.4, g.y);
+  lava.name = 'lava-floor'; scene.add(lava); waterMeshes.push(lava);
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2, d = rr(48, 74);
+    const x = g.x + Math.cos(a) * d, z = g.y + Math.sin(a) * d;
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(rr(5, 9), rr(22, 44), 7), MAT.basalt);
+    spire.position.set(x, terrainHeight(x, z) + 12, z);
+    spire.rotation.z = rr(-0.16, 0.16); spire.castShadow = true; scene.add(spire);
+  }
+  for (let i = 0; i < 5; i++) {
+    house(g.x + rr(-70, -48), g.y + rr(-36, 36), 0.9, mat(0x8d7460), MAT.basalt, rand() * 3);
+  }
+  const emberLight = new THREE.PointLight(0xff6a26, 42000, 300, 1.9);
+  emberLight.position.set(g.x, terrainHeight(g.x, g.y) + 26, g.y); scene.add(emberLight);
+
+  // Crystal Cavern — arch entrance into a crystal hill
+  const v = REGION_POS.crystal_cavern;
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(20, 5.5, 10, 24, Math.PI), MAT.rock);
+  arch.position.set(v.x - 26, terrainHeight(v.x - 26, v.y) + 2, v.y);
+  arch.rotation.y = Math.PI / 2; arch.castShadow = true; arch.name = 'cavern-entrance'; scene.add(arch);
+  const mouth = new THREE.Mesh(new THREE.CircleGeometry(18, 24), mat(0x140f26, { roughness: 1 }));
+  mouth.position.set(v.x - 24, terrainHeight(v.x - 24, v.y) + 15, v.y);
+  mouth.rotation.y = -Math.PI / 2; scene.add(mouth);
+  for (let i = 0; i < 9; i++) {
+    crystalCluster(v.x + rr(-55, 55), v.y + rr(-55, 55), rr(0.9, 1.9),
+      i % 2 ? MAT.crystalViolet : MAT.crystal);
+  }
+  const cavernLight = new THREE.PointLight(0x9a6bff, 30000, 260, 1.9);
+  cavernLight.position.set(v.x, terrainHeight(v.x, v.y) + 30, v.y); scene.add(cavernLight);
+
+  // Ancient Ruins — broken colonnade, stepped pyramid, fallen arch
+  const r = REGION_POS.ancient_ruins;
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2, d = 42;
+    const x = r.x + Math.cos(a) * d, z = r.y + Math.sin(a) * d;
+    const hgt = i % 3 === 0 ? rr(9, 14) : rr(20, 30);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(3, 3.6, hgt, 10), MAT.ruinStone);
+    col.position.set(x, terrainHeight(x, z) + hgt / 2, z);
+    col.rotation.z = i % 4 === 0 ? 0.09 : 0;
+    col.castShadow = true; col.receiveShadow = true; scene.add(col);
+    const capStone = box(8.4, 2.2, 8.4, MAT.ruinStone, x, terrainHeight(x, z) + hgt + 1, z);
+    scene.add(capStone);
+  }
+  for (let i = 0; i < 4; i++) {
+    const step = box(46 - i * 10, 5, 46 - i * 10, MAT.ruinStone, r.x, terrainHeight(r.x, r.y) + 2.5 + i * 5, r.y);
+    step.rotation.y = Math.PI / 4; scene.add(step);
+  }
+  crystalCluster(r.x, r.y, 1.3, mat(0x554a7a, { emissive: 0x2c1e5e, emissiveIntensity: 0.9, flatShading: true }))
+    ;
+  scene.children[scene.children.length - 1].position.y += 22;
+
+  // Shadow Citadel — dark fortress silhouette with violet windows
+  const s = REGION_POS.shadow_citadel;
+  const keep = box(44, 62, 40, MAT.shadowWall, s.x, terrainHeight(s.x, s.y) + 31, s.y);
+  keep.name = 'shadow-citadel'; scene.add(keep);
+  const keepRoof = new THREE.Mesh(new THREE.ConeGeometry(38, 30, 4), mat(0x1c1f2b, { flatShading: true }));
+  keepRoof.position.set(s.x, terrainHeight(s.x, s.y) + 77, s.y);
+  keepRoof.rotation.y = Math.PI / 4; keepRoof.castShadow = true; scene.add(keepRoof);
+  for (const [dx, dz, h] of [[-30, -26, 78], [30, -26, 66], [-30, 26, 58], [30, 26, 86]] as const) {
+    tower(s.x + dx, s.y + dz, h, 9, MAT.shadowWall, mat(0x1c1f2b, { flatShading: true }));
+  }
+  const gateGlow = box(10, 16, 1, mat(0xb98cff, { emissive: 0x7a3fe0, emissiveIntensity: 1.6 }),
+    s.x, terrainHeight(s.x, s.y) + 8, s.y + 20.6);
+  scene.add(gateGlow);
+  crystalCluster(s.x + 52, s.y + 30, 1.2, MAT.crystalViolet);
+}
+
+// region labels from Phase 1 names
+for (const [id, pos] of Object.entries(REGION_POS)) {
+  label(regionName.get(id) ?? id, pos, id === 'skyreach_village' ? 52 : 66);
+}
+label('The Peak', new THREE.Vector2(0, 0), 392);
+
+// ---------- region navigation (camera fly-to) ----------
+interface Flight { t: number; fromT: THREE.Vector3; toT: THREE.Vector3; fromC: THREE.Vector3; toC: THREE.Vector3 }
+let flight: Flight | null = null;
+function flyTo(target: THREE.Vector3, distance = 190, height = 105): void {
+  const dir = camera.position.clone().sub(controls.target).setY(0).normalize();
+  if (dir.lengthSq() < 0.01) dir.set(0.4, 0, 1).normalize();
+  flight = {
+    t: 0,
+    fromT: controls.target.clone(), toT: target.clone(),
+    fromC: camera.position.clone(),
+    toC: target.clone().add(dir.multiplyScalar(distance)).add(new THREE.Vector3(0, height, 0)),
+  };
+}
+{
+  const nav = document.getElementById('regions')!;
+  const addButton = (text: string, target: THREE.Vector3, dist?: number, height?: number) => {
+    const b = document.createElement('button');
+    b.textContent = text;
+    b.addEventListener('click', () => {
+      nav.querySelectorAll('button').forEach((el) => el.classList.remove('active'));
+      b.classList.add('active');
+      flyTo(target, dist, height);
+    });
+    nav.appendChild(b);
+    return b;
+  };
+  addButton('⛰ The Peak', new THREE.Vector3(0, 150, 0), 430, 190).classList.add('active');
+  for (const [id, pos] of Object.entries(REGION_POS)) {
+    addButton(regionName.get(id) ?? id,
+      new THREE.Vector3(pos.x, terrainHeight(pos.x, pos.y) + 18, pos.y), 185, 100);
+  }
+  addButton('🌍 Whole World', new THREE.Vector3(0, 40, 0), 780, 520);
+}
+
+// ---------- resize / animate ----------
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+});
+
+const clock = new THREE.Clock();
+let frames = 0;
+function animate(): void {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+  if (flight) {
+    flight.t = Math.min(1, flight.t + dt / 1.6);
+    const e = 1 - Math.pow(1 - flight.t, 3);
+    controls.target.lerpVectors(flight.fromT, flight.toT, e);
+    camera.position.lerpVectors(flight.fromC, flight.toC, e);
+    if (flight.t >= 1) flight = null;
+  }
+  windmillBlades.rotation.z += dt * 0.9;
+  peakRings.forEach((ring, i) => { ring.rotation.z += dt * (0.12 + i * 0.05) * (i % 2 ? -1 : 1); });
+  peakGlow.intensity = 90000 + Math.sin(t * 1.6) * 16000;
+  clouds.children.forEach((cloud, i) => {
+    cloud.position.x += dt * (2.2 + (i % 5) * 0.5);
+    if (cloud.position.x > 720) cloud.position.x = -720;
+  });
+  waterMeshes.forEach((w, i) => {
+    const m = w.material as THREE.MeshStandardMaterial;
+    if (w.name === 'lava-floor') m.emissiveIntensity = 1.55 + Math.sin(t * 2.2) * 0.35;
+    else m.opacity = 0.78 + Math.sin(t * 1.4 + i) * 0.06;
+  });
+  controls.update();
+  renderer.render(scene, camera);
+  if (++frames === 3) {
+    document.getElementById('loading')?.classList.add('done');
+    document.body.dataset.worldReady = 'true';
+    document.body.dataset.regionCount = String(Object.keys(REGION_POS).length);
+    console.info('[Peak Adventure] Auralis rendered: 7 regions + the Peak.');
+  }
+}
+animate();
