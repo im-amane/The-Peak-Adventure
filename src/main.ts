@@ -5,6 +5,10 @@ import './style.css';
 
 /**
  * Peak Adventure — Phase 2: Auralis 3D world foundation.
+ * Animation direction: stylized real-3D models (no flat sprites for world
+ * objects), procedural textures, wind-swayed plants, flowing water,
+ * floating particles, pulsing Resonite crystals, idle environmental
+ * animation and a smooth cinematic camera — tuned for low-end Android.
  * Region names/ids come from Phase 1 data (data/world/regions.json);
  * this file only adds their 3D placement and environment.
  */
@@ -29,8 +33,15 @@ const regionName = new Map<string, string>(
 
 // ---------- renderer / scene / camera ----------
 const app = document.getElementById('app')!;
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+// Low-end Android profile: fewer pixels/particles, smaller shadow map.
+// Adaptive step-down in the render loop lowers pixel ratio further if needed.
+const navAny = navigator as Navigator & { deviceMemory?: number };
+const LOW_END = (navigator.hardwareConcurrency ?? 8) <= 4
+  || (navAny.deviceMemory ?? 8) <= 4
+  || Math.min(window.innerWidth, window.innerHeight) < 500;
+const PIXEL_CAP = LOW_END ? 1.5 : 2;
+const renderer = new THREE.WebGLRenderer({ antialias: !LOW_END, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, PIXEL_CAP));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -49,6 +60,9 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 55, 60);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
+controls.rotateSpeed = 0.55;
+controls.zoomSpeed = 0.8;
+controls.autoRotateSpeed = -0.35; // gentle idle drift, cancelled on touch
 controls.minDistance = 35;
 controls.maxDistance = 950;
 controls.maxPolarAngle = Math.PI * 0.495;
@@ -59,7 +73,7 @@ scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x4a6b46, 0.95));
 const sun = new THREE.DirectionalLight(0xfff1cf, 2.4);
 sun.position.set(420, 560, 300);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(LOW_END ? 1024 : 2048, LOW_END ? 1024 : 2048);
 sun.shadow.camera.left = -520; sun.shadow.camera.right = 520;
 sun.shadow.camera.top = 520; sun.shadow.camera.bottom = -520;
 sun.shadow.camera.far = 1600;
@@ -127,6 +141,137 @@ const MAT = {
   shadowWall: mat(0x2c2f3d, { flatShading: true }), ruinStone: mat(0xc9b48c, { flatShading: true }),
 };
 
+// ---------- procedural canvas textures (no downloads, low-end friendly) ----------
+// Near-white detail maps: they multiply the material colour, adding grain /
+// plank / tile / stone detail while keeping the stylized palette.
+function canvasTexture(draw: (c: CanvasRenderingContext2D, n: number) => void,
+  repeatX = 1, repeatY = 1): THREE.CanvasTexture {
+  const n = 128;
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = n;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#f4f4f4'; ctx.fillRect(0, 0, n, n);
+  draw(ctx, n);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+const speckle = (alpha: number, count = 900) => (c: CanvasRenderingContext2D, n: number) => {
+  for (let i = 0; i < count; i++) {
+    const g = 150 + Math.floor(rand() * 105);
+    c.fillStyle = `rgba(${g},${g},${g},${alpha})`;
+    c.fillRect(rand() * n, rand() * n, 1 + rand() * 3, 1 + rand() * 3);
+  }
+};
+const plankTex = canvasTexture((c, n) => {
+  speckle(0.25, 350)(c, n);
+  c.strokeStyle = 'rgba(70,45,25,0.55)'; c.lineWidth = 3;
+  for (let y = 0; y <= n; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(n, y); c.stroke(); }
+  c.strokeStyle = 'rgba(90,60,35,0.35)'; c.lineWidth = 1;
+  for (let i = 0; i < 26; i++) { const y = rand() * n; c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(n * 0.3, y + rr(-3, 3), n * 0.7, y + rr(-3, 3), n, y); c.stroke(); }
+}, 2, 2);
+const stoneTex = canvasTexture((c, n) => {
+  speckle(0.3, 500)(c, n);
+  c.strokeStyle = 'rgba(60,64,72,0.6)'; c.lineWidth = 3;
+  for (let y = 0; y <= n; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(n, y); c.stroke(); }
+  for (let row = 0; row < 4; row++) for (let x = (row % 2) * 32; x <= n; x += 64) {
+    c.beginPath(); c.moveTo(x, row * 32); c.lineTo(x, row * 32 + 32); c.stroke();
+  }
+}, 2, 2);
+const tileTex = canvasTexture((c, n) => {
+  c.strokeStyle = 'rgba(40,40,50,0.5)'; c.lineWidth = 3;
+  for (let y = 0; y <= n; y += 21) { c.beginPath(); c.moveTo(0, y); c.lineTo(n, y); c.stroke(); }
+  c.lineWidth = 2;
+  for (let row = 0; row < 7; row++) for (let x = (row % 2) * 16; x <= n; x += 32) {
+    c.beginPath(); c.moveTo(x, row * 21); c.lineTo(x, row * 21 + 21); c.stroke();
+  }
+  speckle(0.18, 300)(c, n);
+}, 3, 3);
+const barkTex = canvasTexture((c, n) => {
+  c.strokeStyle = 'rgba(50,32,18,0.65)';
+  for (let i = 0; i < 34; i++) {
+    c.lineWidth = 1 + rand() * 3;
+    const x = rand() * n;
+    c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + rr(-7, 7), n * 0.33, x + rr(-7, 7), n * 0.66, x + rr(-5, 5), n); c.stroke();
+  }
+}, 1, 2);
+const leafTex = canvasTexture((c, n) => {
+  speckle(0.4, 1400)(c, n);
+  c.fillStyle = 'rgba(255,255,255,0.35)';
+  for (let i = 0; i < 160; i++) { c.beginPath(); c.ellipse(rand() * n, rand() * n, 3, 1.6, rand() * 3, 0, 7); c.fill(); }
+}, 2, 2);
+const groundTex = canvasTexture(speckle(0.22, 1600), 90, 90);
+const dirtTex = canvasTexture(speckle(0.35, 1200), 1, 24);
+// Flowing water: streak texture scrolled in the render loop.
+const waterTex = canvasTexture((c, n) => {
+  c.fillStyle = '#dff4ff'; c.fillRect(0, 0, n, n);
+  for (let i = 0; i < 46; i++) {
+    c.strokeStyle = `rgba(255,255,255,${0.35 + rand() * 0.5})`;
+    c.lineWidth = 1 + rand() * 2.5;
+    const y = rand() * n, x = rand() * n, len = 14 + rand() * 42;
+    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + len / 2, y + rr(-4, 4), x + len, y); c.stroke();
+  }
+  for (let i = 0; i < 30; i++) {
+    c.strokeStyle = 'rgba(70,160,220,0.35)'; c.lineWidth = 2;
+    const y = rand() * n; c.beginPath(); c.moveTo(rand() * n, y); c.lineTo(rand() * n, y + rr(-3, 3)); c.stroke();
+  }
+}, 1, 3);
+const fallsTex = waterTex.clone(); fallsTex.needsUpdate = true; fallsTex.repeat.set(1, 2);
+const lavaTex = canvasTexture((c, n) => {
+  c.fillStyle = '#ffd9b0'; c.fillRect(0, 0, n, n);
+  for (let i = 0; i < 60; i++) {
+    c.fillStyle = `rgba(255,${120 + Math.floor(rand() * 100)},40,${0.3 + rand() * 0.5})`;
+    c.beginPath(); c.ellipse(rand() * n, rand() * n, 4 + rand() * 16, 3 + rand() * 8, rand() * 3, 0, 7); c.fill();
+  }
+}, 4, 4);
+MAT.wood.map = plankTex; MAT.darkWood.map = plankTex;
+MAT.stone.map = stoneTex; MAT.darkStone.map = stoneTex;
+MAT.shadowWall.map = stoneTex; MAT.ruinStone.map = stoneTex; MAT.basalt.map = stoneTex;
+MAT.cream.map = canvasTexture(speckle(0.14, 500), 2, 2);
+MAT.tealRoof.map = tileTex; MAT.redRoof.map = tileTex;
+MAT.trunk.map = barkTex;
+MAT.leaf.map = leafTex; MAT.leafLight.map = leafTex; MAT.pine.map = leafTex;
+MAT.leaf.flatShading = true; MAT.leafLight.flatShading = true; MAT.pine.flatShading = true;
+MAT.sand.map = dirtTex;
+MAT.water.map = waterTex;
+MAT.lava.map = lavaTex; MAT.lava.emissiveMap = lavaTex;
+Object.values(MAT).forEach((m) => { m.needsUpdate = true; });
+
+// ---------- wind sway (GPU vertex shader — no per-frame CPU cost) ----------
+const windShaders: Array<{ uniforms: { uTime: { value: number } } }> = [];
+function addWind(material: THREE.MeshStandardMaterial, strength: number): void {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = { value: 0 };
+    windShaders.push(shader as unknown as { uniforms: { uTime: { value: number } } });
+    shader.vertexShader = 'uniform float uTime;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+       #ifdef USE_INSTANCING
+         vec2 windOrigin = vec2(instanceMatrix[3][0], instanceMatrix[3][2]);
+       #else
+         vec2 windOrigin = vec2(0.0);
+       #endif
+       float windPhase = uTime * 1.7 + windOrigin.x * 0.11 + windOrigin.y * 0.13;
+       float windAmt = ${strength.toFixed(3)} * smoothstep(-2.0, 9.0, position.y);
+       transformed.x += (sin(windPhase) + 0.5 * sin(windPhase * 2.3)) * windAmt;
+       transformed.z += cos(windPhase * 0.8) * windAmt * 0.6;`);
+  };
+  material.customProgramCacheKey = () => `wind-${strength}`;
+}
+addWind(MAT.leaf, 0.55);
+addWind(MAT.leafLight, 0.7);
+addWind(MAT.pine, 0.3);
+
+// ---------- idle-animation registries ----------
+interface Bobbing { obj: THREE.Object3D; baseY: number; phase: number; amp: number; spin: number }
+const bobbing: Bobbing[] = [];
+const crystalGroups: Bobbing[] = [];
+const pulseMats = new Set<THREE.MeshStandardMaterial>([MAT.crystal, MAT.crystalViolet]);
+let ferryBoat: THREE.Group | null = null;
+let heartCanopy: THREE.Mesh | null = null;
+
 // ---------- terrain mesh with painted vertex colours ----------
 {
   const SIZE = 980, SEG = 190;
@@ -156,7 +301,7 @@ const MAT = {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
-  const terrain = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+  const terrain = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, map: groundTex }));
   terrain.receiveShadow = true;
   terrain.name = 'auralis-terrain';
   scene.add(terrain);
@@ -231,7 +376,7 @@ const peakRings: THREE.Mesh[] = [];
 // ---------- water: river ribbon + village lake ----------
 const waterMeshes: THREE.Mesh[] = [];
 function ribbon(points: THREE.Vector2[], width: number, material: THREE.Material, lift = 0.55, yOverride?: number): THREE.Mesh {
-  const verts: number[] = [], idx: number[] = [];
+  const verts: number[] = [], idx: number[] = [], uvs: number[] = [];
   points.forEach((pt, i) => {
     const prev = points[Math.max(0, i - 1)], next = points[Math.min(points.length - 1, i + 1)];
     const dir = next.clone().sub(prev).normalize();
@@ -239,11 +384,13 @@ function ribbon(points: THREE.Vector2[], width: number, material: THREE.Material
     for (const s of [-1, 1]) {
       const x = pt.x + side.x * s, z = pt.y + side.y * s;
       verts.push(x, yOverride ?? terrainHeight(x, z) + lift, z);
+      uvs.push(s < 0 ? 0 : 1, i * 0.4);
     }
     if (i > 0) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   g.setIndex(idx); g.computeVertexNormals();
   const mesh = new THREE.Mesh(g, material);
   mesh.receiveShadow = true;
@@ -265,14 +412,14 @@ function ribbon(points: THREE.Vector2[], width: number, material: THREE.Material
   lake.receiveShadow = true;
   scene.add(lake); waterMeshes.push(lake);
   const falls = new THREE.Mesh(new THREE.PlaneGeometry(13, 46),
-    mat(0xbfeaff, { transparent: true, opacity: 0.75, roughness: 0.1, side: THREE.DoubleSide }));
+    mat(0xbfeaff, { transparent: true, opacity: 0.75, roughness: 0.1, side: THREE.DoubleSide, map: fallsTex }));
   falls.position.set(-222, terrainHeight(-222, -38) + 16, -38);
   falls.rotation.y = 0.7;
   scene.add(falls); waterMeshes.push(falls);
 }
 
 // ---------- paths connecting the regions ----------
-const pathMat = mat(0xcbb27f, { roughness: 1 });
+const pathMat = mat(0xcbb27f, { roughness: 1, map: dirtTex });
 function path(a: THREE.Vector2, b: THREE.Vector2, bend = 0.18): void {
   const mid = a.clone().add(b).multiplyScalar(0.5);
   const side = new THREE.Vector2(-(b.y - a.y), b.x - a.x).normalize().multiplyScalar(a.distanceTo(b) * bend);
@@ -335,6 +482,7 @@ function tower(x: number, z: number, h: number, r: number, wall: THREE.Material,
 function crystalCluster(x: number, z: number, s = 1, material: THREE.Material = MAT.crystal): void {
   const g = new THREE.Group();
   g.position.set(x, terrainHeight(x, z), z);
+  if (material instanceof THREE.MeshStandardMaterial) pulseMats.add(material);
   for (let i = 0; i < 5; i++) {
     const c = new THREE.Mesh(new THREE.OctahedronGeometry(rr(2.2, 4.4) * s, 0), material);
     c.scale.y = rr(2.2, 3.6);
@@ -344,6 +492,7 @@ function crystalCluster(x: number, z: number, s = 1, material: THREE.Material = 
     g.add(c);
   }
   scene.add(g);
+  crystalGroups.push({ obj: g, baseY: g.position.y, phase: rand() * Math.PI * 2, amp: 0.55 * s, spin: rr(0.05, 0.14) });
 }
 function label(text: string, pos: THREE.Vector2, height: number): void {
   const canvas = document.createElement('canvas'); canvas.width = 640; canvas.height = 128;
@@ -419,6 +568,64 @@ function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: T
   });
 }
 
+// ---------- animated plants: grass tufts, flowers, river reeds ----------
+{
+  const grassMat = mat(0x4da34e, { flatShading: true });
+  addWind(grassMat, 1.1);
+  const blade = new THREE.ConeGeometry(0.6, 3.4, 5);
+  blade.translate(0, 1.7, 0);
+  const grassSpots = scatter(LOW_END ? 1300 : 2400, (x, z) => {
+    const h = terrainHeight(x, z);
+    return h > 1 && h < 58 && riverDist(x, z) > 13
+      && Math.hypot(x - REGION_POS.flame_gorge.x, z - REGION_POS.flame_gorge.y) > 88
+      && Math.hypot(x - REGION_POS.shadow_citadel.x, z - REGION_POS.shadow_citadel.y) > 72;
+  });
+  instanced(blade, grassMat, grassSpots, (p) => {
+    dummy.position.set(p.x, terrainHeight(p.x, p.y) - 0.2, p.y);
+    dummy.scale.set(rr(0.8, 1.6), rr(0.8, 1.9), rr(0.8, 1.6));
+    dummy.rotation.set(rr(-0.14, 0.14), rand() * Math.PI, rr(-0.14, 0.14));
+  });
+  // flowers: tiny 3D heads on stems, per-instance colour
+  const flowerSpots = scatter(LOW_END ? 260 : 480, (x, z) => {
+    const h = terrainHeight(x, z);
+    return h > 2 && h < 50 && riverDist(x, z) > 15
+      && Math.hypot(x - REGION_POS.flame_gorge.x, z - REGION_POS.flame_gorge.y) > 95;
+  });
+  const flowerMat = mat(0xffffff, { flatShading: true, emissive: 0x222222 });
+  addWind(flowerMat, 0.9);
+  const flowers = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.85, 0), flowerMat, flowerSpots.length);
+  const flowerColors = [0xff7eb6, 0xffd23f, 0xb98cff, 0xff8a5c, 0xffffff].map((c) => new THREE.Color(c));
+  flowerSpots.forEach((p, i) => {
+    dummy.position.set(p.x, terrainHeight(p.x, p.y) + rr(1.8, 3), p.y);
+    dummy.scale.setScalar(rr(0.7, 1.3));
+    dummy.rotation.set(0, rand() * Math.PI, 0);
+    dummy.updateMatrix();
+    flowers.setMatrixAt(i, dummy.matrix);
+    flowers.setColorAt(i, flowerColors[i % flowerColors.length]);
+  });
+  flowers.instanceMatrix.needsUpdate = true;
+  if (flowers.instanceColor) flowers.instanceColor.needsUpdate = true;
+  scene.add(flowers);
+  // reeds hugging the river banks
+  const reedMat = mat(0x2f8f6e, { flatShading: true });
+  addWind(reedMat, 1.3);
+  const reedSpots: THREE.Vector2[] = [];
+  for (let i = 0; i < (LOW_END ? 160 : 300); i++) {
+    const seg = Math.floor(rand() * (riverPts.length - 1));
+    const t = rand();
+    const x = THREE.MathUtils.lerp(riverPts[seg].x, riverPts[seg + 1].x, t) + rr(-13, 13);
+    const z = THREE.MathUtils.lerp(riverPts[seg].y, riverPts[seg + 1].y, t) + rr(-13, 13);
+    reedSpots.push(new THREE.Vector2(x, z));
+  }
+  const reed = new THREE.ConeGeometry(0.35, 6.5, 5);
+  reed.translate(0, 3.2, 0);
+  instanced(reed, reedMat, reedSpots, (p) => {
+    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 1.2, p.y);
+    dummy.scale.set(1, rr(0.7, 1.4), 1);
+    dummy.rotation.set(rr(-0.1, 0.1), rand() * Math.PI, rr(-0.1, 0.1));
+  });
+}
+
 // ---------- Skyreach Village (starting region, most detail) ----------
 let windmillBlades: THREE.Group;
 {
@@ -453,7 +660,7 @@ let windmillBlades: THREE.Group;
   const sail = new THREE.Mesh(new THREE.ShapeGeometry(sailShape),
     mat(0xfff4dc, { side: THREE.DoubleSide }));
   sail.position.set(0.3, 2.6, 0); sail.rotation.y = Math.PI / 2; boat.add(sail);
-  dock.add(boat); scene.add(dock);
+  dock.add(boat); scene.add(dock); ferryBoat = boat;
   // Windmill Heights
   const wm = tower(c.x - 78, c.y + 38, 30, 6.5, MAT.cream, MAT.redRoof);
   wm.name = 'windmill-heights';
@@ -473,6 +680,7 @@ let windmillBlades: THREE.Group;
     pole.position.set(x, terrainHeight(x, z) + 4.5, z); pole.castShadow = true; scene.add(pole);
     const lamp = new THREE.Mesh(new THREE.OctahedronGeometry(1.25, 0), MAT.crystal);
     lamp.scale.y = 1.8; lamp.position.set(x, terrainHeight(x, z) + 9.6, z); scene.add(lamp);
+    bobbing.push({ obj: lamp, baseY: lamp.position.y, phase: i * 0.7, amp: 0.35, spin: 0.5 });
   }
   crystalCluster(c.x + 30, c.y - 34, 0.9);
   // arched bridge over the river on the Verdant path
@@ -510,7 +718,7 @@ let windmillBlades: THREE.Group;
   const heart = new THREE.Mesh(new THREE.CylinderGeometry(7, 12, 62, 10), MAT.trunk);
   heart.position.set(c.x, terrainHeight(c.x, c.y) + 31, c.y); heart.castShadow = true; scene.add(heart);
   const heartTop = new THREE.Mesh(new THREE.IcosahedronGeometry(30, 1), MAT.leaf);
-  heartTop.position.set(c.x, terrainHeight(c.x, c.y) + 78, c.y); heartTop.castShadow = true; scene.add(heartTop);
+  heartTop.position.set(c.x, terrainHeight(c.x, c.y) + 78, c.y); heartTop.castShadow = true; scene.add(heartTop); heartCanopy = heartTop;
   crystalCluster(c.x + 18, c.y + 22, 1.1, mat(0x7dff9a, { emissive: 0x1f9e4d, emissiveIntensity: 1.1, flatShading: true }));
 
   // Frostpeak — glacier village + Veyr observatory dome
@@ -602,14 +810,96 @@ for (const [id, pos] of Object.entries(REGION_POS)) {
 }
 label('The Peak', new THREE.Vector2(0, 0), 392);
 
+// ---------- floating particles (Resonite motes, pollen, embers) ----------
+const PARTICLE_COUNT = LOW_END ? 450 : 900;
+const particleGeo = new THREE.BufferGeometry();
+const particlePos = new Float32Array(PARTICLE_COUNT * 3);
+const particleCol = new Float32Array(PARTICLE_COUNT * 3);
+const particleSeed = new Float32Array(PARTICLE_COUNT * 2);
+const particleGround = new Float32Array(PARTICLE_COUNT); // precomputed: no per-frame terrain math
+{
+  const anchors = [new THREE.Vector2(0, 0), ...Object.values(REGION_POS)];
+  const palette = [0x7fe8ff, 0xb98cff, 0xffd98a, 0x9fe8a8, 0xff9a5c].map((c) => new THREE.Color(c));
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    const a = anchors[i % anchors.length];
+    const x = a.x + rr(-95, 95), z = a.y + rr(-95, 95);
+    particlePos[i * 3] = x;
+    particleGround[i] = terrainHeight(x, z);
+    particlePos[i * 3 + 1] = particleGround[i] + rr(4, 70);
+    particlePos[i * 3 + 2] = z;
+    const col = palette[i % palette.length];
+    particleCol[i * 3] = col.r; particleCol[i * 3 + 1] = col.g; particleCol[i * 3 + 2] = col.b;
+    particleSeed[i * 2] = rr(1.2, 3.6);       // rise speed
+    particleSeed[i * 2 + 1] = rand() * Math.PI * 2; // sway phase
+  }
+}
+particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePos, 3));
+particleGeo.setAttribute('color', new THREE.BufferAttribute(particleCol, 3));
+const moteCanvas = document.createElement('canvas'); moteCanvas.width = moteCanvas.height = 64;
+{
+  const c = moteCanvas.getContext('2d')!;
+  const grad = c.createRadialGradient(32, 32, 2, 32, 32, 30);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.4, 'rgba(255,255,255,0.55)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = grad; c.fillRect(0, 0, 64, 64);
+}
+const particles = new THREE.Points(particleGeo, new THREE.PointsMaterial({
+  size: 3.1, map: new THREE.CanvasTexture(moteCanvas), vertexColors: true,
+  transparent: true, opacity: 0.85, depthWrite: false,
+  blending: THREE.AdditiveBlending, sizeAttenuation: true,
+}));
+particles.frustumCulled = false;
+particles.name = 'resonite-motes';
+scene.add(particles);
+
+// ---------- birds circling the Peak (simple 3D wings, flapping) ----------
+interface Bird { group: THREE.Group; left: THREE.Mesh; right: THREE.Mesh; radius: number; height: number; speed: number; phase: number }
+const birds: Bird[] = [];
+{
+  const birdMat = mat(0x2c3e57, { side: THREE.DoubleSide, flatShading: true });
+  const wingGeo = new THREE.ConeGeometry(1.1, 6.5, 4);
+  wingGeo.rotateZ(Math.PI / 2); wingGeo.scale(1, 0.16, 0.55);
+  for (let i = 0; i < (LOW_END ? 6 : 10); i++) {
+    const group = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.ConeGeometry(0.9, 4.6, 6), birdMat);
+    body.rotation.x = Math.PI / 2; group.add(body);
+    const left = new THREE.Mesh(wingGeo, birdMat); left.position.x = -3.2; group.add(left);
+    const right = new THREE.Mesh(wingGeo, birdMat); right.position.x = 3.2; right.rotation.y = Math.PI; group.add(right);
+    scene.add(group);
+    birds.push({ group, left, right, radius: rr(175, 285), height: rr(238, 305), speed: rr(0.045, 0.075), phase: rand() * Math.PI * 2 });
+  }
+}
+
+// ---------- waving flags (village plaza, ruins, citadel gate) ----------
+interface Flag { mesh: THREE.Mesh; base: Float32Array; phase: number }
+const flags: Flag[] = [];
+function addFlag(x: number, z: number, color: number, poleH = 15): void {
+  const y = terrainHeight(x, z);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, poleH, 6), MAT.darkWood);
+  pole.position.set(x, y + poleH / 2, z); pole.castShadow = true; scene.add(pole);
+  const geo = new THREE.PlaneGeometry(7.5, 4.2, 10, 3);
+  geo.translate(3.75, 0, 0);
+  const flag = new THREE.Mesh(geo, mat(color, { side: THREE.DoubleSide, roughness: 0.85 }));
+  flag.position.set(x, y + poleH - 2.6, z);
+  flag.castShadow = true;
+  scene.add(flag);
+  flags.push({ mesh: flag, base: Float32Array.from(geo.attributes.position.array), phase: rand() * 6 });
+}
+addFlag(REGION_POS.skyreach_village.x + 10, REGION_POS.skyreach_village.y - 12, 0x1f7a7d, 19);
+addFlag(REGION_POS.skyreach_village.x - 20, REGION_POS.skyreach_village.y + 16, 0xa63d2e, 17);
+addFlag(REGION_POS.ancient_ruins.x + 30, REGION_POS.ancient_ruins.y + 30, 0xd9a441, 18);
+addFlag(REGION_POS.shadow_citadel.x, REGION_POS.shadow_citadel.y + 34, 0x6d3fd4, 20);
+addFlag(REGION_POS.verdant_forest.x + 14, REGION_POS.verdant_forest.y - 18, 0x2e7d3f, 17);
+
 // ---------- region navigation (camera fly-to) ----------
-interface Flight { t: number; fromT: THREE.Vector3; toT: THREE.Vector3; fromC: THREE.Vector3; toC: THREE.Vector3 }
+interface Flight { t: number; duration: number; fromT: THREE.Vector3; toT: THREE.Vector3; fromC: THREE.Vector3; toC: THREE.Vector3 }
 let flight: Flight | null = null;
-function flyTo(target: THREE.Vector3, distance = 190, height = 105): void {
+function flyTo(target: THREE.Vector3, distance = 190, height = 105, duration = 1.9): void {
   const dir = camera.position.clone().sub(controls.target).setY(0).normalize();
   if (dir.lengthSq() < 0.01) dir.set(0.4, 0, 1).normalize();
   flight = {
-    t: 0,
+    t: 0, duration,
     fromT: controls.target.clone(), toT: target.clone(),
     fromC: camera.position.clone(),
     toC: target.clone().add(dir.multiplyScalar(distance)).add(new THREE.Vector3(0, height, 0)),
@@ -634,28 +924,135 @@ function flyTo(target: THREE.Vector3, distance = 190, height = 105): void {
       new THREE.Vector3(pos.x, terrainHeight(pos.x, pos.y) + 18, pos.y), 185, 100);
   }
   addButton('🌍 Whole World', new THREE.Vector3(0, 40, 0), 780, 520);
+  const cine = document.createElement('button');
+  cine.textContent = '🎬 Cinematic';
+  cine.addEventListener('click', () => {
+    cinematic = !cinematic;
+    cine.classList.toggle('active', cinematic);
+    if (cinematic) { tourIndex = 0; tourTimer = 99; }
+  });
+  nav.appendChild(cine);
 }
+// Cinematic tour: Peak -> each region in story order, smooth fly-to + drift.
+let cinematic = false;
+let tourIndex = 0;
+let tourTimer = 0;
+let lastInteract = performance.now();
+const TOUR: Array<{ target: THREE.Vector3; dist: number; height: number }> = [
+  { target: new THREE.Vector3(0, 150, 0), dist: 430, height: 190 },
+  ...Object.values(REGION_POS).map((pos) => ({
+    target: new THREE.Vector3(pos.x, terrainHeight(pos.x, pos.y) + 18, pos.y), dist: 200, height: 105,
+  })),
+];
+renderer.domElement.addEventListener('pointerdown', () => {
+  lastInteract = performance.now();
+  controls.autoRotate = false;
+  if (cinematic) {
+    cinematic = false;
+    document.querySelectorAll('#regions button').forEach((el) => {
+      if (el.textContent?.includes('Cinematic')) el.classList.remove('active');
+    });
+  }
+});
+renderer.domElement.addEventListener('wheel', () => { lastInteract = performance.now(); controls.autoRotate = false; }, { passive: true });
+// Opening cinematic: sweep in from far above toward the Peak.
+camera.position.set(540, 380, 860);
+flyTo(new THREE.Vector3(0, 150, 0), 430, 190, 3.4);
 
 // ---------- resize / animate ----------
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, PIXEL_CAP));
 });
 
 const clock = new THREE.Clock();
 let frames = 0;
+let fpsWindow = 0;
+let fpsCount = 0;
 function animate(): void {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
   if (flight) {
-    flight.t = Math.min(1, flight.t + dt / 1.6);
+    flight.t = Math.min(1, flight.t + dt / flight.duration);
     const e = 1 - Math.pow(1 - flight.t, 3);
     controls.target.lerpVectors(flight.fromT, flight.toT, e);
     camera.position.lerpVectors(flight.fromC, flight.toC, e);
     if (flight.t >= 1) flight = null;
+  }
+  // cinematic tour + idle auto-rotate
+  if (cinematic) {
+    tourTimer += dt;
+    if (tourTimer > 6 && !flight) {
+      tourTimer = 0;
+      const stop = TOUR[tourIndex % TOUR.length];
+      tourIndex++;
+      flyTo(stop.target, stop.dist, stop.height, 3.2);
+    }
+    controls.autoRotate = !flight;
+  } else if (!flight && performance.now() - lastInteract > 9000) {
+    controls.autoRotate = true;
+  }
+  // wind shader time
+  for (const sh of windShaders) sh.uniforms.uTime.value = t;
+  // flowing water + lava creep
+  waterTex.offset.y -= dt * 0.22;
+  waterTex.offset.x = Math.sin(t * 0.18) * 0.03;
+  fallsTex.offset.y -= dt * 1.5;
+  lavaTex.offset.y -= dt * 0.02;
+  // Resonite crystals: glow pulse + gentle bob/spin
+  [...pulseMats].forEach((m, i) => { m.emissiveIntensity = 1.05 + Math.sin(t * 2 + i * 1.7) * 0.45; });
+  for (const c of crystalGroups) {
+    c.obj.position.y = c.baseY + Math.sin(t * 1.15 + c.phase) * c.amp;
+    c.obj.rotation.y = Math.sin(t * c.spin + c.phase) * 0.16;
+  }
+  for (const b of bobbing) {
+    b.obj.position.y = b.baseY + Math.sin(t * 1.6 + b.phase) * b.amp;
+    b.obj.rotation.y += dt * b.spin;
+  }
+  // ferry boat bobbing on the lake, Heartroot canopy breathing
+  if (ferryBoat) {
+    ferryBoat.position.y = -0.6 + Math.sin(t * 1.25) * 0.32;
+    ferryBoat.rotation.z = Math.sin(t * 0.9) * 0.035;
+    ferryBoat.rotation.x = Math.cos(t * 1.1) * 0.02;
+  }
+  if (heartCanopy) {
+    const breathe = 1 + Math.sin(t * 0.8) * 0.018;
+    heartCanopy.scale.set(breathe, 1 + Math.sin(t * 0.8 + 0.6) * 0.014, breathe);
+    heartCanopy.rotation.y = Math.sin(t * 0.22) * 0.05;
+  }
+  // floating motes drift upward and wrap
+  {
+    const pos = particleGeo.attributes.position;
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      let y = pos.getY(i) + particleSeed[i * 2] * dt;
+      const x = pos.getX(i), z = pos.getZ(i);
+      if (y > particleGround[i] + 82) y = particleGround[i] + 3;
+      pos.setY(i, y);
+      pos.setX(i, x + Math.sin(t * 0.7 + particleSeed[i * 2 + 1]) * dt * 1.6);
+    }
+    pos.needsUpdate = true;
+  }
+  // birds around the Peak
+  for (const bird of birds) {
+    const a = bird.phase + t * bird.speed;
+    bird.group.position.set(Math.cos(a) * bird.radius, bird.height + Math.sin(t * 0.9 + bird.phase) * 7, Math.sin(a) * bird.radius);
+    bird.group.rotation.y = -a;
+    const flap = Math.sin(t * 9 + bird.phase * 4) * 0.65;
+    bird.left.rotation.z = flap;
+    bird.right.rotation.z = flap;
+  }
+  // flags ripple in the wind
+  for (const flag of flags) {
+    const pos = flag.mesh.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const bx = flag.base[i * 3];
+      pos.setZ(i, Math.sin(bx * 0.85 - t * 6 + flag.phase) * 0.34 * (bx / 7.5));
+    }
+    pos.needsUpdate = true;
+    flag.mesh.rotation.y = Math.sin(t * 0.5 + flag.phase) * 0.35;
   }
   windmillBlades.rotation.z += dt * 0.9;
   peakRings.forEach((ring, i) => { ring.rotation.z += dt * (0.12 + i * 0.05) * (i % 2 ? -1 : 1); });
@@ -671,10 +1068,20 @@ function animate(): void {
   });
   controls.update();
   renderer.render(scene, camera);
+  // adaptive quality: step pixel ratio down if a low-end phone struggles
+  fpsWindow += dt; fpsCount++;
+  if (fpsWindow >= 4) {
+    const fps = fpsCount / fpsWindow;
+    const current = renderer.getPixelRatio();
+    if (fps < 28 && current > 1) renderer.setPixelRatio(Math.max(1, current - 0.25));
+    fpsWindow = 0; fpsCount = 0;
+  }
   if (++frames === 3) {
     document.getElementById('loading')?.classList.add('done');
     document.body.dataset.worldReady = 'true';
     document.body.dataset.regionCount = String(Object.keys(REGION_POS).length);
+    document.body.dataset.animationReady = 'true';
+    document.body.dataset.particleCount = String(PARTICLE_COUNT);
     console.info('[Peak Adventure] Auralis rendered: 7 regions + the Peak.');
   }
 }

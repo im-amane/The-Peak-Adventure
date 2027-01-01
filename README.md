@@ -9,6 +9,13 @@ Sci-fi anime adventure game for Telegram Mini App.
 - **Phase 2** — Auralis 3D world foundation: real Three.js 3D environment with
   the Peak at the centre and all seven regions placed around it, free orbit
   camera with zoom, and region fly-to navigation. No gameplay systems yet.
+- **Animation direction** — stylized real-3D models (no flat sprites for world
+  objects) with procedural canvas textures, GPU wind-swayed trees/grass/
+  flowers/reeds, flowing river/lake/waterfall, floating Resonite motes,
+  pulsing/bobbing crystals, idle animation (windmill, ferry boat, flags,
+  birds, Heartroot canopy), opening cinematic sweep, 🎬 Cinematic region
+  tour, idle auto-rotate, and low-end Android tuning (pixel-ratio cap,
+  smaller shadow map, fewer particles, adaptive quality step-down).
 
 ## Develop
 
