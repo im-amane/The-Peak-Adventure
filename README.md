@@ -28,6 +28,18 @@ Sci-fi anime adventure game for Telegram Mini App.
   tour, idle auto-rotate, and low-end Android tuning (pixel-ratio cap,
   smaller shadow map, fewer particles, adaptive quality step-down).
 
+- **Phase 3.1 — Arin Vale player foundation**: articulated stylized 3D
+  Arin (temporary primitive-built placeholder rig, not a finished sculpt;
+  Prism shard worn at the chest, separate from the five Key Shards) with
+  idle/walk/run/jump/fall/land animation states, camera-relative
+  walk/run/jump movement grounded on the terrain, village obstacle
+  collision, left virtual joystick + right JUMP button (multi-touch,
+  keyboard WASD/Shift/Space fallback) and a smooth follow camera.
+  Region buttons / Cinematic switch back to the world camera;
+  "▶ Play as Arin" returns to the player. No combat/quests/multiplayer yet.
+  Player code is modular: `src/player/` (character, animation,
+  playerController, touchControls, followCamera).
+
 ## Develop
 
 ```bash

@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import regionsData from '../data/world/regions.json';
+import { PlayerController, type CircleCollider } from './player/playerController';
+import { TouchControls } from './player/touchControls';
+import { FollowCamera } from './player/followCamera';
 import './style.css';
 
 /**
- * Peak Adventure — Phase 2 + 2.1: Auralis 3D world & animation polish.
+ * Peak Adventure — Phase 2 + 2.1 world/animation, Phase 3.1 Arin Vale player.
  * Animation direction: stylized real-3D models (no flat sprites for world
  * objects), procedural textures, wind-swayed plants, flowing water,
  * floating particles, pulsing Resonite crystals, idle environmental
@@ -63,8 +66,9 @@ controls.dampingFactor = 0.06;
 controls.rotateSpeed = 0.55;
 controls.zoomSpeed = 0.8;
 controls.autoRotateSpeed = -0.35; // gentle idle drift, cancelled on touch
-controls.minDistance = 35;
-controls.maxDistance = 950;
+controls.minDistance = 13; // play-mode follow distance limits (world mode widens)
+controls.maxDistance = 75;
+controls.enablePan = false; // play mode: orbit Arin, no panning away
 controls.minPolarAngle = 0.12;
 controls.maxPolarAngle = Math.PI * 0.495;
 controls.panSpeed = 0.7;
@@ -1185,6 +1189,68 @@ animators.push({
   });
 }
 
+
+// ---------- Phase 3.1: Arin Vale player foundation ----------
+// Solid village obstacles as circle colliders (houses, workshop, lanterns,
+// windmill, crystal cluster, flags, dock). Trees/rocks are instanced
+// scatter and intentionally not collided in this foundation phase.
+const villageColliders: CircleCollider[] = [];
+{
+  const c = REGION_POS.skyreach_village;
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 1.5 + Math.PI * 0.72;
+    const d = i % 2 === 0 ? 34 : 52;
+    villageColliders.push({ x: c.x + Math.cos(a) * d, z: c.y + Math.sin(a) * d * 0.82, radius: 8.2 });
+  }
+  villageColliders.push(
+    { x: c.x - 14, z: c.y + 6, radius: 10.5 },   // Vale Workshop
+    { x: c.x - 78, z: c.y + 38, radius: 7.5 },   // Windmill Heights tower
+    { x: c.x + 30, z: c.y - 34, radius: 5.5 },   // crystal cluster
+    { x: c.x + 10, z: c.y - 12, radius: 0.9 },   // flags
+    { x: c.x - 20, z: c.y + 16, radius: 0.9 },
+    { x: 52, z: 330, radius: 6 },                // Ferry Dock
+  );
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    villageColliders.push({ x: c.x + Math.cos(a) * 24, z: c.y + Math.sin(a) * 20, radius: 1.0 });
+  }
+}
+const player = new PlayerController({
+  spawn: new THREE.Vector3(-4, 0, 290), // Skyreach plaza, south of Vale Workshop
+  spawnFacing: Math.PI,                 // face the Peak (-Z)
+  groundHeight: terrainHeight,
+  colliders: villageColliders,
+  worldRadius: 455,
+});
+scene.add(player.object);
+const touchControls = new TouchControls();
+const followCamera = new FollowCamera(camera, controls);
+let playMode = true;
+let cinematic = false;
+let tourIndex = 0;
+let tourTimer = 0;
+let lastInteract = performance.now();
+function setPlayMode(): void {
+  playMode = true;
+  cinematic = false;
+  flight = null;
+  controls.autoRotate = false;
+  controls.enablePan = false;
+  controls.minDistance = 13;
+  controls.maxDistance = 75;
+  touchControls.setEnabled(true);
+  followCamera.snapTo(player);
+}
+function setWorldMode(): void {
+  if (!playMode) return;
+  playMode = false;
+  touchControls.setEnabled(false);
+  controls.enablePan = true;
+  controls.minDistance = 35;
+  controls.maxDistance = 950;
+  lastInteract = performance.now();
+}
+
 // ---------- region navigation (camera fly-to) ----------
 interface Flight { t: number; duration: number; fromT: THREE.Vector3; toT: THREE.Vector3; fromC: THREE.Vector3; toC: THREE.Vector3 }
 let flight: Flight | null = null;
@@ -1206,12 +1272,22 @@ function flyTo(target: THREE.Vector3, distance = 190, height = 105, duration = 1
     b.addEventListener('click', () => {
       nav.querySelectorAll('button').forEach((el) => el.classList.remove('active'));
       b.classList.add('active');
+      setWorldMode();
       flyTo(target, dist, height);
     });
     nav.appendChild(b);
     return b;
   };
-  addButton('⛰ The Peak', new THREE.Vector3(0, 150, 0), 430, 190).classList.add('active');
+  const playBtn = document.createElement('button');
+  playBtn.textContent = '▶ Play as Arin';
+  playBtn.classList.add('active');
+  playBtn.addEventListener('click', () => {
+    nav.querySelectorAll('button').forEach((el) => el.classList.remove('active'));
+    playBtn.classList.add('active');
+    setPlayMode();
+  });
+  nav.appendChild(playBtn);
+  addButton('⛰ The Peak', new THREE.Vector3(0, 150, 0), 430, 190);
   for (const [id, pos] of Object.entries(REGION_POS)) {
     addButton(regionName.get(id) ?? id,
       new THREE.Vector3(pos.x, terrainHeight(pos.x, pos.y) + 18, pos.y), 185, 100);
@@ -1220,17 +1296,14 @@ function flyTo(target: THREE.Vector3, distance = 190, height = 105, duration = 1
   const cine = document.createElement('button');
   cine.textContent = '🎬 Cinematic';
   cine.addEventListener('click', () => {
+    setWorldMode();
     cinematic = !cinematic;
     cine.classList.toggle('active', cinematic);
-    if (cinematic) { tourIndex = 0; tourTimer = 99; }
+    if (cinematic && !playMode) { tourIndex = 0; tourTimer = 99; }
   });
   nav.appendChild(cine);
 }
 // Cinematic tour: Peak -> each region in story order, smooth fly-to + drift.
-let cinematic = false;
-let tourIndex = 0;
-let tourTimer = 0;
-let lastInteract = performance.now();
 const TOUR: Array<{ target: THREE.Vector3; dist: number; height: number }> = [
   { target: new THREE.Vector3(0, 150, 0), dist: 430, height: 190 },
   ...Object.values(REGION_POS).map((pos) => ({
@@ -1240,7 +1313,7 @@ const TOUR: Array<{ target: THREE.Vector3; dist: number; height: number }> = [
 renderer.domElement.addEventListener('pointerdown', () => {
   lastInteract = performance.now();
   controls.autoRotate = false;
-  if (cinematic) {
+  if (cinematic && !playMode) {
     cinematic = false;
     document.querySelectorAll('#regions button').forEach((el) => {
       if (el.textContent?.includes('Cinematic')) el.classList.remove('active');
@@ -1248,9 +1321,8 @@ renderer.domElement.addEventListener('pointerdown', () => {
   }
 });
 renderer.domElement.addEventListener('wheel', () => { lastInteract = performance.now(); controls.autoRotate = false; }, { passive: true });
-// Opening cinematic: sweep in from far above toward the Peak.
-camera.position.set(540, 380, 860);
-flyTo(new THREE.Vector3(0, 150, 0), 430, 190, 3.4);
+// Phase 3.1 opening: start playing as Arin in Skyreach, Peak ahead.
+followCamera.snapTo(player);
 
 // ---------- resize / animate ----------
 window.addEventListener('resize', () => {
@@ -1268,7 +1340,11 @@ function animate(): void {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
-  if (flight) {
+  if (playMode) {
+    player.update(dt, touchControls, camera);
+    followCamera.update(dt, player);
+  }
+  if (flight && !playMode) {
     flight.t = Math.min(1, flight.t + dt / flight.duration);
     const e = 1 - Math.pow(1 - flight.t, 3);
     controls.target.lerpVectors(flight.fromT, flight.toT, e);
@@ -1276,7 +1352,7 @@ function animate(): void {
     if (flight.t >= 1) flight = null;
   }
   // cinematic tour + idle auto-rotate
-  if (cinematic) {
+  if (cinematic && !playMode) {
     tourTimer += dt;
     if (tourTimer > 6 && !flight) {
       tourTimer = 0;
@@ -1285,7 +1361,7 @@ function animate(): void {
       flyTo(stop.target, stop.dist, stop.height, 3.2);
     }
     controls.autoRotate = !flight;
-  } else if (!flight && performance.now() - lastInteract > 9000) {
+  } else if (!playMode && !flight && performance.now() - lastInteract > 9000) {
     controls.autoRotate = true;
   }
   // global gusting wind: slow swells + small ripples, shared by plants,
@@ -1376,8 +1452,11 @@ function animate(): void {
   if (tgtR > 520) { controls.target.x *= 520 / tgtR; controls.target.z *= 520 / tgtR; }
   controls.target.y = THREE.MathUtils.clamp(controls.target.y, 4, 270);
   controls.update();
-  const minCamY = terrainHeight(camera.position.x, camera.position.z) + 7;
+  const minCamY = terrainHeight(camera.position.x, camera.position.z) + (playMode ? 3.2 : 7);
   if (camera.position.y < minCamY) camera.position.y = minCamY;
+  if (document.body.dataset.playerState !== player.state) {
+    document.body.dataset.playerState = player.state;
+  }
   renderer.render(scene, camera);
   // adaptive quality: step pixel ratio down if a low-end phone struggles
   fpsWindow += dt; fpsCount++;
@@ -1397,6 +1476,8 @@ function animate(): void {
     document.body.dataset.animationPhase = '2.1';
     document.body.dataset.keyShardCount = String(keyShards.length);
     document.body.dataset.particleCount = String(PARTICLE_COUNT);
+    document.body.dataset.playerReady = 'true';
+    document.body.dataset.playerName = 'Arin Vale';
     console.info('[Peak Adventure] Auralis rendered: 7 regions + the Peak.');
   }
 }
