@@ -1,0 +1,404 @@
+{
+    "regions": [
+        {
+            "boss": {
+                "id": "gale_roc_sky_warden",
+                "location_id": "ferry_dock",
+                "name": "Gale Roc, the Sky Warden"
+            },
+            "chapter": 1,
+            "element": "gale",
+            "enemies": [
+                "corrupted_maintenance_drone",
+                "gale_wisp"
+            ],
+            "environment": "Terraced village on a green shoulder of the Peak; sky-ferry docks, windmills, rope bridges, morning mist.",
+            "id": "skyreach_village",
+            "important_locations": [
+                {
+                    "id": "vale_workshop",
+                    "name": "Vale Workshop",
+                    "type": "home"
+                },
+                {
+                    "id": "ferry_dock",
+                    "name": "Ferry Dock",
+                    "type": "hub"
+                },
+                {
+                    "id": "listeners_shrine",
+                    "name": "Listener's Shrine",
+                    "type": "quest"
+                },
+                {
+                    "id": "windmill_heights",
+                    "name": "Windmill Heights",
+                    "type": "exploration"
+                },
+                {
+                    "id": "fallen_ferry",
+                    "name": "Fallen Ferry Crash Site",
+                    "type": "quest"
+                }
+            ],
+            "key_shard": {
+                "id": "key_shard_gale",
+                "name": "Gale Key Shard"
+            },
+            "name": "Skyreach Village",
+            "npcs": [
+                "elder_mira_solace",
+                "juno_park",
+                "old_tam"
+            ],
+            "secrets": [
+                "Lena's hidden workshop cache",
+                "Memory shard beneath the Listener's Shrine"
+            ],
+            "story_relevance": "Arin's home; the Prism shard speaks; first Key Shard; the Helix Order's first move.",
+            "unlock_condition": {
+                "type": "start"
+            },
+            "visual_identity": "Warm wood, teal roofs, Gale-crystal lanterns, banners in constant wind. Brightest palette in the game."
+        },
+        {
+            "boss": {
+                "id": "thornmother",
+                "location_id": "heartroot",
+                "name": "Thornmother"
+            },
+            "chapter": 2,
+            "element": "verdant",
+            "enemies": [
+                "thorn_beast",
+                "spore_swarm",
+                "nullborn_stag",
+                "order_harvester_mech"
+            ],
+            "environment": "Giant glowing rainforest fed by Resonite springs; canopy walkways, root-cathedrals, bioluminescent rivers.",
+            "id": "verdant_forest",
+            "important_locations": [
+                {
+                    "id": "canopy_town",
+                    "name": "Canopy Town",
+                    "type": "hub"
+                },
+                {
+                    "id": "heartroot",
+                    "name": "The Heartroot",
+                    "type": "quest"
+                },
+                {
+                    "id": "spring_of_echoes",
+                    "name": "Spring of Echoes",
+                    "type": "quest"
+                },
+                {
+                    "id": "rootless_camp",
+                    "name": "Rootless Poacher Camp",
+                    "type": "exploration"
+                }
+            ],
+            "key_shard": {
+                "id": "key_shard_verdant",
+                "name": "Verdant Key Shard"
+            },
+            "name": "Verdant Forest",
+            "npcs": [
+                "warden_sefina",
+                "kael_thorn",
+                "the_rootless"
+            ],
+            "secrets": [
+                "Veyr seed-vault",
+                "Lena's second memory echo"
+            ],
+            "story_relevance": "Order strip-mining exposed; Kael defects and joins; captured Listeners revealed.",
+            "unlock_condition": {
+                "chapter": 1,
+                "type": "chapter_complete"
+            },
+            "visual_identity": "Deep greens, gold pollen light, Verdant crystal blooms."
+        },
+        {
+            "boss": {
+                "id": "nullborn_wyrm",
+                "location_id": "avalanche_pass",
+                "name": "The Nullborn Wyrm"
+            },
+            "chapter": 3,
+            "element": "frost",
+            "enemies": [
+                "frost_wolf",
+                "veyr_ice_sentry",
+                "nullborn_wyrm_spawn"
+            ],
+            "environment": "Frozen high ranges, aurora skies, ice-locked Veyr observatory, glacier-wall villages.",
+            "id": "frostpeak_mountains",
+            "important_locations": [
+                {
+                    "id": "glacierhold",
+                    "name": "Glacierhold",
+                    "type": "hub"
+                },
+                {
+                    "id": "veyr_observatory",
+                    "name": "Veyr Observatory",
+                    "type": "quest"
+                },
+                {
+                    "id": "frozen_choir",
+                    "name": "The Frozen Choir",
+                    "type": "exploration"
+                },
+                {
+                    "id": "avalanche_pass",
+                    "name": "Avalanche Pass",
+                    "type": "exploration"
+                }
+            ],
+            "key_shard": {
+                "id": "key_shard_frost",
+                "name": "Frost Key Shard"
+            },
+            "name": "Frostpeak Mountains",
+            "npcs": [
+                "captain_sera_flint",
+                "mother_yara",
+                "the_archivist"
+            ],
+            "secrets": [
+                "Observatory star-chart of what the Veyr fled"
+            ],
+            "story_relevance": "Sleepers revealed as stored minds; the restart is an extinction; Sera and her ship join.",
+            "unlock_condition": {
+                "chapter": 2,
+                "type": "chapter_complete"
+            },
+            "visual_identity": "White, ice-blue, aurora ribbons, Frost crystal spires."
+        },
+        {
+            "boss": {
+                "id": "smelter_prime",
+                "location_id": "the_smelter",
+                "name": "Smelter Prime"
+            },
+            "chapter": 4,
+            "element": "ember",
+            "enemies": [
+                "ember_hound",
+                "forge_construct",
+                "order_enforcement"
+            ],
+            "environment": "Volcanic canyon of lava rivers, obsidian bridges and cliff forge-towns; Ember crystals grow like coals.",
+            "id": "flame_gorge",
+            "important_locations": [
+                {
+                    "id": "cinderfall",
+                    "name": "Cinderfall Forge-Town",
+                    "type": "hub"
+                },
+                {
+                    "id": "the_smelter",
+                    "name": "The Smelter",
+                    "type": "quest"
+                },
+                {
+                    "id": "ashen_market",
+                    "name": "Ashen Market",
+                    "type": "hub"
+                },
+                {
+                    "id": "bridge_of_bells",
+                    "name": "Bridge of Bells",
+                    "type": "exploration"
+                }
+            ],
+            "key_shard": {
+                "id": "key_shard_ember",
+                "name": "Ember Key Shard"
+            },
+            "name": "Flame Gorge",
+            "npcs": [
+                "forgemaster_dain",
+                "dr_ilya_ren",
+                "pip_and_poppy"
+            ],
+            "secrets": [
+                "Order shard-refinery",
+                "Prisoner Listener cells"
+            ],
+            "story_relevance": "Captured Listeners freed; Ilya defects with restart schematics; Ember Key Shard claimed.",
+            "unlock_condition": {
+                "chapter": 3,
+                "type": "chapter_complete"
+            },
+            "visual_identity": "Black rock, orange glow, ash rain, heat shimmer."
+        },
+        {
+            "boss": {
+                "id": "cavern_guardian",
+                "location_id": "choir_deep",
+                "name": "Cavern Guardian"
+            },
+            "chapter": 4,
+            "element": "prism",
+            "enemies": [
+                "prism_bat",
+                "crystal_golem"
+            ],
+            "environment": "Cathedral-scale cavern under the Peak where Prism Resonite grows in singing formations; footsteps chime.",
+            "id": "crystal_cavern",
+            "important_locations": [
+                {
+                    "id": "choir_deep",
+                    "name": "The Choir Deep",
+                    "type": "quest"
+                },
+                {
+                    "id": "mirror_lake",
+                    "name": "Mirror Lake",
+                    "type": "exploration"
+                },
+                {
+                    "id": "first_shard_cradle",
+                    "name": "First Shard's Cradle",
+                    "type": "quest"
+                }
+            ],
+            "key_shard": {
+                "id": "key_shard_prism",
+                "name": "Prism Key Shard"
+            },
+            "name": "Crystal Cavern",
+            "npcs": [
+                "cavern_hermit",
+                "lena_echo"
+            ],
+            "secrets": [
+                "Origin of Arin's shard",
+                "The incomplete melody of the new Song"
+            ],
+            "story_relevance": "Arin learns he can change the Song, not only hear it; fifth shard's hiding place revealed.",
+            "unlock_condition": {
+                "quest_id": "ch4_free_the_listeners",
+                "type": "quest_complete"
+            },
+            "visual_identity": "Violet dark, prismatic refractions, mirror pools, light beams."
+        },
+        {
+            "boss": null,
+            "chapter": 5,
+            "element": "prism",
+            "enemies": [
+                "vault_sentinel",
+                "nullborn_pilgrim",
+                "memory_wraith"
+            ],
+            "environment": "The Veyr city at the Peak's base: drowned plazas, leaning towers, Resonite vines, unnatural silence.",
+            "id": "ancient_ruins",
+            "important_locations": [
+                {
+                    "id": "gate_of_tones",
+                    "name": "Gate of Tones",
+                    "type": "quest"
+                },
+                {
+                    "id": "lenas_last_camp",
+                    "name": "Lena's Last Camp",
+                    "type": "quest"
+                },
+                {
+                    "id": "sleeper_vaults",
+                    "name": "Sleeper Vaults",
+                    "type": "quest"
+                },
+                {
+                    "id": "the_descent",
+                    "name": "The Descent",
+                    "type": "exploration"
+                }
+            ],
+            "key_shard": {
+                "id": "key_shard_umbral",
+                "name": "Umbral Key Shard (hidden by Lena)"
+            },
+            "name": "Ancient Ruins",
+            "npcs": [
+                "the_archivist",
+                "lena_echo"
+            ],
+            "secrets": [
+                "Lena's fate",
+                "The fifth Key Shard"
+            ],
+            "story_relevance": "Where Lena vanished and the Sleepers sleep; the door to the endgame.",
+            "unlock_condition": {
+                "chapter": 4,
+                "type": "chapter_complete"
+            },
+            "visual_identity": "Black alloy, white stone, Prism light leaking through cracks."
+        },
+        {
+            "boss": {
+                "id": "mael_voss_and_sleeper_avatar",
+                "location_id": "song_engine",
+                "name": "Mael Voss & the Sleeper's Avatar"
+            },
+            "chapter": 5,
+            "element": "umbral",
+            "enemies": [
+                "order_elite",
+                "umbral_construct"
+            ],
+            "environment": "Helix Order fortress fused into the Peak's flank: vertical black-glass city, searchlights, Umbral reactors.",
+            "id": "shadow_citadel",
+            "important_locations": [
+                {
+                    "id": "directors_spire",
+                    "name": "Director's Spire",
+                    "type": "quest"
+                },
+                {
+                    "id": "listener_cells",
+                    "name": "Listener Cells",
+                    "type": "quest"
+                },
+                {
+                    "id": "song_engine",
+                    "name": "The Song Engine",
+                    "type": "quest"
+                },
+                {
+                    "id": "peak_heart",
+                    "name": "The Peak's Heart",
+                    "type": "quest"
+                }
+            ],
+            "key_shard": null,
+            "name": "Shadow Citadel",
+            "npcs": [
+                "mael_voss",
+                "cassia_voss",
+                "imprisoned_listeners"
+            ],
+            "secrets": [
+                "Voss's daughter's memory shard"
+            ],
+            "story_relevance": "Finale: the Song, the Sleeper, and the choice \u2014 silence, restart, or a new Song.",
+            "unlock_condition": {
+                "quest_id": "ch5_fifth_key_shard",
+                "type": "quest_complete"
+            },
+            "visual_identity": "Black, violet, surgical white light; the anti-Skyreach."
+        }
+    ],
+    "schema_version": 1,
+    "world": {
+        "description": "One main world of seven regions arranged around the Peak, a Veyr terraforming spire. See docs/story/world-lore.md.",
+        "id": "auralis",
+        "name": "Auralis",
+        "starting_location_id": "vale_workshop",
+        "starting_region_id": "skyreach_village"
+    }
+}

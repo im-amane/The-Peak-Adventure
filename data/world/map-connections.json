@@ -1,0 +1,259 @@
+{
+    "boss_locations": [
+        {
+            "boss_id": "gale_roc_sky_warden",
+            "chapter": 1,
+            "location_id": "ferry_dock",
+            "region_id": "skyreach_village"
+        },
+        {
+            "boss_id": "thornmother",
+            "chapter": 2,
+            "location_id": "heartroot",
+            "region_id": "verdant_forest"
+        },
+        {
+            "boss_id": "nullborn_wyrm",
+            "chapter": 3,
+            "location_id": "avalanche_pass",
+            "region_id": "frostpeak_mountains"
+        },
+        {
+            "boss_id": "smelter_prime",
+            "chapter": 4,
+            "location_id": "the_smelter",
+            "region_id": "flame_gorge"
+        },
+        {
+            "boss_id": "cavern_guardian",
+            "chapter": 4,
+            "location_id": "choir_deep",
+            "region_id": "crystal_cavern"
+        },
+        {
+            "boss_id": "mael_voss_and_sleeper_avatar",
+            "chapter": 5,
+            "location_id": "song_engine",
+            "region_id": "shadow_citadel"
+        }
+    ],
+    "chapter_order": [
+        {
+            "chapter": 1,
+            "region_ids": [
+                "skyreach_village"
+            ],
+            "title": "The Shard That Spoke"
+        },
+        {
+            "chapter": 2,
+            "region_ids": [
+                "verdant_forest"
+            ],
+            "title": "The Forest That Remembers"
+        },
+        {
+            "chapter": 3,
+            "region_ids": [
+                "frostpeak_mountains"
+            ],
+            "title": "The Frozen Choir"
+        },
+        {
+            "chapter": 4,
+            "region_ids": [
+                "flame_gorge",
+                "crystal_cavern"
+            ],
+            "title": "Fire Below, Light Below"
+        },
+        {
+            "chapter": 5,
+            "region_ids": [
+                "ancient_ruins",
+                "shadow_citadel"
+            ],
+            "title": "The Song of the Peak"
+        }
+    ],
+    "connections": [
+        {
+            "bidirectional": true,
+            "from_region_id": "skyreach_village",
+            "id": "skyreach_to_verdant",
+            "route": "Sky-ferry from Ferry Dock to Canopy Town",
+            "to_region_id": "verdant_forest",
+            "unlock_condition": {
+                "chapter": 1,
+                "type": "chapter_complete"
+            }
+        },
+        {
+            "bidirectional": true,
+            "from_region_id": "verdant_forest",
+            "id": "verdant_to_frostpeak",
+            "route": "Root-road and mountain pass to Avalanche Pass",
+            "to_region_id": "frostpeak_mountains",
+            "unlock_condition": {
+                "chapter": 2,
+                "type": "chapter_complete"
+            }
+        },
+        {
+            "bidirectional": true,
+            "from_region_id": "frostpeak_mountains",
+            "id": "frostpeak_to_flame",
+            "route": "Sera's sky-ship, the Second Dawn, Glacierhold to Ashen Market",
+            "to_region_id": "flame_gorge",
+            "unlock_condition": {
+                "chapter": 3,
+                "type": "chapter_complete"
+            }
+        },
+        {
+            "bidirectional": true,
+            "from_region_id": "flame_gorge",
+            "id": "flame_to_crystal",
+            "route": "Descent shaft beneath the Smelter to Mirror Lake",
+            "to_region_id": "crystal_cavern",
+            "unlock_condition": {
+                "quest_id": "ch4_free_the_listeners",
+                "type": "quest_complete"
+            }
+        },
+        {
+            "bidirectional": true,
+            "from_region_id": "crystal_cavern",
+            "id": "crystal_to_ruins",
+            "route": "Under-Peak tunnel from the Choir Deep to the Gate of Tones",
+            "to_region_id": "ancient_ruins",
+            "unlock_condition": {
+                "chapter": 4,
+                "type": "chapter_complete"
+            }
+        },
+        {
+            "bidirectional": false,
+            "from_region_id": "ancient_ruins",
+            "id": "ruins_to_citadel",
+            "route": "The Descent and Citadel breach route to the Listener Cells",
+            "to_region_id": "shadow_citadel",
+            "unlock_condition": {
+                "quest_id": "ch5_fifth_key_shard",
+                "type": "quest_complete"
+            }
+        },
+        {
+            "bidirectional": false,
+            "from_region_id": "skyreach_village",
+            "id": "skyreach_to_ruins_view",
+            "route": "Visible from Windmill Heights from Chapter 1; not traversable until Chapter 5",
+            "to_region_id": "ancient_ruins",
+            "unlock_condition": {
+                "chapter": 4,
+                "type": "chapter_complete"
+            }
+        }
+    ],
+    "exploration_points": [
+        {
+            "id": "explore_windmill_heights",
+            "location_id": "windmill_heights",
+            "region_id": "skyreach_village",
+            "reward_hint": "Lena memory echo; view of the Ancient Ruins"
+        },
+        {
+            "id": "explore_rootless_camp",
+            "location_id": "rootless_camp",
+            "region_id": "verdant_forest",
+            "reward_hint": "Optional alliance quests"
+        },
+        {
+            "id": "explore_frozen_choir",
+            "location_id": "frozen_choir",
+            "region_id": "frostpeak_mountains",
+            "reward_hint": "Veyr lore; Frost shard cache"
+        },
+        {
+            "id": "explore_bridge_of_bells",
+            "location_id": "bridge_of_bells",
+            "region_id": "flame_gorge",
+            "reward_hint": "Ember shard cache"
+        },
+        {
+            "id": "explore_mirror_lake",
+            "location_id": "mirror_lake",
+            "region_id": "crystal_cavern",
+            "reward_hint": "Prism shard cache; Hermit side-story"
+        },
+        {
+            "id": "explore_the_descent",
+            "location_id": "the_descent",
+            "region_id": "ancient_ruins",
+            "reward_hint": "Post-story exploration hook"
+        }
+    ],
+    "main_quest_locations": [
+        {
+            "chapter": 1,
+            "location_id": "fallen_ferry",
+            "quest_id": "ch1_shard_that_spoke",
+            "region_id": "skyreach_village"
+        },
+        {
+            "chapter": 1,
+            "location_id": "listeners_shrine",
+            "quest_id": "ch1_gale_key_shard",
+            "region_id": "skyreach_village"
+        },
+        {
+            "chapter": 2,
+            "location_id": "heartroot",
+            "quest_id": "ch2_heartroot",
+            "region_id": "verdant_forest"
+        },
+        {
+            "chapter": 3,
+            "location_id": "glacierhold",
+            "quest_id": "ch3_frozen_choir",
+            "region_id": "frostpeak_mountains"
+        },
+        {
+            "chapter": 3,
+            "location_id": "veyr_observatory",
+            "quest_id": "ch3_observatory_truth",
+            "region_id": "frostpeak_mountains"
+        },
+        {
+            "chapter": 4,
+            "location_id": "the_smelter",
+            "quest_id": "ch4_free_the_listeners",
+            "region_id": "flame_gorge"
+        },
+        {
+            "chapter": 4,
+            "location_id": "choir_deep",
+            "quest_id": "ch4_choir_deep",
+            "region_id": "crystal_cavern"
+        },
+        {
+            "chapter": 5,
+            "location_id": "lenas_last_camp",
+            "quest_id": "ch5_fifth_key_shard",
+            "region_id": "ancient_ruins"
+        },
+        {
+            "chapter": 5,
+            "location_id": "song_engine",
+            "quest_id": "ch5_the_song",
+            "region_id": "shadow_citadel"
+        }
+    ],
+    "schema_version": 1,
+    "starting_location": {
+        "location_id": "vale_workshop",
+        "region_id": "skyreach_village"
+    },
+    "unlock_summary": "Regions unlock in chapter order: Skyreach (start) -> Verdant (Ch1 done) -> Frostpeak (Ch2 done) -> Flame Gorge (Ch3 done) -> Crystal Cavern (Ch4 Listeners freed) -> Ancient Ruins (Ch4 done) -> Shadow Citadel (fifth Key Shard found). Previously unlocked regions remain revisitable except the one-way Citadel breach.",
+    "world_id": "auralis"
+}
