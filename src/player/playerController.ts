@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { buildArin, type ArinRig } from './character';
-import { ArinAnimator, type PlayerAnimState } from './animation';
+import type { PlayerAnimState } from './animation';
+import { SpriteArin } from './spriteCharacter';
 import type { TouchControls } from './touchControls';
 
 export interface CircleCollider { x: number; z: number; radius: number }
@@ -27,11 +27,11 @@ const PLAYER_RADIUS = 1.15;
  * world-boundary clamp so the player can never leave / fall through.
  */
 export class PlayerController {
-  readonly rig: ArinRig;
+  readonly sprite: SpriteArin;
   readonly position: THREE.Vector3;   // ground position (feet)
   state: PlayerAnimState = 'idle';
   grounded = true;
-  private animator = new ArinAnimator();
+  private animator: SpriteArin;
   private velocity = new THREE.Vector3();       // horizontal
   private verticalVelocity = 0;
   private facing: number;
@@ -42,15 +42,15 @@ export class PlayerController {
 
   constructor(opts: PlayerOptions) {
     this.opts = opts;
-    this.rig = buildArin();
+    this.sprite = new SpriteArin();
+    this.animator = this.sprite;
     this.position = opts.spawn.clone();
     this.position.y = opts.groundHeight(this.position.x, this.position.z);
     this.facing = opts.spawnFacing;
-    this.rig.root.position.copy(this.position);
-    this.rig.root.rotation.y = this.facing;
+    this.sprite.root.position.copy(this.position);
   }
 
-  get object(): THREE.Group { return this.rig.root; }
+  get object(): THREE.Group { return this.sprite.root; }
   get speed(): number { return Math.hypot(this.velocity.x, this.velocity.z); }
   get dead(): boolean { return this.animator.isDead; }
   get casting(): boolean { return this.animator.isCasting; }
@@ -127,10 +127,18 @@ export class PlayerController {
       this.facing += delta * (1 - Math.exp(-11 * dt));
     }
 
-    this.rig.root.position.copy(this.position);
-    this.rig.root.rotation.y = this.facing;
-    this.state = this.animator.update(
-      this.rig, dt, this.speed, this.grounded, this.verticalVelocity, WALK_SPEED, RUN_SPEED);
+    this.sprite.root.position.copy(this.position);
+    this.state = this.sprite.update(dt, {
+      speed: this.speed,
+      grounded: this.grounded,
+      verticalVelocity: this.verticalVelocity,
+      facing: this.facing,
+      cameraPosition: camera.position,
+      position: this.position,
+      groundOffset: Math.max(0, this.position.y - groundY),
+      walkSpeed: WALK_SPEED,
+      runSpeed: RUN_SPEED,
+    });
   }
 
   private resolveColliders(): void {

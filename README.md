@@ -89,3 +89,20 @@ After changing `src/`, run `npm run build` and commit the refreshed `dist/`.
   fall/land. Right arm holds the staff upright while moving. Still an
   articulated placeholder rig, not a sculpted model. No combat damage,
   quests or multiplayer added — cast/death are animation states only.
+
+- **Pixel-sprite Arin pass** (gameplay/story/world preserved): Arin is
+  now a detailed 2D pixel character inside the real 3D Auralis world
+  (Darkrise-style, like the approved mage reference reel) instead of
+  the primitive 3D placeholder rig. Original procedural pixel art is
+  drawn at runtime on a 72x88 canvas (`src/player/spriteCharacter.ts`,
+  NearestFilter, zero downloads): silver messy hair, maroon gold-star
+  cape with jagged hem, earthy tunic, staff with violet Prism (still
+  separate from the five Key Shards). Cylindrical billboard keeps feet
+  planted; facing vs camera picks front (face) / back (star cape) /
+  side (profile, mirrored) sprites. Animated states: idle, walk, run,
+  jump, fall, land, cast (staff raise + thrust + Prism glow) and death
+  (falls onto the cape, REVIVE stands him up), with blob + alpha-tested
+  cast shadow. Movement, collision, joystick/jump/cast/death controls,
+  follow camera, regions, story and environmental animation unchanged.
+  The old rig files (`character.ts`, `animation.ts`) remain in the repo
+  as the fallback/asset-pipeline reference but are no longer rendered.

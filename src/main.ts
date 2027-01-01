@@ -15,8 +15,9 @@ import './style.css';
  * violet Resonite glow, gold accents, crisp pixel-grain textures, dark
  * charcoal-maroon UI. Arin: silver hair, maroon star cape, staff Prism,
  * cast/death animations. Story canon and gameplay unchanged.
- * Animation direction: stylized real-3D models (no flat sprites for world
- * objects), procedural textures, wind-swayed plants, flowing water,
+ * Arin is now a detailed pixel sprite (Darkrise-style billboard in the
+ * 3D world, front/back/side facings like the reference reel); world
+ * objects stay real 3D. Procedural textures, wind-swayed plants, water,
  * floating particles, pulsing Resonite crystals, idle environmental
  * animation and a smooth cinematic camera — tuned for low-end Android.
  * Region names/ids come from Phase 1 data (data/world/regions.json);
@@ -1714,7 +1715,8 @@ function animate(): void {
     document.body.dataset.regionCount = String(Object.keys(REGION_POS).length);
     document.body.dataset.animationReady = 'true';
     document.body.dataset.animationPhase = '2.1';
-    document.body.dataset.visualPhase = 'mage-pixel';
+    document.body.dataset.visualPhase = 'pixel-sprite';
+    document.body.dataset.playerStyle = 'pixel-sprite';
     document.body.dataset.keyShardCount = String(keyShards.length);
     document.body.dataset.particleCount = String(PARTICLE_COUNT);
     document.body.dataset.playerReady = 'true';
