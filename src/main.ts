@@ -4,7 +4,7 @@ import regionsData from '../data/world/regions.json';
 import './style.css';
 
 /**
- * Peak Adventure — Phase 2: Auralis 3D world foundation.
+ * Peak Adventure — Phase 2 + 2.1: Auralis 3D world & animation polish.
  * Animation direction: stylized real-3D models (no flat sprites for world
  * objects), procedural textures, wind-swayed plants, flowing water,
  * floating particles, pulsing Resonite crystals, idle environmental
@@ -65,7 +65,10 @@ controls.zoomSpeed = 0.8;
 controls.autoRotateSpeed = -0.35; // gentle idle drift, cancelled on touch
 controls.minDistance = 35;
 controls.maxDistance = 950;
+controls.minPolarAngle = 0.12;
 controls.maxPolarAngle = Math.PI * 0.495;
+controls.panSpeed = 0.7;
+controls.screenSpacePanning = false;
 controls.update();
 
 // ---------- lights ----------
@@ -240,12 +243,17 @@ MAT.lava.map = lavaTex; MAT.lava.emissiveMap = lavaTex;
 Object.values(MAT).forEach((m) => { m.needsUpdate = true; });
 
 // ---------- wind sway (GPU vertex shader — no per-frame CPU cost) ----------
-const windShaders: Array<{ uniforms: { uTime: { value: number } } }> = [];
-function addWind(material: THREE.MeshStandardMaterial, strength: number): void {
+const windShaders: Array<{ uniforms: { uTime: { value: number }; uWind: { value: number } } }> = [];
+// Phase 2.1: one global gusting wind drives every plant, flag and the
+// windmill. uWind is updated once per frame; per-material speed makes
+// large trees sway slower than grass. Phase comes from world position,
+// so neighbours move together but never in perfect sync.
+function addWind(material: THREE.MeshStandardMaterial, strength: number, speed = 1): void {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = { value: 0 };
-    windShaders.push(shader as unknown as { uniforms: { uTime: { value: number } } });
-    shader.vertexShader = 'uniform float uTime;\n' + shader.vertexShader.replace(
+    shader.uniforms.uWind = { value: 1 };
+    windShaders.push(shader as unknown as { uniforms: { uTime: { value: number }; uWind: { value: number } } });
+    shader.vertexShader = 'uniform float uTime;\nuniform float uWind;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
        #ifdef USE_INSTANCING
@@ -253,16 +261,16 @@ function addWind(material: THREE.MeshStandardMaterial, strength: number): void {
        #else
          vec2 windOrigin = vec2(0.0);
        #endif
-       float windPhase = uTime * 1.7 + windOrigin.x * 0.11 + windOrigin.y * 0.13;
-       float windAmt = ${strength.toFixed(3)} * smoothstep(-2.0, 9.0, position.y);
+       float windPhase = uTime * ${(1.7 * speed).toFixed(3)} + windOrigin.x * 0.11 + windOrigin.y * 0.13;
+       float windAmt = ${strength.toFixed(3)} * uWind * smoothstep(-2.0, 9.0, position.y);
        transformed.x += (sin(windPhase) + 0.5 * sin(windPhase * 2.3)) * windAmt;
        transformed.z += cos(windPhase * 0.8) * windAmt * 0.6;`);
   };
-  material.customProgramCacheKey = () => `wind-${strength}`;
+  material.customProgramCacheKey = () => `wind-${strength}-${speed}`;
 }
-addWind(MAT.leaf, 0.55);
-addWind(MAT.leafLight, 0.7);
-addWind(MAT.pine, 0.3);
+addWind(MAT.leaf, 0.55, 0.75);      // big canopies: slow, heavy sway
+addWind(MAT.leafLight, 0.7, 0.95);
+addWind(MAT.pine, 0.3, 0.6);
 
 // ---------- idle-animation registries ----------
 interface Bobbing { obj: THREE.Object3D; baseY: number; phase: number; amp: number; spin: number }
@@ -335,7 +343,9 @@ const clouds = new THREE.Group();
       cloud.add(m);
     }
     const a = rand() * Math.PI * 2, d = rr(180, 620);
-    cloud.position.set(Math.cos(a) * d, rr(215, 300), Math.sin(a) * d);
+    const layerY = i % 2 === 0 ? rr(215, 250) : rr(265, 315); // two cloud layers
+    cloud.position.set(Math.cos(a) * d, layerY, Math.sin(a) * d);
+    cloud.userData.speed = layerY > 260 ? rr(3.6, 5) : rr(1.6, 2.6); // high layer faster
     clouds.add(cloud);
   }
   scene.add(clouds);
@@ -571,7 +581,7 @@ function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: T
 // ---------- animated plants: grass tufts, flowers, river reeds ----------
 {
   const grassMat = mat(0x4da34e, { flatShading: true });
-  addWind(grassMat, 1.1);
+  addWind(grassMat, 1.1, 1.45);
   const blade = new THREE.ConeGeometry(0.6, 3.4, 5);
   blade.translate(0, 1.7, 0);
   const grassSpots = scatter(LOW_END ? 1300 : 2400, (x, z) => {
@@ -592,7 +602,7 @@ function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: T
       && Math.hypot(x - REGION_POS.flame_gorge.x, z - REGION_POS.flame_gorge.y) > 95;
   });
   const flowerMat = mat(0xffffff, { flatShading: true, emissive: 0x222222 });
-  addWind(flowerMat, 0.9);
+  addWind(flowerMat, 0.9, 1.2);
   const flowers = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.85, 0), flowerMat, flowerSpots.length);
   const flowerColors = [0xff7eb6, 0xffd23f, 0xb98cff, 0xff8a5c, 0xffffff].map((c) => new THREE.Color(c));
   flowerSpots.forEach((p, i) => {
@@ -608,7 +618,7 @@ function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: T
   scene.add(flowers);
   // reeds hugging the river banks
   const reedMat = mat(0x2f8f6e, { flatShading: true });
-  addWind(reedMat, 1.3);
+  addWind(reedMat, 1.3, 1.1);
   const reedSpots: THREE.Vector2[] = [];
   for (let i = 0; i < (LOW_END ? 160 : 300); i++) {
     const seg = Math.floor(rand() * (riverPts.length - 1));
@@ -623,6 +633,30 @@ function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: T
     dummy.position.set(p.x, terrainHeight(p.x, p.y) + 1.2, p.y);
     dummy.scale.set(1, rr(0.7, 1.4), 1);
     dummy.rotation.set(rr(-0.1, 0.1), rand() * Math.PI, rr(-0.1, 0.1));
+  });
+  // flower stems bend with the same wind as the heads above them
+  const stemMat = mat(0x2e7d3f, { flatShading: true });
+  addWind(stemMat, 0.85, 1.2);
+  const stem = new THREE.CylinderGeometry(0.09, 0.16, 3, 5);
+  stem.translate(0, 1.5, 0);
+  instanced(stem, stemMat, flowerSpots, (p) => {
+    dummy.position.set(p.x, terrainHeight(p.x, p.y) - 0.1, p.y);
+    dummy.scale.set(1, rr(0.7, 1.1), 1);
+    dummy.rotation.set(0, 0, 0);
+  });
+  // bushes: rounded leafy blobs with subtle leaf movement
+  const bushMat = mat(0x35794a, { flatShading: true, map: leafTex });
+  addWind(bushMat, 0.4, 0.9);
+  const bushSpots = scatter(LOW_END ? 180 : 320, (x, z) => {
+    const h = terrainHeight(x, z);
+    return h > 1 && h < 66 && riverDist(x, z) > 14
+      && Math.hypot(x - REGION_POS.flame_gorge.x, z - REGION_POS.flame_gorge.y) > 92
+      && Math.hypot(x - REGION_POS.shadow_citadel.x, z - REGION_POS.shadow_citadel.y) > 76;
+  });
+  instanced(new THREE.IcosahedronGeometry(2.6, 1), bushMat, bushSpots, (p) => {
+    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 1.7, p.y);
+    dummy.scale.set(rr(0.8, 1.9), rr(0.65, 1.2), rr(0.8, 1.9));
+    dummy.rotation.set(0, rand() * Math.PI, 0);
   });
 }
 
@@ -892,6 +926,265 @@ addFlag(REGION_POS.ancient_ruins.x + 30, REGION_POS.ancient_ruins.y + 30, 0xd9a4
 addFlag(REGION_POS.shadow_citadel.x, REGION_POS.shadow_citadel.y + 34, 0x6d3fd4, 20);
 addFlag(REGION_POS.verdant_forest.x + 14, REGION_POS.verdant_forest.y - 18, 0x2e7d3f, 17);
 
+
+// ---------- Phase 2.1 animation systems ----------
+// Central registry: every new system registers one delta-time update.
+// Entries may declare a centre + radius; updates are skipped while both
+// camera and orbit target are far away (visibility-based culling), and
+// nothing allocates per frame.
+interface Animator {
+  update: (dt: number, t: number, wind: number) => void;
+  center?: THREE.Vector2;
+  radius?: number;
+}
+const animators: Animator[] = [];
+const moteTexture = (particles.material as THREE.PointsMaterial).map ?? undefined;
+
+// Region particle fields: snow, embers, dark motes, pollen, sparkles.
+function regionParticles(center: THREE.Vector2, count: number, color: number,
+  opts: { rise?: number; fall?: number; spread?: number; height?: number; size?: number; opacity?: number; additive?: boolean } = {}): void {
+  const spread = opts.spread ?? 85, height = opts.height ?? 64;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  const ground = new Float32Array(count);
+  const phase = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const x = center.x + rr(-spread, spread), z = center.y + rr(-spread, spread);
+    ground[i] = terrainHeight(x, z);
+    pos[i * 3] = x; pos[i * 3 + 1] = ground[i] + rand() * height; pos[i * 3 + 2] = z;
+    phase[i] = rand() * Math.PI * 2;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const points = new THREE.Points(geo, new THREE.PointsMaterial({
+    size: opts.size ?? 2.6, map: moteTexture, color, transparent: true,
+    opacity: opts.opacity ?? 0.8, depthWrite: false, sizeAttenuation: true,
+    blending: opts.additive === false ? THREE.NormalBlending : THREE.AdditiveBlending,
+  }));
+  points.frustumCulled = false;
+  scene.add(points);
+  const vel = (opts.rise ?? 0) - (opts.fall ?? 0);
+  animators.push({
+    center, radius: 620,
+    update: (dt, t, wind) => {
+      const attr = geo.attributes.position;
+      for (let i = 0; i < count; i++) {
+        let y = attr.getY(i) + vel * dt * (0.7 + 0.3 * Math.sin(phase[i]));
+        if (y > ground[i] + height) y = ground[i] + 2;
+        if (y < ground[i] + 1) y = ground[i] + height;
+        attr.setY(i, y);
+        attr.setX(i, attr.getX(i) + Math.sin(t * 0.9 + phase[i]) * dt * (1.4 + wind * 2.2));
+      }
+      attr.needsUpdate = true;
+      (points.material as THREE.PointsMaterial).opacity =
+        (opts.opacity ?? 0.8) * (0.82 + 0.18 * Math.sin(t * 2.1 + center.x));
+    },
+  });
+}
+const half = (n: number) => (LOW_END ? Math.floor(n / 2) : n);
+regionParticles(REGION_POS.frostpeak_mountains, half(520), 0xffffff, { fall: 7, size: 2.2, opacity: 0.9, additive: false, height: 85 });
+regionParticles(REGION_POS.flame_gorge, half(340), 0xff8a3c, { rise: 9, size: 2.8, opacity: 0.9, spread: 62 });
+regionParticles(REGION_POS.shadow_citadel, half(300), 0x8a6bff, { rise: 2.2, size: 3.2, opacity: 0.55, height: 80 });
+regionParticles(REGION_POS.verdant_forest, half(360), 0xcff7a8, { rise: 2.6, size: 2.3, opacity: 0.7 });
+regionParticles(REGION_POS.crystal_cavern, half(380), 0x9fe8ff, { rise: 3.4, size: 2.7, opacity: 0.85 });
+regionParticles(REGION_POS.ancient_ruins, half(260), 0xffd98a, { rise: 3, size: 2.5, opacity: 0.75 });
+regionParticles(REGION_POS.skyreach_village, half(220), 0xffc7dd, { fall: 2.4, size: 2.2, opacity: 0.65, additive: false });
+
+// The five Key Shards — hero crystals, larger and gold-ringed so they read
+// as story-important. Arin's Prism is separate (below) and NOT a Key Shard.
+interface Shard { group: THREE.Group; baseY: number; phase: number; speed: number; ring: THREE.Mesh }
+const keyShards: Shard[] = [];
+function keyShard(x: number, z: number, color: number, emissive: number, lift = 16): void {
+  const group = new THREE.Group();
+  const baseY = terrainHeight(x, z) + lift;
+  group.position.set(x, baseY, z);
+  const shardMat = mat(color, { emissive, emissiveIntensity: 1.5, roughness: 0.15, flatShading: true });
+  pulseMats.add(shardMat);
+  const body = new THREE.Mesh(new THREE.OctahedronGeometry(4.6, 0), shardMat);
+  body.scale.set(0.72, 2.5, 0.72); body.castShadow = true; group.add(body);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(8.6, 0.55, 8, 40), MAT.gold);
+  ring.rotation.x = Math.PI / 2.35; group.add(ring);
+  scene.add(group);
+  keyShards.push({ group, baseY, phase: rand() * Math.PI * 2, speed: rr(0.5, 0.85), ring });
+}
+keyShard(REGION_POS.skyreach_village.x + 34, REGION_POS.skyreach_village.y - 40, 0x9fe8ff, 0x1b9ec4);   // Gale, Ch.1
+keyShard(REGION_POS.verdant_forest.x - 20, REGION_POS.verdant_forest.y + 26, 0x7dff9a, 0x1f9e4d);     // Verdant, Ch.2
+keyShard(REGION_POS.frostpeak_mountains.x + 34, REGION_POS.frostpeak_mountains.y + 18, 0xaee9ff, 0x3d9fd6); // Frost, Ch.3
+keyShard(REGION_POS.flame_gorge.x - 38, REGION_POS.flame_gorge.y - 20, 0xffa04d, 0xd65400);           // Ember, Ch.4
+keyShard(REGION_POS.ancient_ruins.x + 24, REGION_POS.ancient_ruins.y - 24, 0x8a6bff, 0x4a2ca0);        // Umbral, Ch.5
+// Arin's Prism — personal shard above the Vale Workshop, hue-cycling,
+// deliberately smaller and ringless so it never reads as a sixth Key Shard.
+const prismMat = mat(0xffffff, { emissive: 0xff9ad5, emissiveIntensity: 1.4, roughness: 0.1, flatShading: true });
+const prism = new THREE.Mesh(new THREE.OctahedronGeometry(2.1, 0), prismMat);
+prism.scale.set(0.7, 2.3, 0.7);
+prism.name = 'arins-prism-shard';
+const prismBaseY = terrainHeight(REGION_POS.skyreach_village.x - 14, REGION_POS.skyreach_village.y + 6) + 24;
+prism.position.set(REGION_POS.skyreach_village.x - 14, prismBaseY, REGION_POS.skyreach_village.y + 6);
+scene.add(prism);
+animators.push({
+  center: REGION_POS.skyreach_village, radius: 620,
+  update: (dt, t) => {
+    prism.position.y = prismBaseY + Math.sin(t * 1.7) * 1.1;
+    prism.rotation.y += dt * 1.15;
+    prismMat.emissive.setHSL((t * 0.06) % 1, 0.75, 0.62);
+    prismMat.color.setHSL((t * 0.06 + 0.5) % 1, 0.55, 0.85);
+  },
+});
+animators.push({
+  update: (dt, t) => {
+    for (const s of keyShards) {
+      s.group.position.y = s.baseY + Math.sin(t * 1.05 + s.phase) * 1.7;
+      s.group.rotation.y += dt * s.speed;
+      s.ring.rotation.z += dt * s.speed * 0.7;
+    }
+  },
+});
+
+// Peak energy: pulses rising along the spire + particles orbiting it.
+{
+  const pulseMat = new THREE.MeshBasicMaterial({ color: 0x9fefff, transparent: true, opacity: 0.5, depthWrite: false });
+  const pulses: THREE.Mesh[] = [];
+  for (let i = 0; i < 3; i++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(16, 0.7, 8, 44), pulseMat.clone());
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 268 + i * 26;
+    scene.add(ring); pulses.push(ring);
+  }
+  const orbitGeo = new THREE.BufferGeometry();
+  const orbitPos = new Float32Array(half(240) * 3);
+  for (let i = 0; i < orbitPos.length / 3; i++) {
+    const a = rand() * Math.PI * 2, r = rr(24, 62);
+    orbitPos[i * 3] = Math.cos(a) * r;
+    orbitPos[i * 3 + 1] = rr(245, 345);
+    orbitPos[i * 3 + 2] = Math.sin(a) * r;
+  }
+  orbitGeo.setAttribute('position', new THREE.BufferAttribute(orbitPos, 3));
+  const orbit = new THREE.Points(orbitGeo, new THREE.PointsMaterial({
+    size: 3, map: moteTexture, color: 0x9fefff, transparent: true, opacity: 0.85,
+    depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+  }));
+  orbit.frustumCulled = false;
+  scene.add(orbit);
+  animators.push({
+    update: (dt, t) => {
+      pulses.forEach((ring, i) => {
+        const k = ((t * 0.14 + i / 3) % 1);
+        ring.position.y = 262 + k * 78;
+        const sc = 1 - k * 0.55;
+        ring.scale.set(sc, sc, 1);
+        (ring.material as THREE.MeshBasicMaterial).opacity = 0.55 * (1 - k);
+      });
+      orbit.rotation.y += dt * 0.16;
+      orbit.position.y = Math.sin(t * 0.7) * 3;
+    },
+  });
+}
+
+// Waterfall mist + lake ripple rings.
+{
+  const mistCount = half(90);
+  const mistGeo = new THREE.BufferGeometry();
+  const mistPos = new Float32Array(mistCount * 3);
+  const mistBase = new THREE.Vector3(-222, terrainHeight(-222, -38) + 2, -38);
+  for (let i = 0; i < mistCount; i++) {
+    mistPos[i * 3] = mistBase.x + rr(-8, 8);
+    mistPos[i * 3 + 1] = mistBase.y + rand() * 13;
+    mistPos[i * 3 + 2] = mistBase.z + rr(-8, 8);
+  }
+  mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPos, 3));
+  const mist = new THREE.Points(mistGeo, new THREE.PointsMaterial({
+    size: 7, map: moteTexture, color: 0xeaf7ff, transparent: true, opacity: 0.32,
+    depthWrite: false, sizeAttenuation: true,
+  }));
+  mist.frustumCulled = false;
+  scene.add(mist);
+  const ripples: THREE.Mesh[] = [];
+  const lakeY = terrainHeight(95, 345) + 2.7;
+  for (let i = 0; i < 4; i++) {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 36),
+      new THREE.MeshBasicMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(95 + rr(-30, 30), lakeY, 345 + rr(-30, 30));
+    scene.add(ring); ripples.push(ring);
+  }
+  animators.push({
+    center: new THREE.Vector2(95, 345), radius: 700,
+    update: (dt, t) => {
+      const attr = mistGeo.attributes.position;
+      for (let i = 0; i < mistCount; i++) {
+        let y = attr.getY(i) + dt * 2.6;
+        if (y > mistBase.y + 15) y = mistBase.y;
+        attr.setY(i, y);
+      }
+      attr.needsUpdate = true;
+      ripples.forEach((ring, i) => {
+        const k = ((t * 0.16 + i / ripples.length) % 1);
+        const sc = 3 + k * 17;
+        ring.scale.set(sc, sc, 1);
+        (ring.material as THREE.MeshBasicMaterial).opacity = 0.42 * (1 - k);
+      });
+    },
+  });
+}
+
+// Ancient rune rings over the Ruins pyramid + village chimney smoke.
+{
+  const r = REGION_POS.ancient_ruins;
+  const runeMat = mat(0xffd98a, { emissive: 0xc78f1e, emissiveIntensity: 1.2, flatShading: true });
+  pulseMats.add(runeMat);
+  const runes: THREE.Mesh[] = [];
+  for (let i = 0; i < 2; i++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(19 - i * 6, 0.5, 8, 48), runeMat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(r.x, terrainHeight(r.x, r.y) + 34 + i * 7, r.y);
+    scene.add(ring); runes.push(ring);
+  }
+  animators.push({
+    center: r, radius: 700,
+    update: (dt, t) => {
+      runes.forEach((ring, i) => {
+        ring.rotation.z += dt * (i ? -0.22 : 0.16);
+        ring.position.y = terrainHeight(r.x, r.y) + 34 + i * 7 + Math.sin(t * 0.9 + i * 2) * 1.4;
+      });
+    },
+  });
+  const smokeCount = half(70);
+  const smokeGeo = new THREE.BufferGeometry();
+  const smokePos = new Float32Array(smokeCount * 3);
+  const chimneys = [
+    new THREE.Vector2(REGION_POS.skyreach_village.x - 8, REGION_POS.skyreach_village.y + 2),
+    new THREE.Vector2(REGION_POS.skyreach_village.x + 22, REGION_POS.skyreach_village.y + 18),
+    new THREE.Vector2(REGION_POS.skyreach_village.x - 30, REGION_POS.skyreach_village.y - 14),
+  ];
+  for (let i = 0; i < smokeCount; i++) {
+    const c = chimneys[i % chimneys.length];
+    smokePos[i * 3] = c.x + rr(-1.5, 1.5);
+    smokePos[i * 3 + 1] = terrainHeight(c.x, c.y) + 14 + rand() * 17;
+    smokePos[i * 3 + 2] = c.y + rr(-1.5, 1.5);
+  }
+  smokeGeo.setAttribute('position', new THREE.BufferAttribute(smokePos, 3));
+  const smoke = new THREE.Points(smokeGeo, new THREE.PointsMaterial({
+    size: 5.5, map: moteTexture, color: 0xf2f2f2, transparent: true, opacity: 0.3,
+    depthWrite: false, sizeAttenuation: true,
+  }));
+  smoke.frustumCulled = false;
+  scene.add(smoke);
+  animators.push({
+    center: REGION_POS.skyreach_village, radius: 700,
+    update: (dt, t, wind) => {
+      const attr = smokeGeo.attributes.position;
+      for (let i = 0; i < smokeCount; i++) {
+        const c = chimneys[i % chimneys.length];
+        let y = attr.getY(i) + dt * 3.1;
+        if (y > terrainHeight(c.x, c.y) + 33) { y = terrainHeight(c.x, c.y) + 14; attr.setX(i, c.x); }
+        attr.setY(i, y);
+        attr.setX(i, attr.getX(i) + dt * wind * 2.4); // smoke drifts with the wind
+        void t;
+      }
+      attr.needsUpdate = true;
+    },
+  });
+}
+
 // ---------- region navigation (camera fly-to) ----------
 interface Flight { t: number; duration: number; fromT: THREE.Vector3; toT: THREE.Vector3; fromC: THREE.Vector3; toC: THREE.Vector3 }
 let flight: Flight | null = null;
@@ -995,8 +1288,20 @@ function animate(): void {
   } else if (!flight && performance.now() - lastInteract > 9000) {
     controls.autoRotate = true;
   }
-  // wind shader time
-  for (const sh of windShaders) sh.uniforms.uTime.value = t;
+  // global gusting wind: slow swells + small ripples, shared by plants,
+  // flags, smoke, clouds and the windmill so the world breathes together
+  const wind = THREE.MathUtils.clamp(
+    0.85 + 0.38 * Math.sin(t * 0.35) + 0.22 * Math.sin(t * 0.9 + 1.7) + 0.1 * Math.sin(t * 2.3), 0.35, 1.45);
+  for (const sh of windShaders) { sh.uniforms.uTime.value = t; sh.uniforms.uWind.value = wind; }
+  // Phase 2.1 systems (visibility-culled by distance to camera/target)
+  for (const a of animators) {
+    if (a.center && a.radius) {
+      const dCam = Math.hypot(camera.position.x - a.center.x, camera.position.z - a.center.y);
+      const dTgt = Math.hypot(controls.target.x - a.center.x, controls.target.z - a.center.y);
+      if (dCam > a.radius && dTgt > a.radius * 0.75) continue;
+    }
+    a.update(dt, t, wind);
+  }
   // flowing water + lava creep
   waterTex.offset.y -= dt * 0.22;
   waterTex.offset.x = Math.sin(t * 0.18) * 0.03;
@@ -1049,16 +1354,16 @@ function animate(): void {
     const pos = flag.mesh.geometry.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const bx = flag.base[i * 3];
-      pos.setZ(i, Math.sin(bx * 0.85 - t * 6 + flag.phase) * 0.34 * (bx / 7.5));
+      pos.setZ(i, Math.sin(bx * 0.85 - t * (4 + wind * 3.5) + flag.phase) * 0.34 * (0.55 + wind * 0.55) * (bx / 7.5));
     }
     pos.needsUpdate = true;
     flag.mesh.rotation.y = Math.sin(t * 0.5 + flag.phase) * 0.35;
   }
-  windmillBlades.rotation.z += dt * 0.9;
+  windmillBlades.rotation.z += dt * (0.45 + wind * 0.75); // wind-driven
   peakRings.forEach((ring, i) => { ring.rotation.z += dt * (0.12 + i * 0.05) * (i % 2 ? -1 : 1); });
   peakGlow.intensity = 90000 + Math.sin(t * 1.6) * 16000;
-  clouds.children.forEach((cloud, i) => {
-    cloud.position.x += dt * (2.2 + (i % 5) * 0.5);
+  clouds.children.forEach((cloud) => {
+    cloud.position.x += dt * (cloud.userData.speed as number) * (0.7 + wind * 0.5);
     if (cloud.position.x > 720) cloud.position.x = -720;
   });
   waterMeshes.forEach((w, i) => {
@@ -1066,7 +1371,13 @@ function animate(): void {
     if (w.name === 'lava-floor') m.emissiveIntensity = 1.55 + Math.sin(t * 2.2) * 0.35;
     else m.opacity = 0.78 + Math.sin(t * 1.4 + i) * 0.06;
   });
+  // keep the orbit target inside the world and the camera above terrain
+  const tgtR = Math.hypot(controls.target.x, controls.target.z);
+  if (tgtR > 520) { controls.target.x *= 520 / tgtR; controls.target.z *= 520 / tgtR; }
+  controls.target.y = THREE.MathUtils.clamp(controls.target.y, 4, 270);
   controls.update();
+  const minCamY = terrainHeight(camera.position.x, camera.position.z) + 7;
+  if (camera.position.y < minCamY) camera.position.y = minCamY;
   renderer.render(scene, camera);
   // adaptive quality: step pixel ratio down if a low-end phone struggles
   fpsWindow += dt; fpsCount++;
@@ -1074,6 +1385,8 @@ function animate(): void {
     const fps = fpsCount / fpsWindow;
     const current = renderer.getPixelRatio();
     if (fps < 28 && current > 1) renderer.setPixelRatio(Math.max(1, current - 0.25));
+    else if (fps < 22 && sun.castShadow) sun.castShadow = false;      // shed shadows next
+    else if (fps < 18 && particles.visible) particles.visible = false; // then motes
     fpsWindow = 0; fpsCount = 0;
   }
   if (++frames === 3) {
@@ -1081,6 +1394,8 @@ function animate(): void {
     document.body.dataset.worldReady = 'true';
     document.body.dataset.regionCount = String(Object.keys(REGION_POS).length);
     document.body.dataset.animationReady = 'true';
+    document.body.dataset.animationPhase = '2.1';
+    document.body.dataset.keyShardCount = String(keyShards.length);
     document.body.dataset.particleCount = String(PARTICLE_COUNT);
     console.info('[Peak Adventure] Auralis rendered: 7 regions + the Peak.');
   }

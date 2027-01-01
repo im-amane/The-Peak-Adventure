@@ -9,6 +9,17 @@ Sci-fi anime adventure game for Telegram Mini App.
 - **Phase 2** — Auralis 3D world foundation: real Three.js 3D environment with
   the Peak at the centre and all seven regions placed around it, free orbit
   camera with zoom, and region fly-to navigation. No gameplay systems yet.
+- **Phase 2.1 — animation polish** (incremental, world/story unchanged):
+  global gusting wind driving trees/grass/flowers/stems/bushes/reeds,
+  flags, chimney smoke, clouds and the windmill; region particle fields
+  (Frostpeak snow, Flame Gorge embers, Shadow Citadel dark motes, Verdant
+  pollen, Crystal Cavern sparkles, Ancient Ruins energy + rune rings,
+  Skyreach petals/smoke); the five gold-ringed Key Shards as hero crystals
+  with Arin's Prism kept separate and hue-cycling; Peak energy pulses and
+  orbiting particles; waterfall mist and lake ripples; camera terrain
+  collision and target limits; centralized delta-time animator registry
+  with distance-based culling and adaptive quality step-down
+  (pixel ratio → shadows → motes) for low-end Android.
 - **Animation direction** — stylized real-3D models (no flat sprites for world
   objects) with procedural canvas textures, GPU wind-swayed trees/grass/
   flowers/reeds, flowing river/lake/waterfall, floating Resonite motes,
