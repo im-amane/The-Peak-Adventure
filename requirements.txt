@@ -1,1 +1,1 @@
-python-telegram-bot>=21.0,<22.0
+# No external packages needed; main.py uses only the Python standard library.
