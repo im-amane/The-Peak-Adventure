@@ -198,64 +198,133 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .tap-neon-ring.burst {
       animation: tapNeonBurst 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+    .portrait-mode #start-main-row {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: auto;
+      margin-bottom: 8px;
+    }
+    .portrait-mode #start-left-card,
+    .portrait-mode #start-right-card {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    .portrait-mode #start-story-beat {
+      display: none !important;
+    }
+    .portrait-mode #quest-tracker {
+      width: 175px;
+      font-size: 11px;
+    }
+    .portrait-mode #portrait-rotate-hint {
+      top: 110px;
+    }
+    .portrait-mode #discovery-toast {
+      top: 148px;
+      max-width: calc(100% - 24px);
+    }
+    .portrait-mode #hud-layer > div:first-child {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .portrait-mode #hud-layer > div:first-child > div:nth-child(2) {
+      order: 3;
+      width: 100%;
+    }
+    .portrait-mode #elder-dialogue {
+      bottom: 164px;
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+    .portrait-mode #tutorial-hint {
+      bottom: 154px;
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+    .portrait-mode #joystick-zone {
+      width: 118px !important;
+      height: 118px !important;
+    }
+    .portrait-mode #joystick-knob {
+      width: 46px !important;
+      height: 46px !important;
+    }
+    .portrait-mode #action-cluster {
+      gap: 8px !important;
+    }
+    .portrait-mode #action-cluster .act-btn-sm {
+      width: 58px !important;
+      height: 58px !important;
+    }
+    .portrait-mode #btn-attack {
+      width: 72px !important;
+      height: 72px !important;
+    }
   </style>
 </head>
 <body class="bg-dark-surface-container-lowest text-dark-on-surface font-body antialiased min-h-[1024px] w-screen overflow-hidden m-0 p-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-  <!-- Main Locked 16:9 Game Stage (Auto-scales to fit any phone/desktop screen without clipping) -->
+  <!-- Main 16:9 Game Stage (Upright full-bleed on desktop & phone; never rotated sideways) -->
   <div id="game-shell" class="game-frame-16-9 bg-dark-surface-container-lowest border border-dark-outline-variant overflow-hidden select-none touch-none">
+
+    <!-- Friendly Portrait Rotate Prompt (Non-blocking, dismissible) -->
+    <div id="portrait-rotate-hint" hidden class="absolute top-2 left-1/2 -translate-x-1/2 z-[75] pointer-events-auto flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-dark-surface-container-lowest/95 border border-dark-primary/70 shadow-xl">
+      <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">screen_rotation</span>
+      <span class="font-label text-[12px] text-dark-on-surface whitespace-nowrap">Rotate for best 16:9 view</span>
+      <button id="btn-dismiss-rotate" type="button" aria-label="Dismiss rotate hint" class="w-5 h-5 rounded-full bg-dark-surface-container-high text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center text-[12px] leading-none">×</button>
+    </div>
 
     <!-- Live 3D Three.js Open-World & Combat Canvas -->
     <canvas id="world-canvas" class="absolute inset-0 w-full h-full block touch-none"></canvas>
     <div id="floating-text-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
 
-    <!-- HUD OVERLAY (Classic RPG Framing, Zero Overlap, World & Hero Prominent) -->
-    <div id="hud-layer" hidden class="absolute inset-0 pointer-events-none flex flex-col justify-between p-2.5">
+    <!-- HUD OVERLAY (Clean, Minimal, High-Contrast Cartoon RPG HUD — Zero Overlap) -->
+    <div id="hud-layer" hidden class="absolute inset-0 pointer-events-none flex flex-col justify-between p-3">
 
-      <!-- TOP HUD ROW: Left (Minimap + Vitals) | Center (Objective + Boss Bar) | Right (Clean 2-Tier RPG Toolbar) -->
+      <!-- TOP HUD ROW: Left (Minimap + Vitals) | Center (Waypoint + Boss Bar) | Right (Compact Toolbar + Collapsible Extras) -->
       <div class="flex items-start justify-between gap-3">
-        <!-- Top-Left: Compact RPG Minimap + Slim Vitals -->
-        <div class="flex items-start gap-2 pointer-events-auto shrink-0">
-          <div id="minimap-wrap" role="button" tabindex="0" aria-label="Open Interactive World Map (LV 3)" class="relative w-20 h-16 rounded-md bg-dark-surface-container-lowest/95 border border-dark-tertiary/80 hover:border-dark-primary shadow-lg overflow-hidden shrink-0 cursor-pointer">
+        <!-- Top-Left: Crisp Minimap + Readable Vitals -->
+        <div class="flex items-start gap-2.5 pointer-events-auto shrink-0">
+          <div id="minimap-wrap" role="button" tabindex="0" aria-label="Open Interactive World Map (LV 3)" class="relative w-20 h-16 rounded-xl bg-dark-surface-container-lowest/95 border-2 border-dark-primary/70 hover:border-dark-primary shadow-xl overflow-hidden shrink-0 cursor-pointer">
             <canvas id="minimap-canvas" width="96" height="80" class="w-full h-full block"></canvas>
-            <div class="pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2 border-dark-primary"></div>
-            <div class="pointer-events-none absolute bottom-0 right-0 w-2.5 h-2.5 border-b-2 border-r-2 border-dark-primary"></div>
-            <span class="pointer-events-none absolute bottom-0.5 left-1 px-1 rounded-sm bg-dark-surface-container-lowest/90 font-mono text-[8px] text-dark-primary tracking-wider">MAP</span>
+            <span class="pointer-events-none absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-dark-surface-container-lowest/90 font-mono font-bold text-[9px] text-dark-primary tracking-wider">MAP</span>
           </div>
-          <div class="glitch-panel flex flex-col gap-1 bg-dark-surface-container-lowest/92 border border-dark-primary/50 rounded-md px-2.5 py-1.5 shadow-lg">
+          <div class="flex flex-col gap-1.5 bg-dark-surface-container-lowest/92 border border-dark-primary/55 rounded-xl px-3 py-2 shadow-xl">
             <div class="flex items-center justify-between gap-2">
-              <span id="hud-level-badge" class="px-2 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono font-bold text-[11px] tracking-wider tabular-nums">LV 01</span>
-              <span id="hud-coins-badge" class="px-1.5 py-0.5 rounded-sm bg-dark-surface-container border border-dark-tertiary/50 text-dark-tertiary font-mono font-bold text-[11px] tabular-nums flex items-center gap-0.5">
-                <span class="material-symbols-outlined text-[12px]" aria-hidden="true">monetization_on</span>
+              <span id="hud-level-badge" class="px-2 py-0.5 rounded-md bg-dark-primary text-dark-on-primary font-mono font-bold text-[12px] tracking-wider tabular-nums">LV 01</span>
+              <span id="hud-coins-badge" class="px-2 py-0.5 rounded-md bg-dark-surface-container border border-dark-tertiary/55 text-dark-tertiary font-mono font-bold text-[12px] tabular-nums flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">monetization_on</span>
                 <span id="hud-coins-count">100</span>
               </span>
-              <span id="combo-pill" hidden class="px-1.5 py-0.5 rounded-sm bg-dark-tertiary-container text-dark-on-tertiary-container font-mono font-bold text-[10px] tabular-nums">2x</span>
+              <span id="combo-pill" hidden class="px-1.5 py-0.5 rounded-md bg-dark-tertiary-container text-dark-on-tertiary-container font-mono font-bold text-[11px] tabular-nums">2x</span>
             </div>
-            <div class="flex items-center gap-1.5">
-              <div class="w-28 h-2.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant overflow-hidden">
+            <div class="flex items-center gap-2">
+              <div class="w-32 h-3 rounded-full bg-dark-surface-container border border-dark-outline-variant overflow-hidden">
                 <div id="hud-hp-bar" class="h-full w-full bg-dark-secondary-container transition-all duration-state-change"></div>
               </div>
-              <span id="hud-hp-text" class="font-mono text-[10px] text-dark-secondary tabular-nums">100/100</span>
+              <span id="hud-hp-text" class="font-mono font-semibold text-[11px] text-dark-secondary tabular-nums">100/100</span>
             </div>
-            <div class="w-28 h-1.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant overflow-hidden">
+            <div class="w-32 h-1.5 rounded-full bg-dark-surface-container border border-dark-outline-variant overflow-hidden">
               <div id="hud-xp-bar" class="h-full w-1/4 bg-dark-primary transition-all duration-state-change"></div>
             </div>
           </div>
         </div>
 
-        <!-- Top-Center: Waypoint Arrow + Boss HP Bar + Thriller Banner (keeps center 3D view clear) -->
-        <div class="flex-1 flex flex-col items-center gap-1.5 max-w-[360px] mx-auto pt-0.5">
-          <div id="objective-arrow-hud" class="glitch-panel px-3 py-1 rounded-full bg-dark-surface-container-lowest/92 border border-dark-primary/60 shadow-lg flex items-center gap-2">
-            <span id="obj-arrow-icon" class="material-symbols-outlined text-[17px] text-dark-tertiary transition-transform duration-100" aria-hidden="true">navigation</span>
-            <span id="obj-arrow-label" class="font-mono text-[11px] text-dark-on-surface tracking-wide">ELDER HANA · 5m</span>
+        <!-- Top-Center: Clean Waypoint Pill + Boss HP Bar + Thriller Banner -->
+        <div class="flex-1 flex flex-col items-center gap-1.5 max-w-[340px] mx-auto pt-0.5">
+          <div id="objective-arrow-hud" class="px-3.5 py-1.5 rounded-full bg-dark-surface-container-lowest/92 border border-dark-primary/65 shadow-xl flex items-center gap-2">
+            <span id="obj-arrow-icon" class="material-symbols-outlined text-[18px] text-dark-tertiary transition-transform duration-100" aria-hidden="true">navigation</span>
+            <span id="obj-arrow-label" class="font-mono font-semibold text-[12px] text-dark-on-surface tracking-wide">ELDER HANA · 5m</span>
           </div>
 
-          <div id="ruins-boss-bar" hidden class="glitch-panel w-full rounded-md bg-dark-surface-container-lowest/95 border-2 border-dark-secondary-container p-2 flex flex-col gap-1 shadow-xl">
+          <div id="ruins-boss-bar" hidden class="w-full rounded-xl bg-dark-surface-container-lowest/95 border-2 border-dark-secondary-container p-2.5 flex flex-col gap-1 shadow-xl">
             <div class="flex items-center justify-between">
-              <span class="glitch-title font-headline font-semibold text-[12px] text-dark-secondary tracking-wider">SHADOW GUARDIAN</span>
-              <span id="ruins-boss-phase" class="font-mono font-semibold text-[10px] text-dark-tertiary">PHASE 1</span>
+              <span class="font-headline font-semibold text-[13px] text-dark-secondary tracking-wider">SHADOW GUARDIAN</span>
+              <span id="ruins-boss-phase" class="font-mono font-semibold text-[11px] text-dark-tertiary">PHASE 1</span>
             </div>
-            <div class="w-full h-2.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant overflow-hidden">
+            <div class="w-full h-3 rounded-full bg-dark-surface-container border border-dark-outline-variant overflow-hidden">
               <div id="ruins-boss-hp-fill" class="h-full w-full bg-dark-secondary-container transition-all duration-state-change"></div>
             </div>
           </div>
@@ -265,55 +334,59 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
 
-        <!-- Top-Right: Clean 2-Tier RPG Toolbar (Primary Actions + Compact Secondary Strip) -->
+        <!-- Top-Right: Tidy Single-Row Primary Toolbar + Collapsible Secondary Strip -->
         <div class="pointer-events-auto flex flex-col items-end gap-1.5 shrink-0">
-          <div class="glitch-panel flex items-center gap-1.5 bg-dark-surface-container-lowest/92 border border-dark-primary/50 rounded-lg p-1 shadow-lg">
-            <button id="btn-quest" type="button" aria-label="Quest" class="relative w-9 h-9 rounded-md bg-dark-surface-container-low border border-dark-tertiary/70 text-dark-tertiary hover:bg-dark-surface-container-high flex items-center justify-center transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">priority_high</span>
-              <span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-dark-secondary-container" aria-hidden="true"></span>
+          <div class="flex items-center gap-1.5 bg-dark-surface-container-lowest/92 border border-dark-primary/55 rounded-xl p-1.5 shadow-xl">
+            <button id="btn-quest" type="button" aria-label="Quest" class="relative w-10 h-10 rounded-lg bg-dark-surface-container-low border border-dark-tertiary/70 text-dark-tertiary hover:bg-dark-surface-container-high flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">priority_high</span>
+              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-dark-secondary-container" aria-hidden="true"></span>
             </button>
 
-            <button id="btn-map" type="button" aria-label="World Map (LV 3)" class="relative w-9 h-9 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">map</span>
+            <button id="btn-map" type="button" aria-label="World Map (LV 3)" class="relative w-10 h-10 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">map</span>
             </button>
 
-            <button id="btn-bag-hud" type="button" aria-label="Bag &amp; Gear (LV 4)" class="relative w-9 h-9 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">backpack</span>
+            <button id="btn-bag-hud" type="button" aria-label="Bag &amp; Gear (LV 4)" class="relative w-10 h-10 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">backpack</span>
             </button>
 
-            <button id="btn-shop-hud" type="button" aria-label="Shop (LV 7)" class="relative h-9 px-2.5 rounded-md bg-dark-surface-container-low border border-dark-tertiary/70 text-dark-tertiary hover:bg-dark-surface-container-high flex items-center gap-1 transition-colors duration-state-change">
+            <button id="btn-hud-more" type="button" aria-label="More Tools" class="w-10 h-10 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">apps</span>
+            </button>
+
+            <button id="btn-menu" type="button" aria-label="Game Menu (LV 2)" class="relative w-10 h-10 rounded-lg bg-dark-primary text-dark-on-primary border border-dark-primary-container hover:bg-dark-primary-container flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+            </button>
+
+            <button id="btn-pause" type="button" aria-label="Pause Game" class="relative w-10 h-10 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pause</span>
+            </button>
+          </div>
+
+          <div id="hud-more-strip" hidden class="flex items-center gap-1.5 bg-dark-surface-container-lowest/95 border border-dark-primary/45 rounded-xl p-1.5 shadow-xl">
+            <button id="btn-shop-hud" type="button" aria-label="Shop (LV 7)" class="relative h-9 px-2.5 rounded-lg bg-dark-surface-container-low border border-dark-tertiary/70 text-dark-tertiary hover:bg-dark-surface-container-high flex items-center gap-1 transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span>
               <span id="hud-stars-count" class="font-mono font-semibold text-[12px] tabular-nums">240</span>
             </button>
 
-            <button id="btn-menu" type="button" aria-label="Game Menu (LV 2)" class="relative w-9 h-9 rounded-md bg-dark-primary text-dark-on-primary border border-dark-primary-container hover:bg-dark-primary-container flex items-center justify-center transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">menu</span>
+            <button id="btn-skills-hud" type="button" aria-label="Skills (LV 5)" class="relative w-9 h-9 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
             </button>
 
-            <button id="btn-pause" type="button" aria-label="Pause Game" class="relative w-9 h-9 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">pause</span>
-            </button>
-          </div>
-
-          <div class="glitch-panel flex items-center gap-1 bg-dark-surface-container-lowest/88 border border-dark-primary/35 rounded-md p-1 shadow">
-            <button id="btn-skills-hud" type="button" aria-label="Skills (LV 5)" class="relative w-8 h-8 rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+            <button id="btn-pet-hud" type="button" aria-label="Pet (LV 6)" class="relative w-9 h-9 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-tertiary hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">pets</span>
             </button>
 
-            <button id="btn-pet-hud" type="button" aria-label="Pet (LV 6)" class="relative w-8 h-8 rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-tertiary hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">pets</span>
+            <button id="btn-rewards" type="button" aria-label="Daily Rewards (LV 7)" class="relative w-9 h-9 rounded-lg bg-dark-surface-container-low border border-dark-primary/60 text-dark-primary hover:bg-dark-surface-container-high flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">redeem</span>
             </button>
 
-            <button id="btn-rewards" type="button" aria-label="Daily Rewards (LV 7)" class="relative w-8 h-8 rounded bg-dark-surface-container-low border border-dark-primary/60 text-dark-primary hover:bg-dark-surface-container-high flex items-center justify-center transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">redeem</span>
+            <button id="btn-daynight" type="button" aria-label="Toggle Day and Night" class="w-9 h-9 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-tertiary hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+              <span id="icon-daynight" class="material-symbols-outlined text-[18px]" aria-hidden="true">wb_sunny</span>
             </button>
 
-            <button id="btn-daynight" type="button" aria-label="Toggle Day and Night" class="w-8 h-8 rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-tertiary hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
-              <span id="icon-daynight" class="material-symbols-outlined text-[16px]" aria-hidden="true">wb_sunny</span>
-            </button>
-
-            <button id="btn-rotate" type="button" aria-label="Fullscreen 16:9 Fit" class="w-8 h-8 rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">fullscreen</span>
+            <button id="btn-rotate" type="button" aria-label="Fullscreen 16:9 Fit" class="w-9 h-9 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fullscreen</span>
             </button>
           </div>
         </div>
@@ -322,14 +395,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- SCREEN-EDGE DANGER VIGNETTE (Low HP Thriller Effect) -->
       <div id="danger-vignette" hidden class="pointer-events-none absolute inset-0 border-[10px] border-dark-secondary-container/70 shadow-[inset_0_0_60px_rgba(204,0,60,0.65)]"></div>
 
-      <!-- MIDDLE HUD: Slim Quest Tracker (Left) + Free 360° Camera & Zoom Pod (Right Edge) -->
+      <!-- MIDDLE HUD: Compact Quest Tracker (Left) + Free 360° Camera & Zoom Pod (Right Edge) -->
       <div class="flex items-center justify-between gap-4 my-auto">
-        <div id="quest-tracker" class="glitch-panel pointer-events-none w-52 rounded-md bg-dark-surface-container-lowest/92 border border-dark-tertiary/55 p-2 flex flex-col gap-1 shadow-lg">
+        <div id="quest-tracker" class="pointer-events-none w-52 rounded-xl bg-dark-surface-container-lowest/90 border border-dark-tertiary/60 p-2.5 flex flex-col gap-1 shadow-xl">
           <div class="flex items-center justify-between border-b border-dark-outline-variant/80 pb-1">
-            <span id="qt-chapter-title" class="glitch-title font-headline font-semibold text-[11px] text-dark-tertiary tracking-wider">CH.1 · CRYSTAL RUINS</span>
-            <span id="qt-progress" class="font-mono font-semibold text-[11px] text-dark-primary tabular-nums">0/3</span>
+            <span id="qt-chapter-title" class="font-headline font-semibold text-[11px] text-dark-tertiary tracking-wider">CH.1 · CRYSTAL RUINS</span>
+            <span id="qt-progress" class="font-mono font-bold text-[11px] text-dark-primary tabular-nums">0/3</span>
           </div>
-          <div id="qt-active-obj" class="px-1.5 py-0.5 rounded bg-dark-primary/15 border border-dark-primary/40 font-mono text-[10px] text-dark-primary truncate">
+          <div id="qt-active-obj" class="px-2 py-0.5 rounded-md bg-dark-primary/15 border border-dark-primary/40 font-mono font-semibold text-[11px] text-dark-primary truncate">
             OBJ: Talk to Elder Hana
           </div>
           <div id="qt-step-1" class="flex items-center gap-1.5 font-body text-[12px] leading-snug text-dark-on-surface">
@@ -347,62 +420,70 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <!-- Right Edge: Ergonomic Free 360° Camera & Zoom Pod -->
-        <div class="glitch-panel pointer-events-auto flex flex-col items-center gap-1.5 bg-dark-surface-container-lowest/90 border border-dark-primary/50 rounded-lg p-1.5 shadow-lg shrink-0">
-          <button id="btn-camera" type="button" aria-label="Center Camera Behind Hero" class="w-9 h-9 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
-            <span id="icon-camera" class="material-symbols-outlined text-[18px]" aria-hidden="true">videocam</span>
+        <div class="pointer-events-auto flex flex-col items-center gap-1.5 bg-dark-surface-container-lowest/90 border border-dark-primary/55 rounded-xl p-1.5 shadow-xl shrink-0">
+          <button id="btn-camera" type="button" aria-label="Center Camera Behind Hero" class="w-9 h-9 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+            <span id="icon-camera" class="material-symbols-outlined text-[19px]" aria-hidden="true">videocam</span>
           </button>
-          <button id="btn-zoom-in" type="button" aria-label="Zoom In" class="w-9 h-9 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">zoom_in</span>
+          <button id="btn-zoom-in" type="button" aria-label="Zoom In" class="w-9 h-9 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">zoom_in</span>
           </button>
-          <button id="btn-zoom-out" type="button" aria-label="Zoom Out" class="w-9 h-9 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">zoom_out</span>
+          <button id="btn-zoom-out" type="button" aria-label="Zoom Out" class="w-9 h-9 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">zoom_out</span>
           </button>
-          <span id="cam-angle-readout" class="font-mono text-[8px] text-dark-primary/90 tracking-wider leading-none tabular-nums">0°</span>
+          <span id="cam-angle-readout" class="font-mono text-[9px] text-dark-primary/90 tracking-wider leading-none tabular-nums">0°</span>
         </div>
       </div>
 
-      <!-- BOTTOM HUD ROW: Compact Joystick (Left) + Combat Cluster (Right) -->
+      <!-- OFF-SCREEN OBJECTIVE EDGE ARROW (Shown when active objective is outside camera view) -->
+      <div id="screen-edge-arrow" hidden class="pointer-events-none absolute z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-dark-surface-container-lowest/92 border border-dark-tertiary/80 shadow-xl">
+        <span id="edge-arrow-icon" class="material-symbols-outlined text-[18px] text-dark-tertiary" aria-hidden="true">arrow_upward</span>
+        <span id="edge-arrow-label" class="font-mono font-bold text-[11px] text-dark-on-surface whitespace-nowrap">24m</span>
+      </div>
+
+      <!-- BOTTOM HUD ROW: Large Multi-Touch Joystick (Left) + Separate Large Action Cluster (Right) -->
       <div class="flex items-end justify-between gap-4">
-        <div id="joystick-zone" class="pointer-events-auto relative w-28 h-28 rounded-full bg-dark-surface-container-lowest/85 border-2 border-dark-primary/50 shadow-lg flex items-center justify-center touch-none shrink-0">
-          <div id="joystick-knob" class="w-11 h-11 rounded-full bg-dark-primary/95 border-2 border-dark-on-primary shadow flex items-center justify-center text-dark-on-primary">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">open_with</span>
+        <div id="joystick-zone" class="pointer-events-auto relative w-[148px] h-[148px] rounded-full bg-dark-surface-container-lowest/85 border-2 border-dark-primary/70 shadow-xl flex items-center justify-center touch-none shrink-0">
+          <div id="joystick-knob" class="pointer-events-none w-14 h-14 rounded-full bg-dark-primary/95 border-2 border-dark-on-primary shadow-lg flex items-center justify-center text-dark-on-primary">
+            <span class="material-symbols-outlined text-[26px]" aria-hidden="true">open_with</span>
           </div>
         </div>
 
-        <div class="pointer-events-auto grid grid-cols-3 gap-2 items-end shrink-0">
-          <button id="btn-dash" type="button" aria-label="Anime Dash (LV 2)" class="relative w-12 h-12 rounded-full bg-dark-surface-container-lowest/95 border-2 border-dark-primary/80 text-dark-primary hover:bg-dark-surface-container-high shadow-lg flex items-center justify-center active:scale-95 transition-transform duration-state-change">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bolt</span>
-          </button>
+        <div id="action-cluster" class="pointer-events-auto flex items-end gap-3 shrink-0 touch-none">
+          <div class="grid grid-cols-2 gap-3 items-center">
+            <button id="btn-dash" type="button" aria-label="Anime Dash (LV 2)" class="act-btn-sm touch-none relative w-[72px] h-[72px] rounded-full bg-dark-surface-container-lowest/95 border-2 border-dark-primary/85 text-dark-primary hover:bg-dark-surface-container-high shadow-xl flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+              <span class="material-symbols-outlined text-[26px]" aria-hidden="true">bolt</span>
+            </button>
 
-          <button id="btn-skill-1" type="button" aria-label="Skill Slot 1 (LV 5)" class="relative w-12 h-12 rounded-full bg-dark-surface-container-lowest/95 border-2 border-dark-primary/80 text-dark-primary hover:bg-dark-surface-container-high shadow-lg flex items-center justify-center active:scale-95 transition-transform duration-state-change">
-            <span id="skill-1-icon" class="flex items-center justify-center"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">auto_awesome</span></span>
-            <span id="skill-1-cd" hidden class="absolute inset-0 rounded-full bg-dark-surface-container-lowest/85 font-mono font-bold text-[12px] text-dark-tertiary flex items-center justify-center tabular-nums">0s</span>
-          </button>
+            <button id="btn-skill-1" type="button" aria-label="Skill Slot 1 (LV 5)" class="act-btn-sm touch-none relative w-[72px] h-[72px] rounded-full bg-dark-surface-container-lowest/95 border-2 border-dark-primary/85 text-dark-primary hover:bg-dark-surface-container-high shadow-xl flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+              <span id="skill-1-icon" class="flex items-center justify-center"><span class="material-symbols-outlined text-[26px]" aria-hidden="true">auto_awesome</span></span>
+              <span id="skill-1-cd" hidden class="absolute inset-0 rounded-full bg-dark-surface-container-lowest/85 font-mono font-bold text-[13px] text-dark-tertiary flex items-center justify-center tabular-nums">0s</span>
+            </button>
 
-          <button id="btn-jump" type="button" aria-label="Jump" class="w-12 h-12 rounded-full bg-dark-surface-container-lowest/95 border-2 border-dark-tertiary/80 text-dark-tertiary hover:bg-dark-surface-container-high shadow-lg flex items-center justify-center active:scale-95 transition-transform duration-state-change">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_upward</span>
-          </button>
+            <button id="btn-skill-2" type="button" aria-label="Skill Slot 2 (LV 4)" class="act-btn-sm touch-none relative w-[72px] h-[72px] rounded-full bg-dark-surface-container-lowest/95 border-2 border-dark-secondary/85 text-dark-secondary hover:bg-dark-surface-container-high shadow-xl flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+              <span id="skill-2-icon" class="flex items-center justify-center"><span class="material-symbols-outlined text-[26px]" aria-hidden="true">my_location</span></span>
+              <span id="skill-2-cd" hidden class="absolute inset-0 rounded-full bg-dark-surface-container-lowest/85 font-mono font-bold text-[13px] text-dark-tertiary flex items-center justify-center tabular-nums">0s</span>
+            </button>
 
-          <button id="btn-skill-2" type="button" aria-label="Skill Slot 2 (LV 4)" class="relative w-12 h-12 rounded-full bg-dark-surface-container-lowest/95 border-2 border-dark-secondary/80 text-dark-secondary hover:bg-dark-surface-container-high shadow-lg flex items-center justify-center active:scale-95 transition-transform duration-state-change">
-            <span id="skill-2-icon" class="flex items-center justify-center"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">my_location</span></span>
-            <span id="skill-2-cd" hidden class="absolute inset-0 rounded-full bg-dark-surface-container-lowest/85 font-mono font-bold text-[12px] text-dark-tertiary flex items-center justify-center tabular-nums">0s</span>
-          </button>
+            <button id="btn-jump" type="button" aria-label="Jump" class="act-btn-sm touch-none w-[72px] h-[72px] rounded-full bg-dark-surface-container-lowest/95 border-2 border-dark-tertiary/85 text-dark-tertiary hover:bg-dark-surface-container-high shadow-xl flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+              <span class="material-symbols-outlined text-[28px]" aria-hidden="true">arrow_upward</span>
+            </button>
+          </div>
 
-          <button id="btn-attack" type="button" aria-label="Attack" class="col-span-2 h-12 px-5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container border-2 border-dark-secondary shadow-xl hover:opacity-95 flex items-center justify-center active:scale-95 transition-transform duration-state-change">
-            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">swords</span>
+          <button id="btn-attack" type="button" aria-label="Attack" class="touch-none w-[84px] h-[84px] rounded-full bg-dark-secondary-container text-dark-on-secondary-container border-2 border-dark-secondary shadow-xl hover:opacity-95 flex items-center justify-center active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[34px]" aria-hidden="true">swords</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- GLOBAL DISCOVERY / LOCKED TOAST (Visible on Start Screen, In-Game HUD & Modals) -->
-    <div id="discovery-toast" hidden class="pointer-events-none absolute top-[14px] left-1/2 -translate-x-1/2 z-[65] max-w-[680px] px-4 py-1.5 rounded-full bg-dark-surface-container-lowest/95 border border-dark-tertiary flex items-center gap-2 shadow-xl">
+    <!-- GLOBAL DISCOVERY / LOCKED TOAST (Below Top HUD Row so it never overlaps Waypoint or Vitals) -->
+    <div id="discovery-toast" hidden class="pointer-events-none absolute top-[76px] left-1/2 -translate-x-1/2 z-[65] max-w-[640px] px-4 py-1.5 rounded-full bg-dark-surface-container-lowest/95 border border-dark-tertiary flex items-center gap-2 shadow-xl">
       <span class="material-symbols-outlined text-[17px] text-dark-tertiary shrink-0" aria-hidden="true">explore</span>
       <span id="discovery-toast-text" class="font-body font-medium text-[13px] text-dark-on-surface whitespace-normal">Discovered Hidden Sakura Cave!</span>
     </div>
 
-    <!-- FIRST-TIME PLAYER TUTORIAL HINT (Compact bottom-center, non-blocking) -->
-    <div id="tutorial-hint" hidden class="pointer-events-none absolute inset-x-0 bottom-4 z-25 flex justify-center px-36">
+    <!-- FIRST-TIME PLAYER TUTORIAL HINT (Compact bottom-center, clear of left/right controls) -->
+    <div id="tutorial-hint" hidden class="pointer-events-none absolute inset-x-0 bottom-4 z-25 flex justify-center px-[260px]">
       <div class="pointer-events-auto max-w-[420px] rounded-full bg-dark-surface-container-lowest/95 border border-dark-primary/70 px-4 py-1.5 flex items-center gap-3 shadow-xl">
         <span class="material-symbols-outlined text-[18px] text-dark-primary shrink-0" aria-hidden="true">tips_and_updates</span>
         <span id="tutorial-hint-text" class="font-body text-[12px] text-dark-on-surface">Step 1/4: Move with Joystick or WASD keys</span>
@@ -412,9 +493,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </div>
 
-    <!-- NPC ANIME DIALOGUE BOX (Elder Hana / Scout Ren — full wrapped text, never truncated) -->
-    <div id="elder-dialogue" hidden class="absolute inset-x-0 bottom-3 z-30 flex justify-center px-36 pointer-events-none">
-      <div class="pointer-events-auto w-full max-w-[560px] rounded-lg bg-dark-surface-container-lowest/95 border-2 border-dark-tertiary/80 p-3 flex items-center gap-3 shadow-2xl">
+    <!-- NPC ANIME DIALOGUE BOX (Elder Hana / Scout Ren — full wrapped text, tap-to-complete typewriter) -->
+    <div id="elder-dialogue" hidden class="absolute inset-x-0 bottom-4 z-30 flex justify-center px-[240px] pointer-events-none">
+      <div id="elder-dialogue-card" class="pointer-events-auto w-full max-w-[540px] rounded-lg bg-dark-surface-container-lowest/95 border-2 border-dark-tertiary/80 p-3 flex items-center gap-3 shadow-2xl cursor-pointer">
         <div id="elder-dialogue-avatar-box" class="w-12 h-12 rounded-lg bg-dark-tertiary-container border-2 border-dark-tertiary flex items-center justify-center shrink-0">
           <span id="elder-dialogue-avatar" class="material-symbols-outlined text-[28px] text-dark-on-tertiary-container" aria-hidden="true">face</span>
         </div>
@@ -613,20 +694,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <!-- Main Row: Left Menu + Mode Select | Center Open Live Anime World & Hero | Right Level 1-8 Unlock Roadmap -->
-      <div class="relative z-10 flex items-center justify-between gap-4 my-auto">
+      <div id="start-main-row" class="relative z-10 flex items-center justify-between gap-4 my-auto">
         <!-- LEFT SIDEBAR: Title + Character Preview + XP/Currency + Mode Select + PLAY / CONTINUE / NEW GAME -->
-        <div class="glitch-panel pointer-events-auto w-[320px] rounded-xl bg-dark-surface-container-lowest/92 border border-dark-primary/50 p-3.5 flex flex-col gap-2.5 shadow-2xl">
+        <div id="start-left-card" class="pointer-events-auto w-[332px] rounded-2xl bg-dark-surface-container-lowest/92 border border-dark-primary/60 p-4 flex flex-col gap-3 shadow-2xl">
           <div class="flex items-center justify-between border-b border-dark-outline-variant/80 pb-2">
             <div class="flex flex-col">
-              <span class="font-mono text-[10px] text-dark-primary tracking-widest">OPEN-WORLD ANIME ACTION RPG</span>
-              <h1 class="glitch-title font-display text-headline-lg text-dark-on-surface tracking-wider leading-tight" data-design-text-token="headline-lg">PEAK ADVENTURE</h1>
+              <span class="font-mono font-semibold text-[10px] text-dark-primary tracking-widest">OPEN-WORLD CARTOON ACTION RPG</span>
+              <h1 class="font-display text-headline-lg text-dark-on-surface tracking-wider leading-tight" data-design-text-token="headline-lg">PEAK ADVENTURE</h1>
             </div>
           </div>
 
           <!-- Hero Character Preview Card with Live XP, Coins, Gems & Customise -->
-          <div class="rounded-md bg-dark-surface-container/90 border border-dark-outline-variant p-2 flex flex-col gap-1.5">
+          <div class="rounded-xl bg-dark-surface-container/90 border border-dark-outline-variant p-2.5 flex flex-col gap-1.5">
             <div class="flex items-center gap-2.5">
-              <div class="w-11 h-11 rounded-md overflow-hidden border border-dark-primary/60 bg-dark-surface-container-lowest shrink-0 flex items-center justify-center relative">
+              <div class="w-12 h-12 rounded-xl overflow-hidden border border-dark-primary/65 bg-dark-surface-container-lowest shrink-0 flex items-center justify-center relative">
                 <svg viewBox="0 0 64 64" class="w-full h-full" aria-label="Hero preview">
                   <defs>
                     <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
@@ -638,27 +719,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   <circle id="start-hero-aura" cx="32" cy="36" r="24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0"></circle>
                   <polygon id="start-hero-coat" points="14,64 20,40 44,40 50,64" fill="#38bdf8"></polygon>
                   <polygon id="start-hero-scarf" points="24,40 32,52 40,40" fill="#0ea5e9"></polygon>
-                  <rect x="20" y="18" width="24" height="22" rx="4" fill="#fde6d8"></rect>
+                  <rect x="20" y="18" width="24" height="22" rx="8" fill="#fde6d8"></rect>
                   <polygon id="start-hero-hair" points="16,22 22,6 30,14 36,4 44,14 48,22 44,26 20,26" fill="#1e3a8a"></polygon>
-                  <rect x="23" y="26" width="6" height="6" fill="#ffffff"></rect>
-                  <rect x="35" y="26" width="6" height="6" fill="#ffffff"></rect>
-                  <rect id="start-hero-eye1" x="25" y="27" width="4" height="5" fill="#0ea5e9"></rect>
-                  <rect id="start-hero-eye2" x="37" y="27" width="4" height="5" fill="#0ea5e9"></rect>
+                  <circle cx="26" cy="29" r="3.2" fill="#ffffff"></circle>
+                  <circle cx="38" cy="29" r="3.2" fill="#ffffff"></circle>
+                  <circle id="start-hero-eye1" cx="27" cy="29" r="2.1" fill="#0ea5e9"></circle>
+                  <circle id="start-hero-eye2" cx="39" cy="29" r="2.1" fill="#0ea5e9"></circle>
                   <line id="start-hero-blade" x1="48" y1="12" x2="58" y2="54" stroke="#89ceff" stroke-width="3" stroke-linecap="round"></line>
                 </svg>
               </div>
               <div class="flex-1 min-w-0 flex flex-col gap-0.5">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="font-headline text-[13px] text-dark-on-surface truncate">Kuro · Shadow Blade</span>
-                  <span id="start-lv-badge" class="px-1.5 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-mono font-bold text-[10px] shrink-0">LV 01</span>
+                  <span class="font-headline text-[14px] text-dark-on-surface truncate">Kuro · Shadow Blade</span>
+                  <span id="start-lv-badge" class="px-2 py-0.5 rounded-md bg-dark-primary text-dark-on-primary font-mono font-bold text-[10px] shrink-0">LV 01</span>
                 </div>
                 <div class="flex items-center justify-between gap-1 font-mono text-[10px] tabular-nums">
                   <div class="flex items-center gap-1.5">
-                    <span id="start-coins" class="text-dark-tertiary">100 COINS</span>
+                    <span id="start-coins" class="text-dark-tertiary font-semibold">100 COINS</span>
                     <span class="text-dark-outline-variant">·</span>
-                    <span id="start-gems" class="text-dark-primary">240 GEMS</span>
+                    <span id="start-gems" class="text-dark-primary font-semibold">240 GEMS</span>
                   </div>
-                  <button type="button" id="btn-start-customise" class="relative px-2 py-0.5 rounded bg-dark-surface-container-high border border-dark-primary/60 text-dark-primary hover:border-dark-primary font-label text-[10px] font-semibold flex items-center gap-1 shrink-0">
+                  <button type="button" id="btn-start-customise" class="relative px-2 py-0.5 rounded-md bg-dark-surface-container-high border border-dark-primary/60 text-dark-primary hover:border-dark-primary font-label text-[10px] font-semibold flex items-center gap-1 shrink-0">
                     <span class="material-symbols-outlined text-[12px]" aria-hidden="true">palette</span>
                     <span>Customise</span>
                   </button>
@@ -666,7 +747,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
             </div>
             <div class="flex items-center gap-2">
-              <div class="flex-1 h-1.5 rounded-full bg-dark-surface-container-high overflow-hidden">
+              <div class="flex-1 h-2 rounded-full bg-dark-surface-container-high overflow-hidden">
                 <div id="start-xp-bar" class="h-full w-1/4 bg-dark-primary transition-all duration-state-change"></div>
               </div>
               <span id="start-xp-text" class="font-mono text-[10px] text-dark-on-surface-variant tabular-nums">XP 25/100</span>
@@ -674,23 +755,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <!-- Game Mode Selection (Story, Multiplayer, Duel, Free Roam) -->
-          <div class="flex flex-col gap-1">
+          <div class="flex flex-col gap-1.5">
             <span class="font-mono text-[10px] text-dark-on-surface-variant tracking-wider">SELECT MODE</span>
             <div id="mode-select-grid" class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-mode="story" class="mode-btn px-2 py-1.5 rounded-md bg-dark-primary text-dark-on-primary border border-dark-primary font-label text-[12px] font-semibold flex items-center gap-1.5">
+              <button type="button" data-mode="story" class="mode-btn px-2.5 py-2 rounded-xl bg-dark-primary text-dark-on-primary border border-dark-primary font-label text-[12px] font-semibold flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_stories</span>
                 <span>Story</span>
               </button>
-              <button type="button" data-mode="multiplayer" class="mode-btn px-2 py-1.5 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-[12px] flex items-center gap-1.5 hover:border-dark-primary">
+              <button type="button" data-mode="multiplayer" class="mode-btn px-2.5 py-2 rounded-xl bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-[12px] flex items-center gap-1.5 hover:border-dark-primary">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">groups</span>
                 <span>Multiplayer</span>
               </button>
-              <button type="button" id="mode-duel-btn" data-mode="duel" class="mode-btn relative px-2 py-1.5 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-[11px] flex items-center gap-1 hover:border-dark-secondary">
+              <button type="button" id="mode-duel-btn" data-mode="duel" class="mode-btn relative px-2.5 py-2 rounded-xl bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-[12px] flex items-center gap-1 hover:border-dark-secondary">
                 <span class="material-symbols-outlined text-[15px] shrink-0" aria-hidden="true">swords</span>
                 <span class="truncate">Duel (AI)</span>
                 <span id="duel-record-badge" class="ml-auto font-mono text-[9px] text-dark-tertiary shrink-0">W:0/L:0</span>
               </button>
-              <button type="button" data-mode="freeroam" class="mode-btn px-2 py-1.5 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-[12px] flex items-center gap-1.5 hover:border-dark-tertiary">
+              <button type="button" data-mode="freeroam" class="mode-btn px-2.5 py-2 rounded-xl bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-[12px] flex items-center gap-1.5 hover:border-dark-tertiary">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">explore</span>
                 <span>Free Roam</span>
               </button>
@@ -698,28 +779,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <!-- Big PLAY + CONTINUE + NEW GAME Buttons -->
-          <button id="btn-play" type="button" class="w-full min-h-[44px] rounded-md bg-dark-secondary-container text-dark-on-secondary-container border border-dark-secondary hover:opacity-95 shadow-lg flex items-center justify-center gap-2 transition-opacity duration-state-change">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">play_arrow</span>
+          <button id="btn-play" type="button" class="w-full min-h-[48px] rounded-xl bg-dark-secondary-container text-dark-on-secondary-container border-2 border-dark-secondary hover:opacity-95 shadow-xl flex items-center justify-center gap-2 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">play_arrow</span>
             <span id="btn-play-label" class="font-headline text-headline-md tracking-wider" data-design-text-token="headline-md">PLAY STORY</span>
           </button>
 
           <div class="grid grid-cols-2 gap-2">
-            <button id="btn-continue" type="button" class="min-h-[36px] rounded-md bg-dark-primary text-dark-on-primary font-label text-[12px] font-semibold flex items-center justify-center gap-1.5 hover:bg-dark-primary-container transition-colors">
-              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">fast_forward</span>
+            <button id="btn-continue" type="button" class="min-h-[38px] rounded-xl bg-dark-primary text-dark-on-primary font-label text-[12px] font-semibold flex items-center justify-center gap-1.5 hover:bg-dark-primary-container transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fast_forward</span>
               <span>Continue</span>
             </button>
-            <button id="btn-new-game" type="button" class="min-h-[36px] rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-[12px] flex items-center justify-center gap-1 hover:border-dark-secondary">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+            <button id="btn-new-game" type="button" class="min-h-[38px] rounded-xl bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-[12px] flex items-center justify-center gap-1 hover:border-dark-secondary">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">restart_alt</span>
               <span>New Game</span>
             </button>
           </div>
         </div>
 
         <!-- RIGHT SIDEBAR: 3x3 Main Menu Grid (LV 1-8 Unlocks + Settings & Help) -->
-        <div class="glitch-panel pointer-events-auto w-[296px] rounded-lg bg-dark-surface-container-lowest/92 border border-dark-primary/50 p-3.5 flex flex-col gap-2.5 shadow-2xl">
+        <div id="start-right-card" class="pointer-events-auto w-[300px] rounded-2xl bg-dark-surface-container-lowest/92 border border-dark-primary/60 p-4 flex flex-col gap-2.5 shadow-2xl">
           <div class="flex items-center justify-between border-b border-dark-outline-variant/80 pb-1.5">
-            <span class="glitch-title font-headline text-[13px] text-dark-tertiary tracking-wider">MAIN MENU</span>
-            <span id="roadmap-lv-pill" class="font-mono text-[11px] text-dark-primary">LV 01 / 08</span>
+            <span class="font-headline text-[13px] text-dark-tertiary tracking-wider">MAIN MENU</span>
+            <span id="roadmap-lv-pill" class="font-mono font-bold text-[11px] text-dark-primary">LV 01 / 08</span>
           </div>
           <div id="start-menu-grid" class="grid grid-cols-3 gap-2">
             <!-- Populated dynamically by syncUnlockSystem() -->
@@ -1992,9 +2073,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       return out;
     }
 
-    // 3. Shared Smooth Sculpted Geometries (Cached once for ultra-fast low-end 60FPS)
+    // 3. Shared Smooth Sculpted Geometries (Cached once for ultra-fast low-end 60FPS — NO BOXES)
+    function roundedRectShape(w, d, r) {
+      var s = new THREE.Shape();
+      var hw = w / 2, hd = d / 2;
+      var cr = Math.min(r || 0.25, hw * 0.45, hd * 0.45);
+      s.moveTo(-hw + cr, -hd);
+      s.lineTo(hw - cr, -hd);
+      s.quadraticCurveTo(hw, -hd, hw, -hd + cr);
+      s.lineTo(hw, hd - cr);
+      s.quadraticCurveTo(hw, hd, hw - cr, hd);
+      s.lineTo(-hw + cr, hd);
+      s.quadraticCurveTo(-hw, hd, -hw, hd - cr);
+      s.lineTo(-hw, -hd + cr);
+      s.quadraticCurveTo(-hw, -hd, -hw + cr, -hd);
+      return s;
+    }
+    function roundedExtrudeGeo(w, h, d, r, bevel) {
+      var g = new THREE.ExtrudeGeometry(roundedRectShape(w, d, r || 0.22), {
+        depth: Math.max(0.05, h - (bevel ? bevel * 2 : 0.08)),
+        bevelEnabled: true,
+        bevelThickness: bevel || 0.04,
+        bevelSize: bevel || 0.04,
+        bevelSegments: 2,
+        curveSegments: 4
+      });
+      g.rotateX(-Math.PI / 2);
+      g.center();
+      return g;
+    }
+
     var geo = {
-      unitBox: new THREE.BoxGeometry(1, 1, 1),
       torso: new THREE.CylinderGeometry(0.42, 0.36, 1.12, 10),
       haori: new THREE.CylinderGeometry(0.46, 0.54, 0.98, 10),
       neck: new THREE.CylinderGeometry(0.13, 0.15, 0.20, 8),
@@ -2010,8 +2119,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       head: new THREE.SphereGeometry(0.48, 12, 10),
       ear: new THREE.SphereGeometry(0.09, 6, 6),
       nose: new THREE.ConeGeometry(0.05, 0.10, 5),
-      brow: new THREE.BoxGeometry(0.19, 0.045, 0.04),
-      mouth: new THREE.BoxGeometry(0.15, 0.04, 0.04),
+      brow: new THREE.CylinderGeometry(0.022, 0.022, 0.19, 6),
+      mouth: new THREE.CylinderGeometry(0.020, 0.020, 0.14, 6),
       sclera: new THREE.SphereGeometry(0.10, 8, 6),
       iris: new THREE.SphereGeometry(0.075, 8, 6),
       pupil: new THREE.SphereGeometry(0.045, 6, 6),
@@ -2034,27 +2143,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       foliageCube: new THREE.DodecahedronGeometry(1.38, 0),
       foliageSub: new THREE.DodecahedronGeometry(1.05, 0)
     };
+    geo.brow.rotateZ(Math.PI / 2);
+    geo.mouth.rotateZ(Math.PI / 2);
 
     var scleraMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     var pupilMat = new THREE.MeshBasicMaterial({ color: 0x090d16 });
 
-    // Helper: Stepped Voxel Pixel Katana
+    // Helper: Sculpted Tapered Katana Blade (Zero Boxes)
     function createVoxelKatana(bladeMat, scaleMul) {
       var kg = new THREE.Group();
       var s = scaleMul || 1;
-      var segs = [
-        [0, 0.22, 0.04, 0.08, 0.44, 0.10],
-        [0, 0.66, 0.08, 0.07, 0.44, 0.10],
-        [0, 1.10, 0.13, 0.06, 0.44, 0.09],
-        [0, 1.52, 0.18, 0.05, 0.40, 0.07]
-      ];
-      segs.forEach(function (sg) {
-        var b = new THREE.Mesh(geo.unitBox, bladeMat);
-        b.position.set(sg[0] * s, sg[1] * s, sg[2] * s);
-        b.scale.set(sg[3] * s, sg[4] * s, sg[5] * s);
-        addOutline(b, 1.08);
-        kg.add(b);
-      });
+      var blade = new THREE.Mesh(new THREE.CylinderGeometry(0.022 * s, 0.044 * s, 1.48 * s, 6), bladeMat);
+      blade.scale.set(0.55, 1, 1.45);
+      blade.position.set(0, 0.78 * s, 0.06 * s);
+      blade.rotation.x = 0.06;
+      addOutline(blade, 1.07);
+      var tip = new THREE.Mesh(new THREE.ConeGeometry(0.042 * s, 0.28 * s, 5), bladeMat);
+      tip.scale.set(0.55, 1, 1.4);
+      tip.position.set(0, 1.62 * s, 0.11 * s);
+      tip.rotation.x = 0.08;
+      addOutline(tip, 1.07);
+      kg.add(blade, tip);
       return kg;
     }
 
@@ -2122,15 +2231,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       addOutline(haori, 1.04);
       body.add(haori);
 
-      var belt = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.16, 0.60), pbrMat(0x92400e, 'wood'));
+      var belt = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.48, 0.16, 12), pbrMat(0x92400e, 'wood'));
+      belt.scale.set(1.05, 1, 0.78);
       belt.position.y = 1.46;
-      var buckle = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.20, 0.10), pbrMat(0xfbbf24, 'metal'));
-      buckle.position.set(0, 1.46, 0.30);
+      var buckle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 8), pbrMat(0xfbbf24, 'metal'));
+      buckle.rotation.x = Math.PI / 2;
+      buckle.position.set(0, 1.46, 0.36);
       body.add(belt, buckle);
 
-      // 2-Segment Voxel Flowing Scarf/Cape + Neck Collar
+      // 2-Segment Flowing Scarf/Cape + Torus Neck Collar
       var capeMat = pbrMat(opts.scarf || opts.outfit || '#0ea5e9', 'cloth');
-      var scarfCollar = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.22, 0.62), capeMat);
+      var scarfCollar = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.12, 8, 14), capeMat);
+      scarfCollar.rotation.x = Math.PI / 2;
+      scarfCollar.scale.set(1.08, 0.85, 1);
       scarfCollar.position.set(0, 2.34, 0.02);
       addOutline(scarfCollar, 1.05);
       body.add(scarfCollar);
@@ -2170,11 +2283,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var leftArmPivot = buildArm(-0.62, false);
       var rightArmPivot = buildArm(0.62, true);
 
-      // Stepped Pixel Katana in Right Hand
-      var hilt = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.36, 0.10), pbrMat(0x1e293b, 'wood'));
+      // Sculpted Katana in Right Hand
+      var hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.36, 8), pbrMat(0x1e293b, 'wood'));
       hilt.position.set(0, -0.94, 0.16);
       hilt.rotation.x = Math.PI / 2.2;
-      var tsuba = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.28), pbrMat(0xfbbf24, 'metal'));
+      var tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.06, 10), pbrMat(0xfbbf24, 'metal'));
       tsuba.position.set(0, -0.94, 0.34);
       tsuba.rotation.x = Math.PI / 2.2;
       var bladeMat = pbrMat(opts.crystal || '#89ceff', 'metal', { emissive: opts.crystal || '#38bdf8', emissiveIntensity: 0.38 });
@@ -2646,74 +2759,105 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       return { group: g, bodyMat: bodyMat, armL: armL, armR: armR, legL: legL, legR: legR, cape: cape, halo: halo };
     }
 
-    // 6. SCULPTED VILLAGE GUILD HALL HOUSE (Pitched Roof, Timber Posts, Chimney, Mullioned Windows & Rounded Lantern)
-    function createHouseModel() {
+    // 6. SCULPTED VILLAGE COTTAGE / GUILD HALL (Zero Boxes — Beveled Extrusions, Arched Door, Flower Planters, Smoke Chimney)
+    var houseBaseGeo = roundedExtrudeGeo(10.8, 0.65, 7.4, 0.45, 0.08);
+    var houseStep1Geo = roundedExtrudeGeo(2.8, 0.28, 1.1, 0.25, 0.04);
+    var houseStep2Geo = roundedExtrudeGeo(2.5, 0.28, 0.7, 0.22, 0.04);
+    var houseBodyGeo = roundedExtrudeGeo(10.0, 4.2, 6.4, 0.42, 0.10);
+    var houseDoorFrameGeo = roundedExtrudeGeo(2.25, 2.7, 0.30, 0.22, 0.04);
+    var houseDoorGeo = roundedExtrudeGeo(1.80, 2.5, 0.22, 0.18, 0.03);
+    var houseWinFrameGeo = roundedExtrudeGeo(1.52, 1.42, 0.18, 0.26, 0.03);
+    var houseWinGlassGeo = roundedExtrudeGeo(1.22, 1.12, 0.22, 0.22, 0.02);
+    var houseSillGeo = roundedExtrudeGeo(1.75, 0.18, 0.34, 0.08, 0.03);
+    var houseShutterGeo = roundedExtrudeGeo(0.42, 1.25, 0.14, 0.10, 0.02);
+    function createHouseModel(variant) {
       var g = new THREE.Group();
+      var vIdx = variant || 0;
+      var wallPalette = [0xfef3c7, 0xe2e8f0, 0xfde68a][vIdx % 3];
+      var roofPalette = [0xbe123c, 0x0369a1, 0x15803d][vIdx % 3];
       var stoneMat = pbrMat(0x64748b, 'stone');
-      var wallMat = pbrMat(0xfef3c7, 'wall');
+      var wallMat = pbrMat(wallPalette, 'wall');
       var woodMat = pbrMat(0x78350f, 'wood');
-      var roofMat = pbrMat(0xbe123c, 'roof');
+      var roofMat = pbrMat(roofPalette, 'roof');
       var goldMat = pbrMat(0xfbbf24, 'metal');
 
-      var base = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.65, 7.4), stoneMat);
+      var base = new THREE.Mesh(houseBaseGeo, stoneMat);
       base.position.y = 0.32;
-      var step1 = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.28, 1.1), stoneMat);
+      var step1 = new THREE.Mesh(houseStep1Geo, stoneMat);
       step1.position.set(0, 0.14, 4.15);
-      var step2 = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.28, 0.7), stoneMat);
+      var step2 = new THREE.Mesh(houseStep2Geo, stoneMat);
       step2.position.set(0, 0.42, 3.85);
       g.add(base, step1, step2);
 
-      var gBody = new THREE.Mesh(new THREE.BoxGeometry(10.0, 4.2, 6.4), wallMat);
+      var gBody = new THREE.Mesh(houseBodyGeo, wallMat);
       gBody.position.y = 2.75;
       addOutline(gBody, 1.02);
       g.add(gBody);
 
-      [[-4.95, 3.15], [4.95, 3.15], [-4.95, -3.15], [4.95, -3.15]].forEach(function (pos) {
-        var post = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 4.3, 8), woodMat);
+      [[-4.85, 3.08], [4.85, 3.08], [-4.85, -3.08], [4.85, -3.08]].forEach(function (pos) {
+        var post = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 4.3, 8), woodMat);
         post.position.set(pos[0], 2.75, pos[1]);
         g.add(post);
       });
 
-      // Smooth Pitched Hipped Roof (4-sided ConeGeometry scaled to rectangular footprint)
-      var pitchedRoof = new THREE.Mesh(new THREE.ConeGeometry(7.2, 3.2, 4), roofMat);
+      // Smooth Pitched Hipped Roof + Overhang Eaves
+      var pitchedRoof = new THREE.Mesh(new THREE.ConeGeometry(7.5, 3.3, 4), roofMat);
       pitchedRoof.rotation.y = Math.PI / 4;
-      pitchedRoof.scale.set(1.22, 1.0, 0.88);
-      pitchedRoof.position.y = 6.4;
+      pitchedRoof.scale.set(1.24, 1.0, 0.90);
+      pitchedRoof.position.y = 6.42;
       addOutline(pitchedRoof, 1.02);
       g.add(pitchedRoof);
 
-      var ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 4.2, 8), woodMat);
+      var ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 4.4, 8), woodMat);
       ridge.rotation.z = Math.PI / 2;
-      ridge.position.y = 7.95;
+      ridge.position.y = 8.0;
       var chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 2.4, 8), stoneMat);
       chimney.position.set(3.2, 7.1, -1.4);
       var chimneyCap = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.75, 0.28, 8), woodMat);
       chimneyCap.position.set(3.2, 8.35, -1.4);
-      g.add(ridge, chimney, chimneyCap);
+      var smokeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.65 });
+      var smoke1 = new THREE.Mesh(new THREE.SphereGeometry(0.42, 7, 6), smokeMat);
+      smoke1.position.set(3.2, 9.1, -1.4);
+      var smoke2 = new THREE.Mesh(new THREE.SphereGeometry(0.58, 7, 6), smokeMat);
+      smoke2.position.set(3.55, 10.0, -1.55);
+      g.add(ridge, chimney, chimneyCap, smoke1, smoke2);
 
-      var doorFrame = new THREE.Mesh(new THREE.BoxGeometry(2.25, 3.05, 0.28), woodMat);
-      doorFrame.position.set(0, 2.15, 3.22);
-      var gDoor = new THREE.Mesh(new THREE.BoxGeometry(1.85, 2.8, 0.22), pbrMat(0x92400e, 'wood'));
-      gDoor.position.set(0, 2.05, 3.30);
+      // Arched Wooden Door + Porch Lantern
+      var doorFrame = new THREE.Mesh(houseDoorFrameGeo, woodMat);
+      doorFrame.position.set(0, 2.0, 3.22);
+      var doorArch = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.30, 12, 1, false, 0, Math.PI), woodMat);
+      doorArch.rotation.z = Math.PI / 2;
+      doorArch.rotation.y = Math.PI / 2;
+      doorArch.position.set(0, 3.2, 3.22);
+      var gDoor = new THREE.Mesh(houseDoorGeo, pbrMat(0x92400e, 'wood'));
+      gDoor.position.set(0, 1.92, 3.30);
       var handle = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 6), goldMat);
-      handle.position.set(0.65, 2.0, 3.45);
+      handle.position.set(0.62, 1.95, 3.45);
       var lantern = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
-      lantern.position.set(-1.35, 3.2, 3.45);
-      g.add(doorFrame, gDoor, handle, lantern);
+      lantern.position.set(-1.38, 3.2, 3.48);
+      g.add(doorFrame, doorArch, gDoor, handle, lantern);
 
+      // Rounded Mullioned Windows + Flower Planters
       var winMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.48, roughness: 0.25 });
-      [-3.15, 3.15].forEach(function (wx) {
+      var flowerCols = [0xf472b6, 0xfbbf24, 0x38bdf8];
+      [-3.15, 3.15].forEach(function (wx, wi) {
         var winGroup = new THREE.Group();
         winGroup.position.set(wx, 2.85, 3.25);
-        var frame = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.45, 0.16), woodMat);
-        var glass = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.15, 0.2), winMat);
-        var mulV = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.2, 0.24), woodMat);
-        var mulH = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.10, 0.24), woodMat);
-        var sill = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.16, 0.32), woodMat);
-        sill.position.y = -0.75;
-        var shL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.25, 0.14), pbrMat(0x92400e, 'wood'));
+        var frame = new THREE.Mesh(houseWinFrameGeo, woodMat);
+        var glass = new THREE.Mesh(houseWinGlassGeo, winMat);
+        var mulV = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.15, 6), woodMat);
+        var mulH = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.25, 6), woodMat);
+        mulH.rotation.z = Math.PI / 2;
+        var sill = new THREE.Mesh(houseSillGeo, woodMat);
+        sill.position.y = -0.78;
+        var shL = new THREE.Mesh(houseShutterGeo, pbrMat(0x92400e, 'wood'));
         shL.position.set(-0.98, 0, 0.05);
         var shR = shL.clone(); shR.position.x = 0.98;
+        for (var fi = -1; fi <= 1; fi++) {
+          var fl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 5), pbrMat(flowerCols[(wi + fi + 3) % 3], null));
+          fl.position.set(fi * 0.42, -0.62, 0.22);
+          winGroup.add(fl);
+        }
         winGroup.add(frame, glass, mulV, mulH, sill, shL, shR);
         g.add(winGroup);
       });
@@ -2721,38 +2865,62 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       return g;
     }
 
-    // 7. CLEAN CARTOON TREE MODEL (Tapered Trunk + Puffy Rounded Cartoon Foliage)
-    var cartoonTrunkGeo = new THREE.CylinderGeometry(0.28, 0.46, 3.1, 6);
+    // 7. VARIED CARTOON TREE MODELS ('sakura', 'round', 'pine' — Tapered Trunk, Root Flare, Branches)
+    var cartoonTrunkGeo = new THREE.CylinderGeometry(0.26, 0.46, 3.1, 7);
     var cartoonLeafGeo = new THREE.DodecahedronGeometry(1.38, 0);
     var cartoonLeafSubGeo = new THREE.DodecahedronGeometry(1.05, 0);
-    function createTreeModel(isSakura) {
+    var pineTier1Geo = new THREE.ConeGeometry(2.15, 2.5, 8);
+    var pineTier2Geo = new THREE.ConeGeometry(1.65, 2.2, 8);
+    var pineTier3Geo = new THREE.ConeGeometry(1.10, 1.9, 8);
+    function createTreeModel(variant) {
+      var mode = variant === true ? 'sakura' : (variant === false || !variant ? 'round' : variant);
       var tg = new THREE.Group();
       var barkMat = pbrMat(0x854d0e, 'wood');
+      var root = new THREE.Mesh(geo.rootFlare, barkMat);
+      root.position.y = 0.32;
       var trunk = new THREE.Mesh(cartoonTrunkGeo, barkMat);
       trunk.position.y = 1.55;
       addOutline(trunk, 1.05);
-      tg.add(trunk);
+      tg.add(root, trunk);
 
       var crownGroup = new THREE.Group();
-      crownGroup.position.y = 3.7;
-      var mainCol = isSakura ? 0xf472b6 : 0x22c55e;
-      var sideCol = isSakura ? 0xfbcfe8 : 0x4ade80;
-      var mainLeafMat = pbrMat(mainCol, null, { flatShading: true });
-      var sideLeafMat = pbrMat(sideCol, null, { flatShading: true });
+      if (mode === 'pine') {
+        crownGroup.position.y = 2.4;
+        var pMat1 = pbrMat(0x15803d, null, { flatShading: true });
+        var pMat2 = pbrMat(0x16a34a, null, { flatShading: true });
+        var pMat3 = pbrMat(0x22c55e, null, { flatShading: true });
+        var t1 = new THREE.Mesh(pineTier1Geo, pMat1); t1.position.y = 0.9; addOutline(t1, 1.04);
+        var t2 = new THREE.Mesh(pineTier2Geo, pMat2); t2.position.y = 2.3; addOutline(t2, 1.04);
+        var t3 = new THREE.Mesh(pineTier3Geo, pMat3); t3.position.y = 3.55; addOutline(t3, 1.04);
+        crownGroup.add(t1, t2, t3);
+      } else {
+        var br1 = new THREE.Mesh(geo.branch, barkMat);
+        br1.position.set(0.45, 2.55, 0.15); br1.rotation.z = -0.65;
+        var br2 = new THREE.Mesh(geo.branch, barkMat);
+        br2.position.set(-0.42, 2.45, -0.15); br2.rotation.z = 0.65;
+        tg.add(br1, br2);
 
-      [
-        [0, 0.45, 0, 1.35, 1.05, 1.35, true],
-        [1.15, -0.15, 0.35, 1.0, 0.9, 1.0, false],
-        [-1.15, -0.20, -0.30, 1.0, 0.9, 1.0, false],
-        [0.35, -0.05, -1.05, 0.95, 0.85, 0.95, true],
-        [-0.30, 0.15, 1.05, 0.95, 0.85, 0.95, false]
-      ].forEach(function (cl) {
-        var leafMesh = new THREE.Mesh(cl[6] ? cartoonLeafGeo : cartoonLeafSubGeo, cl[6] ? mainLeafMat : sideLeafMat);
-        leafMesh.position.set(cl[0], cl[1], cl[2]);
-        leafMesh.scale.set(cl[3], cl[4], cl[5]);
-        if (cl[6]) addOutline(leafMesh, 1.04);
-        crownGroup.add(leafMesh);
-      });
+        crownGroup.position.y = 3.7;
+        var isSakura = mode === 'sakura';
+        var mainCol = isSakura ? 0xf472b6 : 0x22c55e;
+        var sideCol = isSakura ? 0xfbcfe8 : 0x4ade80;
+        var mainLeafMat = pbrMat(mainCol, null, { flatShading: true });
+        var sideLeafMat = pbrMat(sideCol, null, { flatShading: true });
+
+        [
+          [0, 0.45, 0, 1.35, 1.05, 1.35, true],
+          [1.15, -0.15, 0.35, 1.0, 0.9, 1.0, false],
+          [-1.15, -0.20, -0.30, 1.0, 0.9, 1.0, false],
+          [0.35, -0.05, -1.05, 0.95, 0.85, 0.95, true],
+          [-0.30, 0.15, 1.05, 0.95, 0.85, 0.95, false]
+        ].forEach(function (cl) {
+          var leafMesh = new THREE.Mesh(cl[6] ? cartoonLeafGeo : cartoonLeafSubGeo, cl[6] ? mainLeafMat : sideLeafMat);
+          leafMesh.position.set(cl[0], cl[1], cl[2]);
+          leafMesh.scale.set(cl[3], cl[4], cl[5]);
+          if (cl[6]) addOutline(leafMesh, 1.04);
+          crownGroup.add(leafMesh);
+        });
+      }
 
       tg.add(crownGroup);
       return { group: tg, crown: crownGroup };
@@ -2789,11 +2957,110 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       return mg;
     }
 
+    // 9. VILLAGE & OPEN-WORLD PROPS (Market Stall, Barrel, Well, Signpost, Flower Patch)
+    var stallCounterGeo = roundedExtrudeGeo(3.6, 1.05, 1.5, 0.20, 0.04);
+    var barrelLathePts = [
+      new THREE.Vector2(0.01, 0), new THREE.Vector2(0.42, 0.02),
+      new THREE.Vector2(0.52, 0.45), new THREE.Vector2(0.52, 0.78),
+      new THREE.Vector2(0.42, 1.20), new THREE.Vector2(0.01, 1.22)
+    ];
+    var barrelGeo = new THREE.LatheGeometry(barrelLathePts, 10);
+    var barrelHoopGeo = new THREE.TorusGeometry(0.50, 0.035, 6, 12);
+    barrelHoopGeo.rotateX(Math.PI / 2);
+
+    function createMarketStall(awningHex) {
+      var sg = new THREE.Group();
+      var woodM = pbrMat(0x78350f, 'wood');
+      var counter = new THREE.Mesh(stallCounterGeo, pbrMat(0xb45309, 'wood'));
+      counter.position.y = 0.52;
+      addOutline(counter, 1.03);
+      sg.add(counter);
+      [[-1.65, -0.65], [1.65, -0.65], [-1.65, 0.65], [1.65, 0.65]].forEach(function (p) {
+        var post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.8, 7), woodM);
+        post.position.set(p[0], 1.4, p[1]);
+        sg.add(post);
+      });
+      var awning = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.15, 1.15, 4.0, 10, 1, false, -Math.PI * 0.45, Math.PI * 0.9),
+        pbrMat(awningHex || 0xe11d48, 'cloth')
+      );
+      awning.rotation.z = Math.PI / 2;
+      awning.rotation.y = Math.PI / 2;
+      awning.position.set(0, 2.25, 0.05);
+      addOutline(awning, 1.03);
+      sg.add(awning);
+      [0xf97316, 0x22c55e, 0xfbbf24, 0x38bdf8].forEach(function (fc, fi) {
+        var item = new THREE.Mesh(new THREE.SphereGeometry(0.22, 7, 6), pbrMat(fc, null));
+        item.position.set(-1.1 + fi * 0.72, 1.22, 0.15);
+        sg.add(item);
+      });
+      return sg;
+    }
+
+    function createBarrel() {
+      var bg = new THREE.Group();
+      var body = new THREE.Mesh(barrelGeo, pbrMat(0x92400e, 'wood'));
+      addOutline(body, 1.04);
+      var hoopMat = pbrMat(0x334155, 'metal');
+      var h1 = new THREE.Mesh(barrelHoopGeo, hoopMat); h1.position.y = 0.30;
+      var h2 = new THREE.Mesh(barrelHoopGeo, hoopMat); h2.position.y = 0.92;
+      bg.add(body, h1, h2);
+      return bg;
+    }
+
+    function createWell() {
+      var wg = new THREE.Group();
+      var stoneM = pbrMat(0x64748b, 'stone');
+      var woodM = pbrMat(0x78350f, 'wood');
+      var rim = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.45, 1.15, 12, 1, true), stoneM);
+      rim.position.y = 0.58;
+      var water = new THREE.Mesh(new THREE.CircleGeometry(1.25, 12), pbrMat(0x0284c7, 'water'));
+      water.rotation.x = -Math.PI / 2;
+      water.position.y = 0.65;
+      var p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 2.6, 7), woodM); p1.position.set(-1.15, 1.5, 0);
+      var p2 = p1.clone(); p2.position.x = 1.15;
+      var roof = new THREE.Mesh(new THREE.ConeGeometry(1.75, 1.1, 4), pbrMat(0xbe123c, 'roof'));
+      roof.rotation.y = Math.PI / 4;
+      roof.position.y = 3.15;
+      addOutline(roof, 1.03);
+      wg.add(rim, water, p1, p2, roof);
+      return wg;
+    }
+
+    var signBoardGeo = roundedExtrudeGeo(1.65, 0.55, 0.16, 0.12, 0.03);
+    function createSignpost() {
+      var sp = new THREE.Group();
+      var woodM = pbrMat(0x92400e, 'wood');
+      var post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 2.3, 7), woodM);
+      post.position.y = 1.15;
+      var b1 = new THREE.Mesh(signBoardGeo, pbrMat(0xfde68a, 'wood'));
+      b1.position.set(0.25, 1.85, 0); b1.rotation.y = 0.18;
+      var b2 = new THREE.Mesh(signBoardGeo, pbrMat(0xfef3c7, 'wood'));
+      b2.position.set(-0.2, 1.25, 0.06); b2.rotation.y = -0.25;
+      sp.add(post, b1, b2);
+      return sp;
+    }
+
+    function createFlowerPatch(colorHex) {
+      var fg = new THREE.Group();
+      var fMat = pbrMat(colorHex || 0xf472b6, null);
+      var lMat = pbrMat(0x22c55e, null);
+      [[-0.35, 0.2], [0.35, -0.2], [0, 0.4], [-0.2, -0.35]].forEach(function (fp) {
+        var stem = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.35, 5), lMat);
+        stem.position.set(fp[0], 0.16, fp[1]);
+        var bloom = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 5), fMat);
+        bloom.position.set(fp[0], 0.38, fp[1]);
+        fg.add(stem, bloom);
+      });
+      return fg;
+    }
+
     return {
       tex: tex,
       pbrMat: pbrMat,
       toonMat: function (c, e) { return pbrMat(c, null, e); },
       addOutline: addOutline,
+      roundedExtrudeGeo: roundedExtrudeGeo,
       createHeroModel: createHeroModel,
       createPetModel: createPetModel,
       createNPCModel: createNPCModel,
@@ -2801,7 +3068,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       createBossModel: createBossModel,
       createHouseModel: createHouseModel,
       createTreeModel: createTreeModel,
-      createMountainModel: createMountainModel
+      createMountainModel: createMountainModel,
+      createMarketStall: createMarketStall,
+      createBarrel: createBarrel,
+      createWell: createWell,
+      createSignpost: createSignpost,
+      createFlowerPatch: createFlowerPatch
     };
   }
 
@@ -2834,21 +3106,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           }
         } catch (e) {}
       }
+      window.__autoLandscapeRotated = false;
+      window.__rotateHintDismissed = false;
       function fitStageToViewport() {
         var vw = window.innerWidth || document.documentElement.clientWidth || 1280;
         var vh = window.innerHeight || document.documentElement.clientHeight || 720;
         var isPortrait = vw < vh;
-        var effW = isPortrait ? vh : vw;
-        var effH = isPortrait ? vw : vh;
-        var scale = Math.min(effW / 1280, effH / 720);
-        var stageW = Math.max(1280, Math.round(effW / scale));
-        var stageH = Math.max(720, Math.round(effH / scale));
-        window.__autoLandscapeRotated = isPortrait;
+        var scale, stageW, stageH;
+        if (isPortrait) {
+          scale = vw / 640;
+          stageW = 640;
+          stageH = Math.max(920, Math.round(vh / scale));
+          shell.classList.add('portrait-mode');
+        } else {
+          scale = Math.min(vw / 1280, vh / 720);
+          stageW = Math.max(1280, Math.round(vw / scale));
+          stageH = Math.max(720, Math.round(vh / scale));
+          shell.classList.remove('portrait-mode');
+        }
+        var rotHint = document.getElementById('portrait-rotate-hint');
+        if (rotHint) {
+          if (isPortrait && !window.__rotateHintDismissed) rotHint.removeAttribute('hidden');
+          else rotHint.setAttribute('hidden', '');
+        }
+        window.__autoLandscapeRotated = false;
         window.__stageScale = scale;
         shell.style.width = stageW + 'px';
         shell.style.height = stageH + 'px';
-        shell.style.transform = 'translate(-50%, -50%)' + (isPortrait ? ' rotate(90deg)' : '') + ' scale(' + scale.toFixed(4) + ')';
+        shell.style.transform = 'translate(-50%, -50%) scale(' + scale.toFixed(4) + ')';
         if (typeof window.__resizeGameCanvas === 'function') window.__resizeGameCanvas();
+      }
+      var btnDismissRotate = document.getElementById('btn-dismiss-rotate');
+      if (btnDismissRotate) {
+        btnDismissRotate.addEventListener('click', function () {
+          window.__rotateHintDismissed = true;
+          var rotHint = document.getElementById('portrait-rotate-hint');
+          if (rotHint) rotHint.setAttribute('hidden', '');
+        });
+      }
+      var btnHudMore = document.getElementById('btn-hud-more');
+      var hudMoreStrip = document.getElementById('hud-more-strip');
+      if (btnHudMore && hudMoreStrip) {
+        btnHudMore.addEventListener('click', function () {
+          if (hudMoreStrip.hasAttribute('hidden')) hudMoreStrip.removeAttribute('hidden');
+          else hudMoreStrip.setAttribute('hidden', '');
+        });
       }
       fitStageToViewport();
       tryLockLandscapeFullscreen();
@@ -3288,6 +3590,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var mode = modeOverride || selectedGameMode;
         if (mode === 'duel' && !isFeatureUnlocked(6, 'Duel')) return;
         isPaused = false;
+        gameOverActive = false;
+        document.querySelectorAll('[id^="modal-"]').forEach(function (m) { m.setAttribute('hidden', ''); });
+        var ed = document.getElementById('elder-dialogue');
+        if (ed) ed.setAttribute('hidden', '');
+        if (typeof elderDialogOpen !== 'undefined') elderDialogOpen = false;
+        if (typeof elderTypeTimer !== 'undefined') clearInterval(elderTypeTimer);
+        if (typeof player !== 'undefined') {
+          player.attackTimer = 0;
+          player.dashTimer = 0;
+          player.kbx = 0;
+          player.kby = 0;
+          if (typeof player.yaw !== 'number') player.yaw = Math.PI / 2;
+        }
+        var rb = document.getElementById('ruins-boss-bar');
+        if (rb && (typeof shadowBoss === 'undefined' || (!shadowBoss.active && (typeof emberBoss === 'undefined' || !emberBoss.active)))) {
+          rb.hidden = true;
+        }
         startScreen.setAttribute('hidden', '');
         loadingScreen.setAttribute('hidden', '');
         var sb = document.getElementById('start-story-beat');
@@ -3304,6 +3623,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (typeof duelState !== 'undefined' && duelState.active && typeof exitDuelArena === 'function') {
           exitDuelArena(false);
         }
+        if (typeof resetCameraBehindHero === 'function') resetCameraBehindHero();
+        if (typeof updateObjectiveArrowHud === 'function') updateObjectiveArrowHud();
         updateTutorialUI();
         if (mode === 'multiplayer') {
           showDiscovery('Multiplayer Co-op Active · Ally Sora joined Emerald Valley!');
@@ -5035,13 +5356,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
       if (!use2DFallback) {
         try {
-          renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, powerPreference: 'high-performance' });
-          renderer.shadowMap.enabled = false;
+          renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !isLiteActive(), powerPreference: 'high-performance' });
+          renderer.shadowMap.enabled = !isLiteActive();
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
           renderer.setClearColor(0x38bdf8, 1);
           scene = new THREE.Scene();
-          scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0085);
-          camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 155);
-          camera.position.set(-52, 8.5, 14);
+          scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0068);
+          camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 165);
+          camera.position.set(-52, 6.5, 11);
           canvas.addEventListener('webglcontextlost', function (e) {
             e.preventDefault();
             use2DFallback = true;
@@ -5071,10 +5393,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           canvas2d.height = Math.round(h * scale);
           return;
         }
+        renderer.shadowMap.enabled = !liteNow;
         renderer.setPixelRatio(scale);
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
-        camera.far = liteNow ? 95 : 155;
+        camera.far = liteNow ? 95 : 165;
         camera.updateProjectionMatrix();
       }
       window.__resizeGameCanvas = resizeCanvas;
@@ -5120,16 +5443,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       var cameraMode = '3d';
       var camOrbitYaw = 0;
-      var camOrbitPitch = 0.46;
-      var camZoomDist = 14.5;
+      var camOrbitPitch = 0.28;
+      var camZoomDist = 9.8;
       var camUserLastDrag = 0;
       window.__camState = function () { return { yaw: camOrbitYaw, pitch: camOrbitPitch, zoom: camZoomDist }; };
 
       function resetCameraBehindHero(toastMsg) {
         var behindYaw = (typeof player.yaw === 'number' ? player.yaw : 0) + Math.PI;
         camOrbitYaw = behindYaw;
-        camOrbitPitch = 0.46;
-        camZoomDist = 14.5;
+        camOrbitPitch = 0.28;
+        camZoomDist = 9.8;
         camUserLastDrag = 0;
         if (toastMsg && typeof showDiscovery === 'function') showDiscovery(toastMsg);
       }
@@ -5170,13 +5493,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       // Free 360° Finger/Mouse Drag Orbit, Double-Tap Reset & Pinch-to-Zoom on World Stage
+      var joyPointerId = null;
+      var activeBtnPointers = {};
       var camPointers = {};
       var camLastPinchDist = 0;
       var lastWorldTapTime = 0;
       var lastWorldTapX = 0, lastWorldTapY = 0;
       function isUiControlTarget(t) {
         if (!t || !t.closest) return false;
-        return !!t.closest('#joystick-zone, button, a, input, select, textarea, #elder-dialogue, #tutorial-hint, [id^="modal-"]');
+        return !!t.closest('#joystick-zone, #action-cluster, button, a, input, select, textarea, #elder-dialogue, #tutorial-hint, [id^="modal-"]');
       }
       shell.addEventListener('pointerdown', function (e) {
         spawnTapNeon(e.clientX, e.clientY);
@@ -5185,7 +5510,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           btnEl.classList.add('btn-pushed');
           setTimeout(function () { btnEl.classList.remove('btn-pushed'); }, 110);
         }
-        if (isUiControlTarget(e.target)) return;
+        if (e.pointerId === joyPointerId || activeBtnPointers[e.pointerId] || isUiControlTarget(e.target)) return;
         var nowTap = Date.now();
         if (Object.keys(camPointers).length === 0 && nowTap - lastWorldTapTime < 280 && Math.hypot(e.clientX - lastWorldTapX, e.clientY - lastWorldTapY) < 22) {
           lastWorldTapTime = 0;
@@ -5203,7 +5528,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       });
       window.addEventListener('pointermove', function (e) {
-        if (!camPointers[e.pointerId]) return;
+        if (e.pointerId === joyPointerId || activeBtnPointers[e.pointerId] || !camPointers[e.pointerId]) return;
         var prev = camPointers[e.pointerId];
         var rawDx = e.clientX - prev.x;
         var rawDy = e.clientY - prev.y;
@@ -6370,7 +6695,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (initLvBadge) initLvBadge.textContent = 'LV ' + String(playerStats.lv).padStart(2, '0');
       if (initXpBar) initXpBar.style.width = Math.min(100, Math.round((playerStats.xp / playerStats.maxXp) * 100)) + '%';
 
-      // Joystick controls
+      // Independent Multi-Touch Virtual Joystick (tracks its own pointerId + setPointerCapture)
       var joyZone = document.getElementById('joystick-zone');
       var joyKnob = document.getElementById('joystick-knob');
       var dragging = false;
@@ -6381,20 +6706,43 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var sc = window.__stageScale || 1;
         var dx = (window.__autoLandscapeRotated ? sy : sx) / sc;
         var dy = (window.__autoLandscapeRotated ? -sx : sy) / sc;
-        var maxD = 36;
+        var maxD = Math.max(32, (joyZone.clientWidth || 148) * 0.34);
         var dist = Math.hypot(dx, dy);
         if (dist > maxD) { dx = dx / dist * maxD; dy = dy / dist * maxD; }
         joyKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
         joyX = dx / maxD;
         joyY = dy / maxD;
       }
-      joyZone.addEventListener('pointerdown', function (e) { dragging = true; updateJoy(e.clientX, e.clientY); });
-      window.addEventListener('pointermove', function (e) { if (dragging) updateJoy(e.clientX, e.clientY); });
-      window.addEventListener('pointerup', function () {
+      function releaseJoy(e) {
+        if (!dragging || (e && e.pointerId !== undefined && e.pointerId !== joyPointerId)) return;
+        joyPointerId = null;
         dragging = false;
         joyX = 0; joyY = 0;
         joyKnob.style.transform = 'translate(0px,0px)';
+      }
+      joyZone.addEventListener('pointerdown', function (e) {
+        if (joyPointerId !== null) return;
+        e.preventDefault();
+        e.stopPropagation();
+        joyPointerId = e.pointerId;
+        try { joyZone.setPointerCapture(e.pointerId); } catch (_) {}
+        dragging = true;
+        updateJoy(e.clientX, e.clientY);
       });
+      joyZone.addEventListener('pointermove', function (e) {
+        if (!dragging || e.pointerId !== joyPointerId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        updateJoy(e.clientX, e.clientY);
+      });
+      joyZone.addEventListener('pointerup', releaseJoy);
+      joyZone.addEventListener('pointercancel', releaseJoy);
+      joyZone.addEventListener('lostpointercapture', releaseJoy);
+      window.addEventListener('pointermove', function (e) {
+        if (dragging && e.pointerId === joyPointerId) updateJoy(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointerup', releaseJoy);
+      window.addEventListener('pointercancel', releaseJoy);
 
       // Keyboard WASD + Shift Dash
       var keys = {};
@@ -6408,8 +6756,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
       window.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
 
-      // Actions: Dash (LV 2), Jump (LV 1), Attack (LV 1), Element Skill (LV 3), Crystal Rifle (LV 4)
-      document.getElementById('btn-dash').addEventListener('click', function () {
+      // Multi-Touch Action Buttons: Dash (LV 2), Jump (LV 1), Attack (LV 1), Skills (LV 4/5)
+      var attackHeld = false;
+      function bindMultiTouchAction(el, onDown, onUp) {
+        if (!el) return;
+        el.addEventListener('pointerdown', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          activeBtnPointers[e.pointerId] = el.id;
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+          el.classList.add('btn-pushed');
+          el.dataset.lastPtrTs = String(Date.now());
+          spawnTapNeon(e.clientX, e.clientY);
+          onDown();
+        });
+        function releaseBtn(e) {
+          if (activeBtnPointers[e.pointerId] !== el.id) return;
+          delete activeBtnPointers[e.pointerId];
+          el.classList.remove('btn-pushed');
+          if (onUp) onUp();
+        }
+        el.addEventListener('pointerup', releaseBtn);
+        el.addEventListener('pointercancel', releaseBtn);
+        el.addEventListener('lostpointercapture', releaseBtn);
+        el.addEventListener('click', function (e) {
+          if (Date.now() - Number(el.dataset.lastPtrTs || 0) < 260) return;
+          onDown();
+          if (onUp) onUp();
+        });
+      }
+
+      function triggerDash() {
         if (!isFeatureUnlocked(2, 'Anime Dash')) return;
         if (player.dashCd <= 0) {
           player.dashTimer = 11;
@@ -6418,12 +6795,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             spawnParticle({ x: player.x, y: player.y - 18, vx: -player.facing * (1.5 + Math.random() * 2), vy: (Math.random() - 0.5) * 1.5, life: 16, type: 'plasma' });
           }
         }
-      });
-      document.getElementById('btn-jump').addEventListener('click', function () {
+      }
+      function triggerJump() {
         if (player.z === 0) player.vz = 9.5;
-      });
-      document.getElementById('btn-attack').addEventListener('click', function () {
-        if (player.deathTimer > 0 || gameOverActive) return;
+      }
+      function triggerAttack() {
+        if (player.deathTimer > 0 || gameOverActive || player.attackTimer > 6) return;
         playSfx('hit');
         advanceTutorial(3);
         player.comboStep = (player.comboStep % 3) + 1;
@@ -6442,6 +6819,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             type: 'plasma'
           });
         }
+      }
+      bindMultiTouchAction(document.getElementById('btn-dash'), triggerDash);
+      bindMultiTouchAction(document.getElementById('btn-jump'), triggerJump);
+      bindMultiTouchAction(document.getElementById('btn-attack'), function () {
+        attackHeld = true;
+        triggerAttack();
+      }, function () {
+        attackHeld = false;
       });
       function castEquippedSkill(slotIdx) {
         var reqLv = slotIdx === 0 ? 5 : 4;
@@ -6486,12 +6871,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           addFloatingText(player.x, player.y - 52, 'CRYSTAL SHIELD!', '#a855f7');
         }
       }
-      document.getElementById('btn-skill-2').addEventListener('click', function () {
-        castEquippedSkill(1);
-      });
-      document.getElementById('btn-skill-1').addEventListener('click', function () {
-        castEquippedSkill(0);
-      });
+      bindMultiTouchAction(document.getElementById('btn-skill-2'), function () { castEquippedSkill(1); });
+      bindMultiTouchAction(document.getElementById('btn-skill-1'), function () { castEquippedSkill(0); });
 
       var WORLD_W = 2600;
       var camX = 0;
@@ -6815,6 +7196,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         updateDuelHud();
       }
 
+      window.worldColliders = window.worldColliders || [];
       function isBlocked(nx, ny) {
         if (duelState.active) {
           return Math.hypot(nx - DUEL_ARENA.x, ny - DUEL_ARENA.y) > DUEL_ARENA.r - 12;
@@ -6823,6 +7205,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (nx > 450 && nx < 540 && (ny < 365 || ny > 430)) return true;
         if (nx > 90 && nx < 220 && ny > 265 && ny < 345) return true;
         if (nx > 235 && nx < 355 && ny > 170 && ny < 245) return true;
+        if (window.worldColliders.length > 0) {
+          var hx3 = (nx - 660) * 0.14;
+          var hz3 = (ny - 400) * 0.14;
+          var hr = 0.72;
+          for (var ci = 0; ci < window.worldColliders.length; ci++) {
+            var wc = window.worldColliders[ci];
+            if (wc.type === 'box') {
+              if (hx3 > wc.minX - hr && hx3 < wc.maxX + hr && hz3 > wc.minZ - hr && hz3 < wc.maxZ + hr) return true;
+            } else if (wc.type === 'cyl') {
+              var dx = hx3 - wc.x, dz = hz3 - wc.z;
+              var rr = wc.r + hr;
+              if (dx * dx + dz * dz < rr * rr) return true;
+            }
+          }
+        }
         if (!isChapter1Complete() && nx > 1740) {
           var nowT = Date.now();
           if (nowT - _lastGateToast > 2200) {
@@ -6982,6 +7379,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         player.wasInAir = inAirNow;
         if (player.squashTimer > 0) player.squashTimer--;
 
+        if (attackHeld && player.attackTimer <= 0 && !elderDialogOpen) {
+          triggerAttack();
+        }
         if (player.attackTimer > 0) player.attackTimer--;
         if (player.comboResetTimer > 0) {
           player.comboResetTimer--;
@@ -7560,48 +7960,83 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           var toonMat = AM.toonMat;
           var addAnimeOutline = AM.addOutline;
 
-      var hemiLight = new THREE.HemisphereLight(0xa5f3fc, 0x166534, 1.05);
+      var hemiLight = new THREE.HemisphereLight(0xa5f3fc, 0x166534, 1.08);
       scene.add(hemiLight);
-      var dirLight = new THREE.DirectionalLight(0xfffbeb, 1.25);
-      dirLight.position.set(18, 34, 22);
+      var dirLight = new THREE.DirectionalLight(0xfffbeb, 1.28);
+      dirLight.position.set(22, 38, 24);
+      if (!isLiteActive()) {
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.set(1024, 1024);
+        dirLight.shadow.camera.near = 5;
+        dirLight.shadow.camera.far = 110;
+        dirLight.shadow.camera.left = -45;
+        dirLight.shadow.camera.right = 45;
+        dirLight.shadow.camera.top = 45;
+        dirLight.shadow.camera.bottom = -45;
+        dirLight.shadow.bias = -0.001;
+      }
       scene.add(dirLight);
       var ruinsLight = new THREE.PointLight(0xf43f5e, 1.8, 45);
       ruinsLight.position.set(to3DX(980), 6, to3DZ(405));
       scene.add(ruinsLight);
 
-      // PBR Textured Emerald Meadow Ground (Ghaas) & Packed Earth Trails
-      var ground = new THREE.Mesh(new THREE.PlaneGeometry(360, 180), AM.pbrMat(0xffffff, 'grass'));
-      ground.rotation.x = -Math.PI / 2;
+      // Warm Cartoon Sun Disc in Daytime Sky
+      var sunGroup = new THREE.Group();
+      var sunDisc = new THREE.Mesh(new THREE.SphereGeometry(4.2, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      var sunHalo = new THREE.Mesh(new THREE.SphereGeometry(6.2, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.24 }));
+      sunGroup.add(sunDisc, sunHalo);
+      sunGroup.position.set(-28, 36, -68);
+      scene.add(sunGroup);
+
+      // Rolling Open-World Terrain Helper (Flat playable valley/paths/ruins, gentle rolling hills outside)
+      function getTerrainY(x3, z3) {
+        var absZ = Math.abs(z3);
+        if (absZ < 17) return 0;
+        // Keep river channel & waterfall flat
+        if (Math.abs(x3 - to3DX(495)) < 8) return 0;
+        var t = Math.min(1, (absZ - 17) / 28);
+        var smoothT = t * t * (3 - 2 * t);
+        var wave = Math.sin(x3 * 0.09) * 1.4 + Math.cos(z3 * 0.11 + x3 * 0.04) * 1.2 + Math.sin(x3 * 0.21 - z3 * 0.16) * 0.45;
+        return Math.max(0, smoothT * (1.8 + wave));
+      }
+
+      // Rolling Emerald Meadow Ground & Packed Earth Trails
+      var groundGeo = new THREE.PlaneGeometry(380, 220, 64, 36);
+      groundGeo.rotateX(-Math.PI / 2);
+      var gPos = groundGeo.attributes.position;
+      for (var gi = 0; gi < gPos.count; gi++) {
+        var vx = gPos.getX(gi) + 32;
+        var vz = gPos.getZ(gi);
+        gPos.setY(gi, getTerrainY(vx, vz));
+      }
+      groundGeo.computeVertexNormals();
+      var ground = new THREE.Mesh(groundGeo, AM.pbrMat(0xffffff, 'grass'));
       ground.position.x = 32;
+      ground.receiveShadow = true;
       scene.add(ground);
 
       var meadowPath = new THREE.Mesh(new THREE.PlaneGeometry(168, 5.8), AM.pbrMat(0xffffff, 'path'));
       meadowPath.rotation.x = -Math.PI / 2;
-      meadowPath.position.set(8, 0.02, to3DZ(398));
+      meadowPath.position.set(8, 0.03, to3DZ(398));
+      meadowPath.receiveShadow = true;
       scene.add(meadowPath);
 
       var villageBranchPath = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 20), AM.pbrMat(0xffffff, 'path'));
       villageBranchPath.rotation.x = -Math.PI / 2;
-      villageBranchPath.position.set(to3DX(295), 0.022, to3DZ(300));
+      villageBranchPath.position.set(to3DX(295), 0.032, to3DZ(300));
+      villageBranchPath.receiveShadow = true;
       scene.add(villageBranchPath);
 
       var forestBranchPath = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 22), AM.pbrMat(0xffffff, 'path'));
       forestBranchPath.rotation.x = -Math.PI / 2;
-      forestBranchPath.position.set(to3DX(680), 0.022, to3DZ(490));
+      forestBranchPath.position.set(to3DX(680), 0.032, to3DZ(490));
+      forestBranchPath.receiveShadow = true;
       scene.add(forestBranchPath);
 
-      var rimMat = AM.pbrMat(0x4ade80, 'grass');
-      var rimTop = new THREE.Mesh(new THREE.BoxGeometry(176, 0.65, 0.9), rimMat);
-      rimTop.position.set(8, 0.32, to3DZ(148));
-      scene.add(rimTop);
-      var rimBot = rimTop.clone();
-      rimBot.position.set(8, 0.32, to3DZ(652));
-      scene.add(rimBot);
-
-      // Glossy PBR Crystal River + Animated Ripples & Wooden Planked Bridge
-      var river = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 76), AM.pbrMat(0x0ea5e9, 'water', { roughness: 0.14, metalness: 0.35 }));
+      // Glossy PBR Crystal River + Animated Ripples & Sculpted Arched Wooden Bridge
+      var river = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 96), AM.pbrMat(0x0ea5e9, 'water', { roughness: 0.14, metalness: 0.35 }));
       river.rotation.x = -Math.PI / 2;
-      river.position.set(to3DX(495), 0.03, 0);
+      river.position.set(to3DX(495), 0.035, 0);
       scene.add(river);
 
       var riverRipples = [];
@@ -7609,7 +8044,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       for (var rp = 0; rp < 8; rp++) {
         var rMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 3.6), rippleMat);
         rMesh.rotation.x = -Math.PI / 2;
-        rMesh.position.set(to3DX(495) + (rp % 2 === 0 ? -1.4 : 1.4), 0.05, -28 + rp * 8.0);
+        rMesh.position.set(to3DX(495) + (rp % 2 === 0 ? -1.4 : 1.4), 0.055, -28 + rp * 8.0);
         scene.add(rMesh);
         riverRipples.push(rMesh);
       }
@@ -7631,13 +8066,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       scene.add(waterfallGroup);
       registerCull(waterfallGroup, to3DX(495), to3DZ(185), 'mountain', 9, 8);
 
-      var bridge = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.6, 5.6), AM.pbrMat(0xb45309, 'wood'));
-      bridge.position.set(to3DX(495), 0.3, to3DZ(397));
+      var bridge = new THREE.Mesh(AM.roundedExtrudeGeo(8.8, 0.55, 5.6, 0.25, 0.05), AM.pbrMat(0xb45309, 'wood'));
+      bridge.position.set(to3DX(495), 0.32, to3DZ(397));
+      bridge.castShadow = true;
+      bridge.receiveShadow = true;
       addAnimeOutline(bridge, 1.03);
       scene.add(bridge);
       var railMat = AM.pbrMat(0xfde68a, 'wood');
-      var rail1 = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.4, 0.28), railMat);
-      rail1.position.set(to3DX(495), 0.76, to3DZ(366));
+      var rail1 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 8.6, 8), railMat);
+      rail1.rotation.z = Math.PI / 2;
+      rail1.position.set(to3DX(495), 0.86, to3DZ(366));
       scene.add(rail1);
       var rail2 = rail1.clone();
       rail2.position.z = to3DZ(428);
@@ -7684,17 +8122,72 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         registerCull(bGroup, to3DX(bx), bz);
       });
 
-      // 3D Village Guild Hall + 2nd Village Cottage (Open-World Settlement)
-      var guildGroup = AM.createHouseModel();
-      guildGroup.position.set(to3DX(155), 0, to3DZ(298));
+      // 3D Village Guild Hall + 2nd & 3rd Distinct Cottages + Market Stalls, Well, Barrels & Signposts
+      var guildGroup = AM.createHouseModel(0);
+      guildGroup.position.set(to3DX(155), getTerrainY(to3DX(155), to3DZ(298)), to3DZ(298));
       scene.add(guildGroup);
       registerCull(guildGroup, to3DX(155), to3DZ(298), 'house', 10, 9);
+      window.worldColliders.push({ type: 'box', minX: to3DX(155) - 6.2, maxX: to3DX(155) + 6.2, minZ: to3DZ(298) - 5.2, maxZ: to3DZ(298) + 5.2, maxY: 9.2 });
 
-      var cottageGroup = AM.createHouseModel();
-      cottageGroup.scale.set(0.82, 0.82, 0.82);
-      cottageGroup.position.set(to3DX(295), 0, to3DZ(205));
+      var cottageGroup = AM.createHouseModel(1);
+      cottageGroup.scale.set(0.84, 0.84, 0.84);
+      cottageGroup.position.set(to3DX(295), getTerrainY(to3DX(295), to3DZ(205)), to3DZ(205));
       scene.add(cottageGroup);
       registerCull(cottageGroup, to3DX(295), to3DZ(205), 'house', 8.5, 7.5);
+      window.worldColliders.push({ type: 'box', minX: to3DX(295) - 5.2, maxX: to3DX(295) + 5.2, minZ: to3DZ(205) - 4.4, maxZ: to3DZ(205) + 4.4, maxY: 7.8 });
+
+      var innGroup = AM.createHouseModel(2);
+      innGroup.scale.set(0.88, 0.88, 0.88);
+      innGroup.rotation.y = -0.35;
+      innGroup.position.set(to3DX(375), getTerrainY(to3DX(375), to3DZ(535)), to3DZ(535));
+      scene.add(innGroup);
+      registerCull(innGroup, to3DX(375), to3DZ(535), 'house', 8.8, 7.8);
+      window.worldColliders.push({ type: 'box', minX: to3DX(375) - 5.4, maxX: to3DX(375) + 5.4, minZ: to3DZ(535) - 4.6, maxZ: to3DZ(535) + 4.6, maxY: 8.2 });
+
+      [
+        [240, 340, 0xe11d48, 0.15],
+        [338, 345, 0x0284c7, -0.22]
+      ].forEach(function (ms) {
+        var stall = AM.createMarketStall(ms[2]);
+        stall.position.set(to3DX(ms[0]), 0, to3DZ(ms[1]));
+        stall.rotation.y = ms[3];
+        scene.add(stall);
+        registerCull(stall, to3DX(ms[0]), to3DZ(ms[1]));
+        window.worldColliders.push({ type: 'cyl', x: to3DX(ms[0]), z: to3DZ(ms[1]), r: 1.75, maxY: 3.4 });
+      });
+
+      var villageWell = AM.createWell();
+      villageWell.position.set(to3DX(268), 0, to3DZ(438));
+      scene.add(villageWell);
+      registerCull(villageWell, to3DX(268), to3DZ(438));
+      window.worldColliders.push({ type: 'cyl', x: to3DX(268), z: to3DZ(438), r: 1.45, maxY: 3.6 });
+
+      [[192, 336], [202, 342], [352, 505], [462, 365]].forEach(function (bp) {
+        var barrel = AM.createBarrel();
+        barrel.position.set(to3DX(bp[0]), 0, to3DZ(bp[1]));
+        scene.add(barrel);
+        registerCull(barrel, to3DX(bp[0]), to3DZ(bp[1]));
+      });
+
+      [[448, 430, 0.2], [755, 360, -0.3]].forEach(function (sp) {
+        var sign = AM.createSignpost();
+        sign.position.set(to3DX(sp[0]), 0, to3DZ(sp[1]));
+        sign.rotation.y = sp[2];
+        scene.add(sign);
+        registerCull(sign, to3DX(sp[0]), to3DZ(sp[1]));
+      });
+
+      [
+        [140, 445, 0xf472b6], [225, 465, 0xfbbf24], [320, 440, 0x38bdf8],
+        [440, 320, 0xf472b6], [560, 455, 0xfbbf24], [650, 340, 0xa855f7],
+        [720, 460, 0xf472b6], [1280, 310, 0xf472b6], [1390, 470, 0x38bdf8]
+      ].forEach(function (fp) {
+        var fPatch = AM.createFlowerPatch(fp[2]);
+        var fx3 = to3DX(fp[0]), fz3 = to3DZ(fp[1]);
+        fPatch.position.set(fx3, getTerrainY(fx3, fz3), fz3);
+        scene.add(fPatch);
+        registerCull(fPatch, fx3, fz3);
+      });
 
       // Secret Sakura Cave (Sculpted Dodecahedron Boulders + Glowing Octahedron Crystal)
       var caveGroup = new THREE.Group();
@@ -7713,6 +8206,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       caveGroup.add(caveGlow);
       scene.add(caveGroup);
       registerCull(caveGroup, to3DX(76), to3DZ(525));
+      window.worldColliders.push({ type: 'cyl', x: to3DX(76), z: to3DZ(525), r: 3.1, maxY: 4.6 });
 
       // Forest Clearing & Ancient Stone Arch (Southern Open-World Landmark)
       var forestArchGroup = new THREE.Group();
@@ -7724,7 +8218,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var aP2 = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.58, 4.2, 8), archMat);
       aP2.position.set(2.0, 2.1, 0);
       addAnimeOutline(aP2, 1.04);
-      var aLint = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.72, 1.1), archMat);
+      var aLint = new THREE.Mesh(AM.roundedExtrudeGeo(5.4, 0.72, 1.1, 0.22, 0.06), archMat);
       aLint.position.set(0, 4.35, 0);
       addAnimeOutline(aLint, 1.03);
       var aGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
@@ -7733,7 +8227,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       scene.add(forestArchGroup);
       registerCull(forestArchGroup, to3DX(680), to3DZ(570), 'ruins', 6, 5.5);
 
-      // Eastern Sakura Torii Shrine (Cylindrical Pillars + Metallic Gold Beam + Octahedron Shrine Orb)
+      // Eastern Sakura Torii Shrine (Cylindrical Pillars + Beveled Beams + Octahedron Shrine Orb)
       var torii = new THREE.Group();
       torii.position.set(to3DX(1322), 0, to3DZ(250));
       var toriiMat = AM.pbrMat(0xe11d48, 'wood');
@@ -7743,10 +8237,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var tP2 = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 5.8, 10), toriiMat);
       tP2.position.set(2.3, 2.9, 0);
       addAnimeOutline(tP2, 1.05);
-      var tTop = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.56, 0.85), toriiMat);
+      var tTop = new THREE.Mesh(AM.roundedExtrudeGeo(7.8, 0.56, 0.85, 0.20, 0.05), toriiMat);
       tTop.position.y = 5.8;
       addAnimeOutline(tTop, 1.03);
-      var tMid = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.40, 0.55), AM.pbrMat(0xfbbf24, 'metal'));
+      var tMid = new THREE.Mesh(AM.roundedExtrudeGeo(5.8, 0.40, 0.55, 0.16, 0.04), AM.pbrMat(0xfbbf24, 'metal'));
       tMid.position.y = 4.6;
       var shrineOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.68, 0), AM.pbrMat(0xf472b6, 'metal', { emissive: 0xf472b6, emissiveIntensity: 0.45 }));
       shrineOrb.position.set(0, 1.65, 0);
@@ -7757,13 +8251,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       // Mountain Trail Outpost & Pine Grove (x: 1450, y: 205)
       var trailGroup = new THREE.Group();
-      trailGroup.position.set(to3DX(1450), 0, to3DZ(205));
+      trailGroup.position.set(to3DX(1450), getTerrainY(to3DX(1450), to3DZ(205)), to3DZ(205));
       var trailBoulder = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1, 0), AM.pbrMat(0x475569, 'stone'));
       trailBoulder.position.set(-2.4, 1.3, -1.2);
       addAnimeOutline(trailBoulder, 1.04);
       var trailSign = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 2.0, 6), AM.pbrMat(0xb45309, 'wood'));
       trailSign.position.set(1.2, 1.0, 0.6);
-      var trailBoard = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.65, 0.18), AM.pbrMat(0xfde68a, 'wood'));
+      var trailBoard = new THREE.Mesh(AM.roundedExtrudeGeo(1.5, 0.65, 0.18, 0.12, 0.03), AM.pbrMat(0xfde68a, 'wood'));
       trailBoard.position.set(1.2, 1.7, 0.6);
       trailGroup.add(trailBoulder, trailSign, trailBoard);
       scene.add(trailGroup);
@@ -7801,7 +8295,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         torchFlames.push(flame);
       });
 
-      // Distant 3D Snow-Capped Mountains (360° Horizon Ring) + Sculpted Clouds + Smooth Sphere Red Moon
+      // Distant 3D Snow-Capped Mountains (360° Horizon Ring) + Sculpted Clouds + Gliding Sky Birds + Red Moon
       [
         [-52, -44, 16], [-26, -44, 22], [0, -44, 15], [28, -44, 22], [56, -44, 16],
         [-48, 48, 15], [0, 50, 19], [48, 48, 15],
@@ -7824,21 +8318,40 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         scene.add(cg);
         return cg;
       });
+      var skyBirds = [];
+      var birdMat = new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide });
+      for (var bi = 0; bi < 4; bi++) {
+        var bg = new THREE.Group();
+        var wL = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.22), birdMat);
+        wL.position.x = -0.32; wL.rotation.z = 0.25;
+        var wR = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.22), birdMat);
+        wR.position.x = 0.32; wR.rotation.z = -0.25;
+        bg.add(wL, wR);
+        bg.position.set(-30 + bi * 22, 13 + (bi % 2) * 2.5, -14 + bi * 6);
+        scene.add(bg);
+        skyBirds.push({ group: bg, baseZ: -14 + bi * 6, speed: 0.08 + bi * 0.02 });
+      }
       var redMoon = new THREE.Mesh(new THREE.SphereGeometry(3.8, 18, 14), new THREE.MeshBasicMaterial({ color: 0xe11d48 }));
       redMoon.position.set(16, 22, -48);
       redMoon.visible = false;
       scene.add(redMoon);
 
-      // 3D Swaying Sakura & Emerald Trees (Expanded across the full open world)
+      // 3D Swaying Sakura, Round & Pine Trees (Expanded across Valley & Rolling Hills)
       var treeTops = [];
       [
-        [210, 560], [330, 290], [410, 575], [585, 220], [740, 260],
-        [860, 540], [1120, 240], [1240, 560], [1480, 290], [1640, 520]
-      ].forEach(function (tp, i) {
-        var treeRig = AM.createTreeModel(i % 2 === 0);
-        treeRig.group.position.set(to3DX(tp[0]), 0, to3DZ(tp[1]));
+        [210, 560, 'sakura'], [330, 290, 'sakura'], [410, 575, 'round'], [585, 220, 'pine'],
+        [740, 260, 'round'], [860, 540, 'sakura'], [1120, 240, 'pine'], [1240, 560, 'round'],
+        [1480, 290, 'pine'], [1640, 520, 'sakura'],
+        [120, 145, 'pine'], [310, 125, 'pine'], [640, 130, 'pine'], [1020, 125, 'pine'],
+        [220, 675, 'round'], [540, 690, 'pine'], [910, 680, 'sakura'], [1380, 670, 'pine']
+      ].forEach(function (tp) {
+        var tx3 = to3DX(tp[0]), tz3 = to3DZ(tp[1]);
+        var ty3 = getTerrainY(tx3, tz3);
+        var treeRig = AM.createTreeModel(tp[2]);
+        treeRig.group.position.set(tx3, ty3, tz3);
         scene.add(treeRig.group);
-        registerCull(treeRig.group, to3DX(tp[0]), to3DZ(tp[1]), i % 2 === 0 ? 'sakura' : 'tree', 6.5, 7.5);
+        registerCull(treeRig.group, tx3, tz3, tp[2] === 'sakura' ? 'sakura' : 'tree', 6.5, 7.5);
+        window.worldColliders.push({ type: 'cyl', x: tx3, z: tz3, r: 0.95, maxY: ty3 + 6.5 });
         treeTops.push(treeRig.crown);
       });
 
@@ -7851,18 +8364,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return cm;
       });
 
-      // 3D Treasure Chests + Boss Reward Chest (Domed Lid + Base)
+      // 3D Treasure Chests + Boss Reward Chest (Box-Free Beveled Base + Domed Lid)
       function make3DChest(w, h, d, colHex) {
         var cg = new THREE.Group();
         var chestMat = toonMat(colHex);
-        var base = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.68, d), chestMat);
+        var base = new THREE.Mesh(AM.roundedExtrudeGeo(w, h * 0.68, d, 0.14, 0.03), chestMat);
         base.position.y = h * 0.34;
         addAnimeOutline(base, 1.06);
         var lid = new THREE.Mesh(new THREE.CylinderGeometry(d * 0.5, d * 0.5, w, 10, 1, false, 0, Math.PI), chestMat);
         lid.rotation.z = Math.PI / 2;
         lid.rotation.y = Math.PI / 2;
         lid.position.y = h * 0.68;
-        var clasp = new THREE.Mesh(new THREE.BoxGeometry(w * 0.18, h * 0.28, d * 0.15), AM.pbrMat(0xfef08a, 'metal'));
+        var clasp = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.12, w * 0.12, d * 0.16, 8), AM.pbrMat(0xfef08a, 'metal'));
+        clasp.rotation.x = Math.PI / 2;
         clasp.position.set(0, h * 0.66, d * 0.52);
         cg.add(base, lid, clasp);
         cg.material = chestMat;
@@ -7913,11 +8427,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var arenaR3 = DUEL_ARENA.r * 0.078;
       [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(function (cDir) {
         var bx = cDir[0] * arenaR3 * 0.72, bz = cDir[1] * arenaR3 * 0.72;
-        var post = new THREE.Mesh(new THREE.BoxGeometry(0.55, 3.6, 0.55), AM.pbrMat(0x475569, 'stone'));
+        var post = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 3.6, 8), AM.pbrMat(0x475569, 'stone'));
         post.position.set(bx, 1.8, bz);
-        var banner = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.6, 0.75), new THREE.MeshBasicMaterial({ color: 0x0ea5e9 }));
+        var banner = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 1.6), new THREE.MeshBasicMaterial({ color: 0x0ea5e9, side: THREE.DoubleSide }));
         banner.position.set(bx, 2.3, bz);
-        var dFlame = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.62, 0.52), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        var dFlame = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
         dFlame.position.set(bx, 3.95, bz);
         torchFlames.push(dFlame);
         duelArenaGroup.add(post, banner, dFlame);
@@ -7938,7 +8452,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var dashGhostPool = [];
       for (var dg = 0; dg < 3; dg++) {
         var gm = new THREE.Mesh(
-          new THREE.BoxGeometry(1.0, 2.6, 0.65),
+          new THREE.CylinderGeometry(0.44, 0.38, 2.3, 8),
           new THREE.MeshBasicMaterial({ color: 0x89ceff, transparent: true, opacity: 0.32 })
         );
         gm.visible = false;
@@ -7959,14 +8473,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return rig;
       });
 
-      // 3D Voxel Shadow Wave Pool & Shadow Guardian Boss
+      // 3D Shadow Wave Pool & Shadow Guardian Boss
       var waveMeshes = [];
       for (var wm = 0; wm < 3; wm++) {
         var wg = new THREE.Group();
-        var wBody = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.95, 1.45), toonMat(0x4c1d95));
+        var wBody = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 0), toonMat(0x4c1d95));
+        wBody.scale.set(0.95, 1.25, 0.85);
         wBody.position.y = 1.25;
         addAnimeOutline(wBody, 1.08);
-        var wEye = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.22, 0.2), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+        var wEye = new THREE.Mesh(new THREE.SphereGeometry(0.22, 6, 5), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+        wEye.scale.set(1.6, 0.6, 0.8);
         wEye.position.set(0, 1.35, 0.78);
         wg.add(wBody, wEye);
         wg.visible = false;
@@ -7988,7 +8504,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       bossSlamRing.visible = false;
       scene.add(bossSlamRing);
 
-      // 3D Skill Magic Circle & Pixel Projectiles & Sakura Petals
+      // 3D Skill Magic Circle & Projectiles & Sakura Petals
       var skillRing3D = new THREE.Mesh(
         new THREE.RingGeometry(2.6, 3.3, 8),
         new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.8 })
@@ -7999,7 +8515,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       var bulletPool = [];
       for (var bp = 0; bp < 10; bp++) {
-        var bm = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), new THREE.MeshBasicMaterial({ color: 0x89ceff }));
+        var bm = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), new THREE.MeshBasicMaterial({ color: 0x89ceff }));
         bm.visible = false;
         scene.add(bm);
         bulletPool.push(bm);
@@ -8007,7 +8523,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       var bossOrbPool = [];
       for (var bo = 0; bo < 6; bo++) {
-        var bom = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 0.75), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+        var bom = new THREE.Mesh(new THREE.SphereGeometry(0.46, 8, 6), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
         bom.visible = false;
         scene.add(bom);
         bossOrbPool.push(bom);
@@ -8062,9 +8578,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var emberGateGroup = new THREE.Group();
       emberGateGroup.position.set(to3DX(1755), 0, to3DZ(400));
       var gateMat = AM.pbrMat(0x44403c, 'stone');
-      var gP1 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 6.4, 1.1), gateMat); gP1.position.set(0, 3.2, -3.6);
-      var gP2 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 6.4, 1.1), gateMat); gP2.position.set(0, 3.2, 3.6);
-      var gTop = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.1, 8.6), gateMat); gTop.position.set(0, 6.6, 0);
+      var gP1 = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 6.4, 8), gateMat); gP1.position.set(0, 3.2, -3.6);
+      var gP2 = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 6.4, 8), gateMat); gP2.position.set(0, 3.2, 3.6);
+      var gTop = new THREE.Mesh(AM.roundedExtrudeGeo(1.4, 1.1, 8.6, 0.25, 0.06), gateMat); gTop.position.set(0, 6.6, 0);
       var emberGateSeal = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 5.6), new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
       emberGateSeal.rotation.y = Math.PI / 2;
       emberGateSeal.position.set(0, 3.0, 0);
@@ -8073,9 +8589,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       registerCull(emberGateGroup, to3DX(1755), to3DZ(400), 'ruins', 8, 8);
 
       [1920, 2080, 2260, 2440].forEach(function (px, idx) {
-        var pil = new THREE.Mesh(new THREE.BoxGeometry(1.6, 4.4 + (idx % 2) * 1.4, 1.6), gateMat);
+        var pilH = 4.4 + (idx % 2) * 1.4;
+        var pil = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.88, pilH, 8), gateMat);
         var pz = to3DZ(idx % 2 === 0 ? 295 : 510);
-        pil.position.set(to3DX(px), (4.4 + (idx % 2) * 1.4) / 2, pz);
+        pil.position.set(to3DX(px), pilH / 2, pz);
         addAnimeOutline(pil, 1.04);
         scene.add(pil);
         registerCull(pil, to3DX(px), pz, 'ruins', 5, 6);
@@ -8084,7 +8601,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var emberBrazierMeshes = emberBraziers.map(function (bz) {
         var bg = new THREE.Group();
         bg.position.set(to3DX(bz.x), 0, to3DZ(bz.y));
-        var base = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.5, 1.3), gateMat);
+        var base = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.58, 1.5, 8), gateMat);
         base.position.y = 0.75;
         var flame = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.4, 5), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
         flame.position.y = 2.1;
@@ -8107,8 +8624,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       emberBoss3D.visible = false;
       scene.add(emberBoss3D);
 
-      var emberChest3D = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 1.2), AM.pbrMat(0xf97316, 'metal', { emissive: 0xf97316, emissiveIntensity: 0.35 }));
-      emberChest3D.position.set(to3DX(2290), 0.6, to3DZ(405));
+      var emberChest3D = make3DChest(1.7, 1.25, 1.25, 0xf97316);
+      emberChest3D.position.set(to3DX(2290), 0, to3DZ(405));
       emberChest3D.visible = false;
       scene.add(emberChest3D);
 
@@ -8625,45 +9142,68 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           }
         });
 
-        // Free 360° 3rd-Person Orbit Camera Follow + Zoom In/Out + Ground & Building Collision Clamp
+        // Free 360° 3rd-Person Orbit Camera Follow + Ray-March Collision against Houses, Trees, Rocks & Terrain
         var onStart = !startScreen.hasAttribute('hidden');
-        var activeDist = onStart ? 11.4 : camZoomDist;
-        var activePitch = onStart ? 0.38 : camOrbitPitch;
+        var activeDist = onStart ? 8.8 : camZoomDist;
+        var activePitch = onStart ? 0.25 : camOrbitPitch;
         var activeYaw = onStart ? Math.sin(nowMs / 4200) * 0.55 : camOrbitYaw;
         var horizDist = Math.cos(activePitch) * activeDist;
         var vertDist = Math.sin(activePitch) * activeDist;
         var shakeX = (shakeTimer > 0 && screenShakeEnabled && !lite) ? (Math.random() - 0.5) * 0.6 : 0;
         var shakeY = (shakeTimer > 0 && screenShakeEnabled && !lite) ? (Math.random() - 0.5) * 0.4 : 0;
-        var targetCamX = hx + Math.sin(activeYaw) * horizDist + shakeX;
-        var targetCamY = Math.max(1.25, hy + 1.5 + vertDist + shakeY);
-        var targetCamZ = hz + Math.cos(activeYaw) * horizDist;
-        var lookTargetY = hy + (onStart ? 2.1 : 1.6);
-        var camBoxes = [
-          { minX: -65.5, maxX: -53.5, minZ: -13.5, maxZ: -2.5, maxY: 8.5 },
-          { minX: -70.5, maxX: -61.5, minZ: 1.5, maxZ: 10.5, maxY: 6.5 }
-        ];
-        for (var bi = 0; bi < camBoxes.length; bi++) {
-          var cb = camBoxes[bi];
-          if (targetCamX > cb.minX && targetCamX < cb.maxX && targetCamZ > cb.minZ && targetCamZ < cb.maxZ && targetCamY < cb.maxY) {
-            if (targetCamY > cb.maxY - 2.2) {
-              targetCamY = cb.maxY + 0.6;
-            } else {
-              for (var step = 0.85; step >= 0.25; step -= 0.12) {
-                var tx = hx + (targetCamX - hx) * step;
-                var ty = Math.max(1.25, lookTargetY + (targetCamY - lookTargetY) * step);
-                var tz = hz + (targetCamZ - hz) * step;
-                if (!(tx > cb.minX && tx < cb.maxX && tz > cb.minZ && tz < cb.maxZ && ty < cb.maxY)) {
-                  targetCamX = tx; targetCamY = ty; targetCamZ = tz;
-                  break;
-                }
-              }
+        var desiredCamX = hx + Math.sin(activeYaw) * horizDist + shakeX;
+        var desiredGroundY = typeof getTerrainY === 'function' ? getTerrainY(desiredCamX, hz + Math.cos(activeYaw) * horizDist) + 1.25 : 1.25;
+        var desiredCamY = Math.max(desiredGroundY, hy + 1.5 + vertDist + shakeY);
+        var desiredCamZ = hz + Math.cos(activeYaw) * horizDist;
+        var lookTargetY = hy + (onStart ? 1.85 : 1.75);
+
+        var targetCamX = desiredCamX;
+        var targetCamY = desiredCamY;
+        var targetCamZ = desiredCamZ;
+        var camCollided = false;
+        var camPad = 0.68;
+        var cols = window.worldColliders || [];
+        function isCamBlockedAt(cx, cy, cz) {
+          var gy = typeof getTerrainY === 'function' ? getTerrainY(cx, cz) + 1.15 : 1.15;
+          if (cy < gy) return true;
+          for (var ci = 0; ci < cols.length; ci++) {
+            var wc = cols[ci];
+            if (cy >= wc.maxY) continue;
+            if (wc.type === 'box') {
+              if (cx > wc.minX - camPad && cx < wc.maxX + camPad && cz > wc.minZ - camPad && cz < wc.maxZ + camPad) return true;
+            } else if (wc.type === 'cyl') {
+              var dx = cx - wc.x, dz = cz - wc.z;
+              var rr = wc.r + camPad;
+              if (dx * dx + dz * dz < rr * rr) return true;
             }
           }
+          return false;
         }
-        camera.position.x += (targetCamX - camera.position.x) * 0.18;
-        camera.position.y += (targetCamY - camera.position.y) * 0.18;
-        camera.position.z += (targetCamZ - camera.position.z) * 0.18;
-        if (camera.position.y < 1.2) camera.position.y = 1.2;
+        var raySteps = 12;
+        for (var rs = 1; rs <= raySteps; rs++) {
+          var tRay = rs / raySteps;
+          var rx = hx + (desiredCamX - hx) * tRay;
+          var ry = lookTargetY + (desiredCamY - lookTargetY) * tRay;
+          var rz = hz + (desiredCamZ - hz) * tRay;
+          if (isCamBlockedAt(rx, ry, rz)) {
+            var safeT = Math.max(0.22, (rs - 1) / raySteps);
+            targetCamX = hx + (desiredCamX - hx) * safeT;
+            targetCamY = Math.max(
+              typeof getTerrainY === 'function' ? getTerrainY(targetCamX, hz + (desiredCamZ - hz) * safeT) + 1.18 : 1.18,
+              lookTargetY + (desiredCamY - lookTargetY) * safeT
+            );
+            targetCamZ = hz + (desiredCamZ - hz) * safeT;
+            camCollided = true;
+            break;
+          }
+        }
+        window.__camCollided = camCollided;
+        var camLerp = camCollided ? 0.32 : 0.14;
+        camera.position.x += (targetCamX - camera.position.x) * camLerp;
+        camera.position.y += (targetCamY - camera.position.y) * camLerp;
+        camera.position.z += (targetCamZ - camera.position.z) * camLerp;
+        var camMinY = typeof getTerrainY === 'function' ? getTerrainY(camera.position.x, camera.position.z) + 1.18 : 1.18;
+        if (camera.position.y < camMinY) camera.position.y = camMinY;
         camera.lookAt(hx, lookTargetY, hz);
 
         // Throttled Area-Based LOD Streaming: Active Area = 3D Pixel Models | Distant = 2D Photo Impostors | Offscreen = Hidden
@@ -8769,6 +9309,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         cloud3DMeshes.forEach(function (cg, idx) {
           cg.position.x = to3DX(clouds[idx].x);
         });
+        if (typeof sunGroup !== 'undefined') sunGroup.visible = daylight > 0.45;
+        if (typeof skyBirds !== 'undefined') {
+          skyBirds.forEach(function (sb, bi) {
+            sb.group.visible = daylight > 0.45;
+            if (sb.group.visible) {
+              sb.group.position.x = ((sb.group.position.x + sb.speed + 60) % 120) - 60;
+              sb.group.position.z = sb.baseZ + Math.sin(nowMs / 1600 + bi) * 2.5;
+              var flap = Math.sin(nowMs / 110 + bi * 1.4) * 0.45;
+              if (sb.group.children[0]) sb.group.children[0].rotation.z = 0.25 + flap;
+              if (sb.group.children[1]) sb.group.children[1].rotation.z = -0.25 - flap;
+            }
+          });
+        }
         var sway = Math.sin(nowMs / 500) * 0.15;
         treeTops.forEach(function (c) { c.position.x = sway; });
         torchFlames.forEach(function (f, idx) {
@@ -8894,9 +9447,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           } else {
             objArrow3D.visible = false;
           }
+          var edgeEl = document.getElementById('screen-edge-arrow');
+          if (edgeEl) {
+            projVec.set(to3DX(obj3d.x), 2.2, to3DZ(obj3d.y));
+            projVec.project(camera);
+            var behindCam = projVec.z > 1;
+            var px = behindCam ? -projVec.x : projVec.x;
+            var py = behindCam ? -projVec.y : projVec.y;
+            if (behindCam || Math.abs(px) > 0.9 || Math.abs(py) > 0.85) {
+              var swE = shell.clientWidth || 1280;
+              var shE = shell.clientHeight || 720;
+              var angE = Math.atan2(-py, px);
+              var isPortE = shell.classList.contains('portrait-mode');
+              var ex = Math.max(isPortE ? 84 : 76, Math.min(swE - (isPortE ? 84 : 76), (Math.cos(angE) * 0.42 + 0.5) * swE));
+              var ey = Math.max(isPortE ? 150 : 92, Math.min(shE - (isPortE ? 155 : 120), (Math.sin(angE) * 0.42 + 0.5) * shE));
+              if (isPortE && ex < 210 && ey < 350) ey = 350;
+              edgeEl.hidden = false;
+              edgeEl.style.left = Math.round(ex) + 'px';
+              edgeEl.style.top = Math.round(ey) + 'px';
+              edgeEl.style.transform = 'translate(-50%,-50%)';
+              var eIcon = document.getElementById('edge-arrow-icon');
+              var eLbl = document.getElementById('edge-arrow-label');
+              if (eIcon) {
+                eIcon.style.transform = 'rotate(' + Math.round(angE * 180 / Math.PI + 90) + 'deg)';
+                eIcon.style.color = obj3d.color;
+              }
+              if (eLbl) eLbl.textContent = obj3d.label + ' · ' + Math.max(1, Math.round(Math.hypot(obj3d.x - player.x, obj3d.y - player.y) / 14)) + 'm';
+            } else {
+              edgeEl.hidden = true;
+            }
+          }
         } else {
           objBeacon3D.visible = false;
           objArrow3D.visible = false;
+          var edgeElHide = document.getElementById('screen-edge-arrow');
+          if (edgeElHide) edgeElHide.hidden = true;
         }
         var pLimit = lite ? 6 : Math.min(12, petalMeshes.length);
         petalMeshes.forEach(function (pm, idx) {
@@ -9006,6 +9591,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       requestAnimationFrame(tick);
     })();
   </script>
+
+
+6);
+          worldChests.forEach(function (ch) {
+            if (!ch.opened) {
+              mctx.fillStyle = &#39;#fbbf24&#39;;
+              mctx.fillRect((ch.x / WORLD_W) * 96 - 1.5, (ch.y / 680) * 80 - 1.5, 3, 3);
+            }
+          });
+          mctx.strokeStyle = &#39;rgba(137, 206, 255, 0.7)&#39;;
+          mctx.lineWidth = 1;
+          mctx.strokeRect((camX / WORLD_W) * 96, 1, (1000 / WORLD_W) * 96, 78);
+          mctx.fillStyle = &#39;#f43f5e&#39;;
+          mctx.beginPath();
+          mctx.arc((player.x / WORLD_W) * 96, (player.y / 680) * 80, 3.5, 0, Math.PI * 2);
+          mctx.fill();
+        }
+      }
+
+      requestAnimationFrame(tick);
+    })();
+  
 
 
 </body></html>
