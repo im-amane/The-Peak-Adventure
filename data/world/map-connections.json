@@ -40,6 +40,7 @@
     "chapter_order": [
         {
             "chapter": 1,
+            "id": "chapter_1",
             "region_ids": [
                 "skyreach_village"
             ],
@@ -47,6 +48,7 @@
         },
         {
             "chapter": 2,
+            "id": "chapter_2",
             "region_ids": [
                 "verdant_forest"
             ],
@@ -54,6 +56,7 @@
         },
         {
             "chapter": 3,
+            "id": "chapter_3",
             "region_ids": [
                 "frostpeak_mountains"
             ],
@@ -61,6 +64,7 @@
         },
         {
             "chapter": 4,
+            "id": "chapter_4",
             "region_ids": [
                 "flame_gorge",
                 "crystal_cavern"
@@ -69,6 +73,7 @@
         },
         {
             "chapter": 5,
+            "id": "chapter_5",
             "region_ids": [
                 "ancient_ruins",
                 "shadow_citadel"
@@ -147,12 +152,14 @@
             "bidirectional": false,
             "from_region_id": "skyreach_village",
             "id": "skyreach_to_ruins_view",
-            "route": "Visible from Windmill Heights from Chapter 1; not traversable until Chapter 5",
+            "route": "Ancient Ruins visible from Windmill Heights from Chapter 1; this view route is not traversable. Traversal to the Ancient Ruins opens in Chapter 5.",
             "to_region_id": "ancient_ruins",
+            "traversable": false,
             "unlock_condition": {
-                "chapter": 4,
-                "type": "chapter_complete"
-            }
+                "chapter": 5,
+                "type": "chapter_start"
+            },
+            "visible_from_chapter": 1
         }
     ],
     "exploration_points": [
@@ -254,6 +261,6 @@
         "location_id": "vale_workshop",
         "region_id": "skyreach_village"
     },
-    "unlock_summary": "Regions unlock in chapter order: Skyreach (start) -> Verdant (Ch1 done) -> Frostpeak (Ch2 done) -> Flame Gorge (Ch3 done) -> Crystal Cavern (Ch4 Listeners freed) -> Ancient Ruins (Ch4 done) -> Shadow Citadel (fifth Key Shard found). Previously unlocked regions remain revisitable except the one-way Citadel breach.",
+    "unlock_summary": "Regions unlock in chapter order: Skyreach (start) -> Verdant (Ch1 done) -> Frostpeak (Ch2 done) -> Flame Gorge (Ch3 done) -> Crystal Cavern (Ch4 Listeners freed) -> Ancient Ruins (Chapter 5 begins) -> Shadow Citadel (ch5_fifth_key_shard quest complete: Umbral Key Shard found). The skyreach_to_ruins_view connection is view-only from Chapter 1 and never traversable. Previously unlocked regions remain revisitable except the one-way Citadel breach.",
     "world_id": "auralis"
 }

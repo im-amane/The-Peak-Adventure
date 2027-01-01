@@ -42,8 +42,11 @@
                 }
             ],
             "key_shard": {
+                "chapter_obtained": 1,
                 "id": "key_shard_gale",
-                "name": "Gale Key Shard"
+                "name": "Gale Key Shard",
+                "order": 1,
+                "region_id": "skyreach_village"
             },
             "name": "Skyreach Village",
             "npcs": [
@@ -100,8 +103,11 @@
                 }
             ],
             "key_shard": {
+                "chapter_obtained": 2,
                 "id": "key_shard_verdant",
-                "name": "Verdant Key Shard"
+                "name": "Verdant Key Shard",
+                "order": 2,
+                "region_id": "verdant_forest"
             },
             "name": "Verdant Forest",
             "npcs": [
@@ -158,8 +164,11 @@
                 }
             ],
             "key_shard": {
+                "chapter_obtained": 3,
                 "id": "key_shard_frost",
-                "name": "Frost Key Shard"
+                "name": "Frost Key Shard",
+                "order": 3,
+                "region_id": "frostpeak_mountains"
             },
             "name": "Frostpeak Mountains",
             "npcs": [
@@ -215,8 +224,11 @@
                 }
             ],
             "key_shard": {
+                "chapter_obtained": 4,
                 "id": "key_shard_ember",
-                "name": "Ember Key Shard"
+                "name": "Ember Key Shard",
+                "order": 4,
+                "region_id": "flame_gorge"
             },
             "name": "Flame Gorge",
             "npcs": [
@@ -266,20 +278,25 @@
                     "type": "quest"
                 }
             ],
-            "key_shard": {
-                "id": "key_shard_prism",
-                "name": "Prism Key Shard"
-            },
+            "key_shard": null,
             "name": "Crystal Cavern",
             "npcs": [
                 "cavern_hermit",
                 "lena_echo"
             ],
+            "personal_shard_discovery": {
+                "discovery": "The origin and power of Arin's personal Prism shard, and his ability to change the Song.",
+                "id": "arins_prism_shard",
+                "is_key_shard": false,
+                "location_id": "first_shard_cradle",
+                "name": "Arin's Prism Shard",
+                "owner_id": "arin_vale"
+            },
             "secrets": [
-                "Origin of Arin's shard",
+                "Origin and power of Arin's personal Prism shard",
                 "The incomplete melody of the new Song"
             ],
-            "story_relevance": "Arin learns he can change the Song, not only hear it; fifth shard's hiding place revealed.",
+            "story_relevance": "Arin learns the origin and power of his personal Prism shard (not a Key Shard) and that he can change the Song, not only hear it; the Umbral Key Shard's hiding place in the Ancient Ruins is revealed.",
             "unlock_condition": {
                 "quest_id": "ch4_free_the_listeners",
                 "type": "quest_complete"
@@ -289,7 +306,7 @@
         {
             "boss": null,
             "chapter": 5,
-            "element": "prism",
+            "element": "umbral",
             "enemies": [
                 "vault_sentinel",
                 "nullborn_pilgrim",
@@ -320,8 +337,12 @@
                 }
             ],
             "key_shard": {
+                "chapter_obtained": 5,
+                "hidden_by": "lena_vale",
                 "id": "key_shard_umbral",
-                "name": "Umbral Key Shard (hidden by Lena)"
+                "name": "Umbral Key Shard",
+                "order": 5,
+                "region_id": "ancient_ruins"
             },
             "name": "Ancient Ruins",
             "npcs": [
@@ -330,9 +351,9 @@
             ],
             "secrets": [
                 "Lena's fate",
-                "The fifth Key Shard"
+                "The Umbral Key Shard, fifth and final, hidden by Lena"
             ],
-            "story_relevance": "Where Lena vanished and the Sleepers sleep; the door to the endgame.",
+            "story_relevance": "Where Lena vanished and hid the Umbral Key Shard, the fifth and final Key Shard; where the Sleepers sleep; the door to the endgame.",
             "unlock_condition": {
                 "chapter": 4,
                 "type": "chapter_complete"

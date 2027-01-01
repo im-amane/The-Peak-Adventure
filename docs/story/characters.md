@@ -9,9 +9,9 @@
 - **Age / role:** 17, sky-ferry mechanic's apprentice, Skyreach Village. Playable hero.
 - **Background:** Son of Lena Vale, Skyreach's vanished Listener. Raised by the
   village, employed by Juno Park, allergic to being told to stay home.
-- **Ability:** Listener — hears Resonite memory and can shape its tone. His Prism
-  shard amplifies this; later chapters let him retune corrupted shards instead of
-  destroying them.
+- **Ability:** Listener — hears Resonite memory and can shape its tone. His
+  personal Prism shard (not one of the five Key Shards) amplifies this; later
+  chapters let him retune corrupted shards instead of destroying them.
 - **Arc:** "Find my mother" → "Save the Listeners" → "Decide what the Peak becomes."
 - **Signature:** Wrench-and-shard toolkit, teal scarf (his mother's), ferry goggles.
 
@@ -79,5 +79,5 @@
 | 1 | Gale Roc, the Sky Warden | Nullborn sky-roc that once guarded Skyreach's docks |
 | 2 | Thornmother | Veyr forest-maintenance intelligence, corrupted into a harvester |
 | 3 | The Nullborn Wyrm | Glacier predator overwritten by the Null Signal; Sera's old nemesis |
-| 4 | Smelter Prime / Cavern Guardian | Order forge-mech, then the Veyr guardian of the Prism shard |
+| 4 | Smelter Prime / Cavern Guardian | Order forge-mech, then the Veyr guardian of the First Shard's Cradle and the truth of Arin's Prism shard |
 | 5 | Mael Voss & the Sleeper's Avatar | The man singing the restart, and the nightmare answering him |

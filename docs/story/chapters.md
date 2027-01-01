@@ -77,7 +77,8 @@
   melting captured shards — and holding captured Listeners — beneath the Smelter.
   Below the Gorge, the Crystal Cavern sings a melody Arin almost recognises.
 - **Main objective:** Free the Listeners, claim the Ember Key Shard, then descend to
-  the Choir Deep for the Prism Key Shard and the truth about Arin's shard.
+  the Choir Deep to learn the origin and power of Arin's personal Prism shard.
+  No Key Shard is obtained in Crystal Cavern.
 - **Missions:**
   1. Ashen Market: Pip and Poppy smuggle the party into Cinderfall.
   2. Forgemaster Dain upgrades Arin's toolkit; Lena's tuning fork recovered.
@@ -90,10 +91,11 @@
   crystal golems.
 - **Bosses:** Smelter Prime (Order forge-mech), then the Cavern Guardian (Veyr
   sentinel testing whether Arin is a Listener or a thief).
-- **Ending:** Four Key Shards held. The Hermit's warning: the fifth was never in a
-  region — Lena hid it where she fell. The Ancient Ruins.
-- **Rewards:** Ember and Prism Key Shards, Ilya as companion, the new Song's melody
-  (incomplete), freed Listeners' chorus.
+- **Ending:** Four Key Shards held (Gale, Verdant, Frost and Ember). The Hermit's
+  warning: the fifth and final Key Shard, the Umbral Key Shard, was hidden by Lena
+  where she fell — in the Ancient Ruins.
+- **Rewards:** Ember Key Shard, Ilya as companion, knowledge of the Prism shard's
+  origin and power, the new Song's melody (incomplete), freed Listeners' chorus.
 - **Next chapter connection:** All roads lead to the Ruins — and Voss is already
   moving on the Citadel's Song Engine.
 
@@ -103,12 +105,16 @@
   kneel facing the Peak, and Lena's trail ends at a camp five years cold. Above,
   the Citadel's Song Engine begins its first rehearsal — and every crystal on
   Auralis answers.
-- **Main objective:** Find the fifth Key Shard and Lena's fate in the Ruins, then
-  breach the Shadow Citadel and stop — or change — the Song.
+- **Main objective:** Find the Umbral Key Shard — the fifth and final Key Shard —
+  and Lena's fate in the Ruins, then breach the Shadow Citadel and stop — or
+  change — the Song. The Shadow Citadel route unlocks only after the
+  `ch5_fifth_key_shard` quest is complete.
 - **Missions:**
-  1. Gate of Tones: the five-shard lock and the Archivist's final testimony.
+  1. Gate of Tones: the tone-lock answers Arin's four Key Shards and personal
+     Prism shard; the Archivist's final testimony.
   2. Lena's camp and the Sleeper Vaults: what she did, what it cost, what remains.
-  3. The fifth Key Shard; Cassia Voss makes contact — the Order is fracturing.
+  3. The Umbral Key Shard, fifth and final; Cassia Voss makes contact — the
+     Order is fracturing.
   4. Citadel breach with Sera's ship, Kael's retuning, Ilya's schematics, Juno's
      jury-rigged ferry and the freed Listeners' chorus.
   5. The Song Engine; Mael Voss; the Sleeper's Avatar rises through the resonance.

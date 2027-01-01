@@ -34,7 +34,7 @@ lattice. Resonite does three things, and all three matter to the story:
 
 Resonite comes in elemental flavours shaped by where it grew: Gale (wind, Skyreach),
 Verdant (life, Forest), Frost (stillness, Frostpeak), Ember (heat, Flame Gorge),
-Prism (pure light, Crystal Cavern), and Umbral (shadow, Shadow Citadel). A shard
+Umbral (shadow, Ancient Ruins), and Prism (pure light, Crystal Cavern). A shard
 tuned to one element destabilises near its opposite, which is why caravans never
 mix Frost and Ember cargo.
 
@@ -99,10 +99,13 @@ memory on Auralis — every recording, every stored mind, every trace of the dea
 and anyone mid-resonance when it fires. Including, very likely, every Listener
 alive. Voss calls it a price. Arin calls it murdering his mother a second time.
 
-Voss needs five **Key Shards**, one tuned in each region's heart, to sing the
-restart sequence — the **Song** Lena warned about. He already has agents hunting
-them. Arin, carrying a Prism shard that can hear the others, is the only one who
-can reach them first.
+Voss needs exactly five **Key Shards** to sing the restart sequence — the
+**Song** Lena warned about: the Gale Key Shard (Skyreach Village), Verdant Key
+Shard (Verdant Forest), Frost Key Shard (Frostpeak Mountains), Ember Key Shard
+(Flame Gorge), and Umbral Key Shard (Ancient Ruins). He already has agents
+hunting them. Arin's Prism shard is his personal Resonite shard, not one of the
+five Key Shards; because it can hear the others, he is the only one who can
+reach them first.
 
 ## 7. The Main Mystery
 
@@ -175,7 +178,8 @@ in `data/world/regions.json`; connections and unlocks in
   the Descent.
 - **NPCs:** The Archivist (a Veyr memory-construct), echoes of Lena.
 - **Enemies:** Vault sentinels, Nullborn pilgrims, memory-wraiths.
-- **Secrets:** Lena's fate; the fifth Key Shard's hiding place.
+- **Secrets:** Lena's fate; the Umbral Key Shard — the fifth and final Key
+  Shard — hidden by Lena.
 - **Story relevance:** Where Lena vanished, where the Sleepers sleep, and the door to
   the endgame.
 
@@ -201,8 +205,8 @@ in `data/world/regions.json`; connections and unlocks in
 - **NPCs:** The Cavern Hermit (a Listener who heard too much), Lena's strongest echo.
 - **Enemies:** Prism bats, crystal golems, the Cavern Guardian.
 - **Secrets:** The origin of Arin's shard; the melody of the new Song, incomplete.
-- **Story relevance:** The Prism Key Shard, and Arin learning he is not just hearing
-  the Song — he can change it.
+- **Story relevance:** The origin and power of Arin's personal Prism shard (not a
+  Key Shard), and Arin learning he is not just hearing the Song — he can change it.
 
 ### 8.7 Shadow Citadel (Chapter 5, second half)
 - **Environment:** The Helix Order's fortress fused into the Peak's flank: a vertical
