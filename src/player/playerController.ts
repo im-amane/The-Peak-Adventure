@@ -54,6 +54,9 @@ export class PlayerController {
   get speed(): number { return Math.hypot(this.velocity.x, this.velocity.z); }
   get dead(): boolean { return this.animator.isDead; }
   get casting(): boolean { return this.animator.isCasting; }
+  get facingAngle(): number { return this.facing; }
+  forceDeath(): void { if (!this.animator.isDead) this.animator.toggleDeath(); }
+  forceRevive(): void { if (this.animator.isDead) this.animator.toggleDeath(); }
 
   update(dt: number, controls: TouchControls, camera: THREE.Camera): void {
     const input = controls.input;
@@ -79,9 +82,12 @@ export class PlayerController {
       : input.magnitude <= 0.65
         ? THREE.MathUtils.lerp(WALK_SPEED * 0.45, WALK_SPEED, input.magnitude / 0.65)
         : THREE.MathUtils.lerp(WALK_SPEED, RUN_SPEED, (input.magnitude - 0.65) / 0.35);
+    const aheadY = hasInput ? this.opts.groundHeight(
+      this.position.x + this.tmpDesired.x * 3, this.position.z + this.tmpDesired.z * 3) : this.position.y;
+    const slopeK = this.grounded ? THREE.MathUtils.clamp(1 - (aheadY - this.position.y) * 0.055, 0.58, 1.12) : 1;
     const accel = this.grounded ? (hasInput ? 7.5 : 10) : 2.2; // less air control
-    this.velocity.x = THREE.MathUtils.damp(this.velocity.x, this.tmpDesired.x * targetSpeed, accel, dt);
-    this.velocity.z = THREE.MathUtils.damp(this.velocity.z, this.tmpDesired.z * targetSpeed, accel, dt);
+    this.velocity.x = THREE.MathUtils.damp(this.velocity.x, this.tmpDesired.x * targetSpeed * slopeK, accel, dt);
+    this.velocity.z = THREE.MathUtils.damp(this.velocity.z, this.tmpDesired.z * targetSpeed * slopeK, accel, dt);
     if (!hasInput && this.speed < 0.08) { this.velocity.x = 0; this.velocity.z = 0; }
 
     // jump (only from ground) + gravity

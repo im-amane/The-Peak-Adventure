@@ -13,10 +13,11 @@
     "build": "tsc --noEmit && vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "esbuild tests/adventure-logic.test.ts --bundle --platform=node --format=esm --outfile=/tmp/peak-adventure-test.mjs && node /tmp/peak-adventure-test.mjs"
   },
   "type": "module",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "engines": {
     "node": ">=18"
   }

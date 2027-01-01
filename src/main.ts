@@ -5,6 +5,7 @@ import regionsData from '../data/world/regions.json';
 import { PlayerController, type CircleCollider } from './player/playerController';
 import { TouchControls } from './player/touchControls';
 import { FollowCamera } from './player/followCamera';
+import { AdventureGame } from './game/adventure';
 import './style.css';
 
 /**
@@ -64,7 +65,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x2a2438);
 scene.fog = new THREE.Fog(0x4a3d55, 400, 1300);
 
-const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.5, 2600);
+const camera = new THREE.PerspectiveCamera(window.innerHeight > window.innerWidth ? 62 : 50, window.innerWidth / window.innerHeight, 0.5, 2600);
 camera.position.set(120, 150, 560);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -1463,6 +1464,7 @@ followCamera.setOccluders(
    ...treeOccluders],
   terrainHeight);
 let playMode = true;
+let adventure: AdventureGame | null = null;
 let cinematic = false;
 let tourIndex = 0;
 let tourTimer = 0;
@@ -1477,11 +1479,13 @@ function setPlayMode(): void {
   controls.maxDistance = 60;
   controls.maxPolarAngle = 1.42;
   touchControls.setEnabled(true);
+  adventure?.setMode(true);
   followCamera.snapTo(player);
 }
 function setWorldMode(): void {
   if (!playMode) return;
   playMode = false;
+  adventure?.setMode(false);
   touchControls.setEnabled(false);
   followCamera.clearObstruction();
   controls.enablePan = true;
@@ -1561,28 +1565,60 @@ renderer.domElement.addEventListener('pointerdown', () => {
   }
 });
 renderer.domElement.addEventListener('wheel', () => { lastInteract = performance.now(); controls.autoRotate = false; }, { passive: true });
-// Phase 3.1 opening: start playing as Arin in Skyreach, Peak ahead.
+// Phase 3.1 opening: Arin in Skyreach, Peak ahead; all-skills menu on top.
 followCamera.snapTo(player);
+const clock = new THREE.Clock();
+adventure = new AdventureGame({
+  scene, camera, player, touch: touchControls, groundHeight: terrainHeight,
+  colliders: villageColliders, regions: REGION_POS, regionNames: regionName,
+  lowEnd: LOW_END,
+  onPlay: () => setPlayMode(),
+  onExplore: () => { setWorldMode(); flyTo(new THREE.Vector3(0, 40, 0), 780, 520, 2.2); },
+  onQuality: (mode) => {
+    if (mode === 'low') { renderer.setPixelRatio(1); sun.castShadow = false; }
+    else { renderer.setPixelRatio(Math.min(window.devicePixelRatio, mode === 'high' ? 2 : PIXEL_CAP)); sun.castShadow = true; }
+  },
+});
+touchControls.setEnabled(false); // menu first: loading -> home -> play/explore
+// Deterministic test hooks (develop-web-game skill): state + fixed stepping.
+(window as unknown as { render_game_to_text(): string }).render_game_to_text = () => adventure?.renderText() ?? '{}';
+(window as unknown as { advanceTime(ms: number): void }).advanceTime = (ms: number) => {
+  const steps = Math.min(600, Math.max(0, Math.round(ms / (1000 / 60))));
+  for (let i = 0; i < steps; i++) {
+    if (playMode && adventure?.started && !adventure.paused) player.update(1 / 60, touchControls, camera);
+    adventure?.update(1 / 60, clock.elapsedTime + i / 60, playMode);
+  }
+};
 
 // ---------- resize / animate ----------
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
+  camera.fov = window.innerHeight > window.innerWidth ? 62 : 50;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, PIXEL_CAP));
 });
 
-const clock = new THREE.Clock();
 let frames = 0;
+let simAccumulator = 0;
 let fpsWindow = 0;
 let fpsCount = 0;
 function animate(): void {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
+  if (playMode && !adventure?.started) player.update(dt, touchControls, camera); // idle behind menu
   if (playMode) {
-    player.update(dt, touchControls, camera);
+    // Jolt-style fixed 60 Hz simulation; rendering/camera stay variable-rate.
+    simAccumulator = Math.min(simAccumulator + dt, 0.12);
+    while (simAccumulator >= 1 / 60) {
+      if (adventure?.started && !adventure.paused) player.update(1 / 60, touchControls, camera);
+      adventure?.update(1 / 60, t, true);
+      simAccumulator -= 1 / 60;
+    }
     followCamera.update(dt, player);
+  } else {
+    adventure?.update(dt, t, false);
   }
   if (flight && !playMode) {
     flight.t = Math.min(1, flight.t + dt / flight.duration);
@@ -1715,7 +1751,7 @@ function animate(): void {
     document.body.dataset.regionCount = String(Object.keys(REGION_POS).length);
     document.body.dataset.animationReady = 'true';
     document.body.dataset.animationPhase = '2.1';
-    document.body.dataset.visualPhase = 'pixel-sprite';
+    document.body.dataset.visualPhase = 'all-skills';
     document.body.dataset.playerStyle = 'pixel-sprite';
     document.body.dataset.keyShardCount = String(keyShards.length);
     document.body.dataset.particleCount = String(PARTICLE_COUNT);

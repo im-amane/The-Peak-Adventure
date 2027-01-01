@@ -106,3 +106,14 @@ After changing `src/`, run `npm run build` and commit the refreshed `dist/`.
   follow camera, regions, story and environmental animation unchanged.
   The old rig files (`character.ts`, `animation.ts`) remain in the repo
   as the fallback/asset-pipeline reference but are no longer rendered.
+
+- **All-skills playable slice (v0.3.0)**: loading → home menu → Play/Explore,
+  Chapter 1 quest chain (8 Resonite motes → 5 Nullborn → Gale Roc boss →
+  free roam), real CAST projectile combat with mana/crits/damage numbers,
+  enemy AI with nav-graph A* steering and separation, NPC dialogue, Prism
+  wisp pet, quest marker, minimap, HP/MP/XP/level/coins/daily reward/
+  achievements, pause + coin shop + sound/quality settings, versioned save
+  (localStorage + Telegram CloudStorage), procedural WebAudio, Telegram
+  Mini App init/haptics, fixed 60 Hz simulation, pooled VFX and portrait
+  FOV fix. Canon, regions and five Key Shards unchanged. Full honest
+  tool/skill mapping: `docs/all-skills-upgrade.md`. Tests: `npm test`.
