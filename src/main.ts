@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import regionsData from '../data/world/regions.json';
 import { PlayerController, type CircleCollider } from './player/playerController';
 import { TouchControls } from './player/touchControls';
@@ -7,7 +8,8 @@ import { FollowCamera } from './player/followCamera';
 import './style.css';
 
 /**
- * Peak Adventure — Phase 2 + 2.1 world/animation, Phase 3.1 Arin Vale player.
+ * Peak Adventure — Phase 2 + 2.1 world/animation, Phase 3.1 Arin Vale player,
+ * Phase 3.1.1 visual quality + camera overhaul (gameplay preserved).
  * Animation direction: stylized real-3D models (no flat sprites for world
  * objects), procedural textures, wind-swayed plants, flowing water,
  * floating particles, pulsing Resonite crystals, idle environmental
@@ -49,35 +51,35 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.05;
 app.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87b8dd);
-scene.fog = new THREE.Fog(0xa8c8e4, 520, 1500);
+scene.fog = new THREE.Fog(0xb4cfe6, 430, 1380);
 
-const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.5, 2600);
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.5, 2600);
 camera.position.set(120, 150, 560);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 55, 60);
 controls.enableDamping = true;
-controls.dampingFactor = 0.06;
-controls.rotateSpeed = 0.55;
-controls.zoomSpeed = 0.8;
+controls.dampingFactor = 0.055;
+controls.rotateSpeed = 0.42; // Phase 3.1.1: calmer mobile orbit
+controls.zoomSpeed = 0.65;
 controls.autoRotateSpeed = -0.35; // gentle idle drift, cancelled on touch
-controls.minDistance = 13; // play-mode follow distance limits (world mode widens)
-controls.maxDistance = 75;
+controls.minDistance = 10; // play-mode follow distance limits (world mode widens)
+controls.maxDistance = 60;
 controls.enablePan = false; // play mode: orbit Arin, no panning away
 controls.minPolarAngle = 0.12;
-controls.maxPolarAngle = Math.PI * 0.495;
+controls.maxPolarAngle = 1.42; // play mode: never drop to ground level
 controls.panSpeed = 0.7;
 controls.screenSpacePanning = false;
 controls.update();
 
 // ---------- lights ----------
-scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x4a6b46, 0.95));
-const sun = new THREE.DirectionalLight(0xfff1cf, 2.4);
+scene.add(new THREE.HemisphereLight(0xd8ecff, 0x55704a, 0.82));
+const sun = new THREE.DirectionalLight(0xffe7bd, 2.25);
 sun.position.set(420, 560, 300);
 sun.castShadow = true;
 sun.shadow.mapSize.set(LOW_END ? 1024 : 2048, LOW_END ? 1024 : 2048);
@@ -85,6 +87,8 @@ sun.shadow.camera.left = -520; sun.shadow.camera.right = 520;
 sun.shadow.camera.top = 520; sun.shadow.camera.bottom = -520;
 sun.shadow.camera.far = 1600;
 sun.shadow.bias = -0.0006;
+sun.shadow.normalBias = 0.9;
+sun.shadow.radius = 3.5;
 scene.add(sun);
 const peakGlow = new THREE.PointLight(0x7fe8ff, 90000, 620, 1.8);
 peakGlow.position.set(0, 235, 0);
@@ -143,7 +147,7 @@ const MAT = {
   crystal: mat(0x63e6ff, { emissive: 0x1b9ec4, emissiveIntensity: 1.15, roughness: 0.2, flatShading: true }),
   crystalViolet: mat(0xb98cff, { emissive: 0x6d3fd4, emissiveIntensity: 1.1, roughness: 0.2, flatShading: true }),
   lava: mat(0xff5a1f, { emissive: 0xd63c00, emissiveIntensity: 1.7, roughness: 0.4 }),
-  water: mat(0x2e9fd8, { transparent: true, opacity: 0.82, roughness: 0.15, metalness: 0.1 }),
+  water: mat(0x1f8fc9, { transparent: true, opacity: 0.86, roughness: 0.08, metalness: 0.18 }),
   window: mat(0xffd98a, { emissive: 0xffb84d, emissiveIntensity: 1.5 }),
   shadowWall: mat(0x2c2f3d, { flatShading: true }), ruinStone: mat(0xc9b48c, { flatShading: true }),
 };
@@ -291,11 +295,12 @@ let heartCanopy: THREE.Mesh | null = null;
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
-  const cGrass = new THREE.Color(0x5da653), cForest = new THREE.Color(0x2f7a3e),
-    cSnow = new THREE.Color(0xeef4fa), cRock = new THREE.Color(0x828a91),
-    cVolcanic = new THREE.Color(0x4a3430), cCrystal = new THREE.Color(0x6a5a8f),
-    cShadow = new THREE.Color(0x3d4356), cSand = new THREE.Color(0xd9bd85),
-    cVillage = new THREE.Color(0x79b85e), tmp = new THREE.Color();
+  const cGrass = new THREE.Color(0x4f9e4a), cForest = new THREE.Color(0x256b34),
+    cSnow = new THREE.Color(0xeef4fa), cRock = new THREE.Color(0x7a828c),
+    cVolcanic = new THREE.Color(0x45302c), cCrystal = new THREE.Color(0x65548c),
+    cShadow = new THREE.Color(0x394052), cSand = new THREE.Color(0xdcc08a),
+    cVillage = new THREE.Color(0x6db457), cMeadow = new THREE.Color(0x86c65e),
+    cDry = new THREE.Color(0xa9b45e), tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i), h = terrainHeight(x, z);
     pos.setY(i, h);
@@ -306,6 +311,17 @@ let heartCanopy: THREE.Mesh | null = null;
     tmp.lerp(cCrystal, gauss(x, z, REGION_POS.crystal_cavern, 90) * 0.8);
     tmp.lerp(cShadow, gauss(x, z, REGION_POS.shadow_citadel, 95));
     tmp.lerp(cVolcanic, gauss(x, z, REGION_POS.flame_gorge, 95));
+    // Phase 3.1.1: meadow/dry-grass patches so grass is never one flat green
+    const patch = 0.5 + 0.5 * Math.sin(x * 0.045 + Math.sin(z * 0.031) * 2.1)
+      * Math.sin(z * 0.052 + Math.sin(x * 0.027) * 1.7);
+    if (h < 56) tmp.lerp(patch > 0.62 ? cMeadow : cDry, Math.abs(patch - 0.5) * 0.55);
+    // sandy banks where terrain meets the river
+    const rd = riverDist(x, z);
+    if (rd < 21 && h < 42) tmp.lerp(cSand, THREE.MathUtils.clamp((21 - rd) / 11, 0, 1) * 0.6);
+    // exposed rock on steep slopes (finite-difference gradient)
+    const slope = Math.max(Math.abs(terrainHeight(x + 4, z) - h),
+      Math.abs(terrainHeight(x, z + 4) - h)) / 4;
+    tmp.lerp(cRock, THREE.MathUtils.clamp((slope - 0.55) / 0.85, 0, 0.75));
     tmp.lerp(cRock, THREE.MathUtils.clamp((h - 42) / 45, 0, 0.85));
     tmp.lerp(cSnow, THREE.MathUtils.clamp((h - 78) / 38, 0, 1));
     const jitter = 0.94 + 0.1 * Math.abs(Math.sin(x * 12.9898 + z * 78.233));
@@ -324,7 +340,7 @@ let heartCanopy: THREE.Mesh | null = null;
   const skyGeo = new THREE.SphereGeometry(1500, 24, 16);
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color(0x3d7ac2) }, mid: { value: new THREE.Color(0x9fc9e8) }, low: { value: new THREE.Color(0xf6e3bb) } },
+    uniforms: { top: { value: new THREE.Color(0x2f6db4) }, mid: { value: new THREE.Color(0x8fc0e6) }, low: { value: new THREE.Color(0xf2d9ae) } },
     vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: `varying vec3 vP; uniform vec3 top; uniform vec3 mid; uniform vec3 low;
       void main(){ float t = clamp(normalize(vP).y, -0.08, 1.0);
@@ -420,6 +436,11 @@ function ribbon(points: THREE.Vector2[], width: number, material: THREE.Material
   for (let i = 0; i < rp.count; i++) rp.setY(i, terrainHeight(rp.getX(i), rp.getZ(i)) + 3.2);
   river.geometry.computeVertexNormals();
   waterMeshes.push(river);
+  const shore = new THREE.Mesh(new THREE.CircleGeometry(65, 40), MAT.sand);
+  shore.rotation.x = -Math.PI / 2;
+  shore.position.set(95, terrainHeight(95, 345) + 2.05, 345);
+  shore.receiveShadow = true;
+  scene.add(shore);
   const lake = new THREE.Mesh(new THREE.CircleGeometry(58, 40), MAT.water);
   lake.rotation.x = -Math.PI / 2;
   lake.position.set(95, terrainHeight(95, 345) + 2.4, 345);
@@ -434,6 +455,7 @@ function ribbon(points: THREE.Vector2[], width: number, material: THREE.Material
 
 // ---------- paths connecting the regions ----------
 const pathMat = mat(0xcbb27f, { roughness: 1, map: dirtTex });
+const pathEdgeMat = mat(0xb7a06e, { roughness: 1, map: dirtTex, transparent: true, opacity: 0.38 });
 function path(a: THREE.Vector2, b: THREE.Vector2, bend = 0.18): void {
   const mid = a.clone().add(b).multiplyScalar(0.5);
   const side = new THREE.Vector2(-(b.y - a.y), b.x - a.x).normalize().multiplyScalar(a.distanceTo(b) * bend);
@@ -441,7 +463,9 @@ function path(a: THREE.Vector2, b: THREE.Vector2, bend = 0.18): void {
     new THREE.Vector3(a.x, 0, a.y),
     new THREE.Vector3(mid.x + side.x, 0, mid.y + side.y),
     new THREE.Vector3(b.x, 0, b.y));
-  ribbon(curve.getPoints(36).map((v) => new THREE.Vector2(v.x, v.z)), 8, pathMat, 0.5);
+  const pts = curve.getPoints(36).map((v) => new THREE.Vector2(v.x, v.z));
+  ribbon(pts, 12.5, pathEdgeMat, 0.32); // soft worn edge blends path into grass
+  ribbon(pts, 8, pathMat, 0.5);
 }
 path(REGION_POS.skyreach_village, REGION_POS.verdant_forest);
 path(REGION_POS.skyreach_village, REGION_POS.flame_gorge, -0.22);
@@ -458,24 +482,113 @@ function box(w: number, h: number, d: number, material: THREE.Material, x = 0, y
   m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
   return m;
 }
-function prismRoof(w: number, h: number, d: number, material: THREE.Material): THREE.Mesh {
-  const g = new THREE.CylinderGeometry(0.01, 1, 1, 4, 1);
-  const m = new THREE.Mesh(g, material);
-  m.scale.set(w * 0.72, h, d * 0.72);
-  m.rotation.y = Math.PI / 4;
-  m.castShadow = true;
-  return m;
+// Phase 3.1.1: detailed village architecture. All small parts are merged
+// per material, so a detailed house costs ~6 draw calls, not ~25.
+type BoxSpec = [number, number, number, number, number, number, number?, number?, number?];
+function mergedBoxes(specs: BoxSpec[], material: THREE.Material): THREE.Mesh {
+  const geos = specs.map(([w, h, d, x, y, z, rx = 0, rz = 0, ry = 0]) => {
+    const g = new THREE.BoxGeometry(w, h, d);
+    const m = new THREE.Matrix4().compose(
+      new THREE.Vector3(x, y, z),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)),
+      new THREE.Vector3(1, 1, 1));
+    g.applyMatrix4(m);
+    return g;
+  });
+  const mesh = new THREE.Mesh(mergeGeometries(geos), material);
+  geos.forEach((g) => g.dispose());
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  return mesh;
+}
+/** Proper gabled roof (ridge front-to-back) with overhangs and UVs. */
+function gableRoof(w: number, h: number, d: number, material: THREE.Material): THREE.Mesh {
+  const x = w / 2, z = d / 2;
+  const A = [-x, 0, -z], B = [x, 0, -z], C = [x, 0, z], D = [-x, 0, z];
+  const R1 = [0, h, -z], R2 = [0, h, z];
+  const tris = [
+    A, R1, R2, A, R2, D,       // left slope
+    B, C, R2, B, R2, R1,       // right slope
+    D, C, R2,                  // front gable
+    B, A, R1,                  // back gable
+  ];
+  const pos: number[] = [], uv: number[] = [];
+  for (const v of tris) { pos.push(v[0], v[1], v[2]); uv.push((v[0] + x) / 6, (v[1] + v[2]) / 6); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals();
+  const mesh = new THREE.Mesh(g, material);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  return mesh;
 }
 function house(x: number, z: number, s = 1, wall: THREE.Material = MAT.cream, roof: THREE.Material = MAT.tealRoof, rotY = 0): THREE.Group {
   const g = new THREE.Group();
   const y = terrainHeight(x, z);
   g.position.set(x, y, z); g.rotation.y = rotY;
-  g.add(box(13 * s, 8 * s, 11 * s, wall, 0, 4 * s, 0));
-  const r = prismRoof(15.5 * s, 6 * s, 13 * s, roof); r.position.y = 11 * s; g.add(r);
-  g.add(box(3 * s, 5.4 * s, 0.5, MAT.darkWood, 0, 2.7 * s, 5.7 * s));                 // door
-  g.add(box(2.2 * s, 2.2 * s, 0.4, MAT.window, -3.6 * s, 4.6 * s, 5.7 * s));          // windows
-  g.add(box(2.2 * s, 2.2 * s, 0.4, MAT.window, 3.6 * s, 4.6 * s, 5.7 * s));
-  g.add(box(1.6 * s, 4.5 * s, 1.6 * s, MAT.stone, 4.2 * s, 11.5 * s, -2.5 * s));       // chimney
+  // deterministic per-house variation (tint, shutters, awning, clutter)
+  const variant = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
+  const wallMat = (wall as THREE.MeshStandardMaterial).clone();
+  wallMat.color.offsetHSL((variant - 0.5) * 0.03, 0.02, (variant - 0.5) * 0.07);
+  const roofMat = (roof as THREE.MeshStandardMaterial).clone();
+  roofMat.color.offsetHSL((variant - 0.5) * 0.04, 0, (variant - 0.5) * 0.06);
+  const B = (w: number, h: number, d: number, bx: number, by: number, bz: number, rx = 0, rz = 0): BoxSpec =>
+    [w * s, h * s, d * s, bx * s, by * s, bz * s, rx, rz];
+  // walls + gable infill
+  g.add(box(13 * s, 8 * s, 11 * s, wallMat, 0, 4.6 * s, 0));
+  const gable = gableRoof(12.6 * s, 4.6 * s, 10.6 * s, wallMat);
+  gable.position.y = 8.6 * s; g.add(gable);
+  // roof with overhang + ridge beam
+  const r = gableRoof(15.6 * s, 5.6 * s, 13.4 * s, roofMat);
+  r.position.y = 8.9 * s; g.add(r);
+  const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.42 * s, 0.42 * s, 13.6 * s, 8), MAT.darkWood);
+  ridge.rotation.x = Math.PI / 2; ridge.position.y = 14.55 * s; ridge.castShadow = true; g.add(ridge);
+  // timber framing, door, window frames/mullions, eave beams (merged)
+  const timber: BoxSpec[] = [
+    B(0.7, 8.4, 0.7, -6.4, 4.6, -5.4), B(0.7, 8.4, 0.7, 6.4, 4.6, -5.4),
+    B(0.7, 8.4, 0.7, -6.4, 4.6, 5.4), B(0.7, 8.4, 0.7, 6.4, 4.6, 5.4),
+    B(13.4, 0.65, 0.5, 0, 8.35, 5.55), B(13.4, 0.65, 0.5, 0, 1.15, 5.55),
+    B(13.4, 0.65, 0.5, 0, 8.35, -5.55), B(0.5, 0.65, 11.4, -6.55, 8.35, 0),
+    B(0.5, 0.65, 11.4, 6.55, 8.35, 0),
+    B(3.4, 5.8, 0.45, 0, 3.5, 5.62),                       // door panel
+    B(0.45, 6.2, 0.6, -1.85, 3.7, 5.6), B(0.45, 6.2, 0.6, 1.85, 3.7, 5.6),
+    B(4.2, 0.5, 0.6, 0, 6.9, 5.6),                          // door lintel
+    B(0.18, 2.3, 0.2, -3.9, 5.3, 5.78), B(2.3, 0.18, 0.2, -3.9, 5.3, 5.78),
+    B(0.18, 2.3, 0.2, 3.9, 5.3, 5.78), B(2.3, 0.18, 0.2, 3.9, 5.3, 5.78),
+    B(0.2, 2.3, 0.18, -6.72, 5.3, 0), B(0.2, 0.18, 2.3, -6.72, 5.3, 0),
+    B(0.2, 2.3, 0.18, 6.72, 5.3, 0), B(0.2, 0.18, 2.3, 6.72, 5.3, 0),
+  ];
+  if (variant > 0.45) timber.push(B(6.4, 0.35, 3.4, 0, 7.35, 7.1, -0.42)); // door awning
+  g.add(mergedBoxes(timber, MAT.darkWood));
+  // glowing windows front + sides (merged)
+  g.add(mergedBoxes([
+    B(2.5, 2.5, 0.3, -3.9, 5.3, 5.6), B(2.5, 2.5, 0.3, 3.9, 5.3, 5.6),
+    B(0.3, 2.5, 2.5, -6.58, 5.3, 0), B(0.3, 2.5, 2.5, 6.58, 5.3, 0),
+    B(1.5, 1.5, 0.3, 0, 10.6, 5.45),                        // attic window
+  ], MAT.window));
+  // shutters in roof colour + flower boxes
+  g.add(mergedBoxes([
+    B(1.05, 2.8, 0.22, -5.75, 5.3, 5.62), B(1.05, 2.8, 0.22, -2.05, 5.3, 5.62),
+    B(1.05, 2.8, 0.22, 2.05, 5.3, 5.62), B(1.05, 2.8, 0.22, 5.75, 5.3, 5.62),
+    B(3.1, 0.55, 0.8, -3.9, 3.85, 5.95), B(3.1, 0.55, 0.8, 3.9, 3.85, 5.95),
+  ], roofMat));
+  g.add(mergedBoxes([
+    B(0.55, 0.55, 0.55, -4.7, 4.35, 5.95), B(0.55, 0.55, 0.55, -3.9, 4.45, 5.95),
+    B(0.55, 0.55, 0.55, -3.1, 4.35, 5.95), B(0.55, 0.55, 0.55, 3.1, 4.4, 5.95),
+    B(0.55, 0.55, 0.55, 3.9, 4.35, 5.95), B(0.55, 0.55, 0.55, 4.7, 4.45, 5.95),
+  ], variant > 0.5 ? mat(0xe86a92, { flatShading: true }) : mat(0xffd23f, { flatShading: true })));
+  // stone foundation, chimney + cap, door step (merged)
+  g.add(mergedBoxes([
+    B(14.2, 1.5, 12.2, 0, 0.45, 0),
+    B(1.7, 5.2, 1.7, 4.3, 12.6, -2.6), B(2.3, 0.55, 2.3, 4.3, 15.35, -2.6),
+    B(4.6, 0.55, 2.2, 0, 0.55, 6.9), B(3.8, 0.5, 1.5, 0, 1.0, 6.45),
+  ], MAT.stone));
+  // lived-in clutter on some houses: barrel + crate, grounded beside wall
+  if (variant > 0.3) {
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(1.05 * s, 0.9 * s, 2.5 * s, 10), MAT.wood);
+    barrel.position.set(-7.6 * s, 1.25 * s, 4.2 * s);
+    barrel.castShadow = true; barrel.receiveShadow = true; g.add(barrel);
+    g.add(box(2.1 * s, 2.1 * s, 2.1 * s, MAT.wood, 7.7 * s, 1.05 * s, 3.4 * s));
+  }
   scene.add(g);
   return g;
 }
@@ -525,6 +638,10 @@ function label(text: string, pos: THREE.Vector2, height: number): void {
   scene.add(sprite);
 }
 
+// Camera occluders (Phase 3.1.1): analytic cylinders for trees/pines so
+// the follow camera can pull in instead of hiding Arin behind foliage.
+const treeOccluders: Array<{ x: number; z: number; radius: number; height: number }> = [];
+
 // ---------- instanced nature (trees, pines, rocks) ----------
 function scatter(count: number, accept: (x: number, z: number) => boolean): THREE.Vector2[] {
   const out: THREE.Vector2[] = [];
@@ -555,29 +672,71 @@ function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: T
       && Math.hypot(x - REGION_POS.shadow_citadel.x, z - REGION_POS.shadow_citadel.y) > 80
       && Math.hypot(x, z - 270) > 62; // keep village clearing open
   });
-  instanced(new THREE.CylinderGeometry(0.55, 0.95, 7, 6), MAT.trunk, treeSpots, (p) => {
-    const s = rr(0.8, 1.7);
-    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 3.2 * s, p.y);
-    dummy.scale.setScalar(s); dummy.rotation.set(0, rand() * Math.PI, 0);
+  // Phase 3.1.1 layered trees: tapered trunk + branches + 3 foliage blobs
+  // with per-tree scale/rotation/tint, so no two trees read identical.
+  const treeXf = treeSpots.map((p) => ({ p, s: rr(0.8, 1.75), rot: rand() * Math.PI * 2 }));
+  treeXf.forEach(({ p, s: ts }) => treeOccluders.push({ x: p.x, z: p.y, radius: 4.6 * ts, height: 17 * ts }));
+  instanced(new THREE.CylinderGeometry(0.5, 1.05, 7.5, 7), MAT.trunk, treeSpots, (p, i) => {
+    const { s: ts, rot } = treeXf[i];
+    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 3.4 * ts, p.y);
+    dummy.scale.setScalar(ts); dummy.rotation.set(0, rot, 0);
   });
-  instanced(new THREE.IcosahedronGeometry(5.2, 1), MAT.leaf, treeSpots, (p) => {
-    const s = rr(0.8, 1.7);
-    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 10.5 * s, p.y);
-    dummy.scale.set(s, s * rr(0.9, 1.35), s); dummy.rotation.set(0, rand() * Math.PI, 0);
+  const branchGeo = new THREE.CylinderGeometry(0.16, 0.42, 5.2, 6);
+  branchGeo.translate(0, 2.6, 0); branchGeo.rotateZ(0.72);
+  instanced(branchGeo, MAT.trunk, [...treeSpots, ...treeSpots], (p, i) => {
+    const { s: ts, rot } = treeXf[i % treeSpots.length];
+    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 6.4 * ts, p.y);
+    dummy.scale.setScalar(ts);
+    dummy.rotation.set(0, rot + (i >= treeSpots.length ? Math.PI * 0.9 : 0.4), 0);
   });
+  const canopyMat = mat(0xffffff, { flatShading: true, map: leafTex });
+  addWind(canopyMat, 0.6, 0.75);
+  const canopyGreens = [0x2e7d3f, 0x3f9e4d, 0x53a84f, 0x2a6e46, 0x6db457].map((c) => new THREE.Color(c));
+  const canopyLayer = (radius: number, yOff: number, xzOff: number, shrink: number) => {
+    const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(radius, 1), canopyMat, treeSpots.length);
+    treeXf.forEach(({ p, s: ts, rot }, i) => {
+      dummy.position.set(
+        p.x + Math.sin(rot) * xzOff * ts,
+        terrainHeight(p.x, p.y) + yOff * ts,
+        p.y + Math.cos(rot) * xzOff * ts);
+      dummy.scale.set(ts * shrink, ts * shrink * rr(0.88, 1.18), ts * shrink);
+      dummy.rotation.set(0, rot + i, 0);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+      mesh.setColorAt(i, canopyGreens[i % canopyGreens.length]);
+    });
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    scene.add(mesh);
+  };
+  canopyLayer(5.4, 10.6, 0, 1);       // main canopy
+  canopyLayer(3.9, 14.4, 1.1, 0.92);  // crown
+  canopyLayer(3.3, 8.9, 3.4, 0.85);   // side blob
   const pineSpots = scatter(240, (x, z) => {
     const h = terrainHeight(x, z);
     return h > 26 && h < 95 && riverDist(x, z) > 14 && !nearRegion(x, z, 34);
   });
-  instanced(new THREE.ConeGeometry(4.6, 15, 8), MAT.pine, pineSpots, (p) => {
-    const s = rr(0.8, 1.6);
-    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 8.5 * s, p.y);
-    dummy.scale.setScalar(s); dummy.rotation.set(0, rand() * Math.PI, 0);
+  const pineXf = pineSpots.map((p) => ({ p, s: rr(0.8, 1.65), rot: rand() * Math.PI * 2 }));
+  pineXf.forEach(({ p, s: ps }) => treeOccluders.push({ x: p.x, z: p.y, radius: 3.8 * ps, height: 19 * ps }));
+  instanced(new THREE.CylinderGeometry(0.45, 0.8, 5, 7), MAT.trunk, pineSpots, (p, i) => {
+    const { s: ps, rot } = pineXf[i];
+    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 2.2 * ps, p.y);
+    dummy.scale.setScalar(ps); dummy.rotation.set(0, rot, 0);
   });
+  // three stacked pine tiers instead of one cone
+  for (const [radius, height, yOff] of [[4.7, 9.5, 7.2], [3.55, 8.5, 11.4], [2.3, 7.5, 15.2]] as const) {
+    instanced(new THREE.ConeGeometry(radius, height, 9), MAT.pine, pineSpots, (p, i) => {
+      const { s: ps, rot } = pineXf[i];
+      dummy.position.set(p.x, terrainHeight(p.x, p.y) + yOff * ps, p.y);
+      dummy.scale.setScalar(ps); dummy.rotation.set(0, rot, 0);
+    });
+  }
   const rockSpots = scatter(260, (x, z) => terrainHeight(x, z) > 0 && riverDist(x, z) > 12);
   instanced(new THREE.DodecahedronGeometry(3, 0), MAT.rock, rockSpots, (p) => {
-    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 1, p.y);
-    dummy.scale.set(rr(0.5, 2.1), rr(0.4, 1.4), rr(0.5, 2.1));
+    const sy = rr(0.4, 1.4);
+    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 1.15 * sy, p.y);
+    dummy.scale.set(rr(0.5, 2.1), sy, rr(0.5, 2.1));
     dummy.rotation.set(rand() * 3, rand() * 3, rand() * 3);
   });
 }
@@ -609,8 +768,9 @@ function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: T
   addWind(flowerMat, 0.9, 1.2);
   const flowers = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.85, 0), flowerMat, flowerSpots.length);
   const flowerColors = [0xff7eb6, 0xffd23f, 0xb98cff, 0xff8a5c, 0xffffff].map((c) => new THREE.Color(c));
+  const flowerHeights = flowerSpots.map(() => rr(2.1, 3.1));
   flowerSpots.forEach((p, i) => {
-    dummy.position.set(p.x, terrainHeight(p.x, p.y) + rr(1.8, 3), p.y);
+    dummy.position.set(p.x, terrainHeight(p.x, p.y) + flowerHeights[i], p.y);
     dummy.scale.setScalar(rr(0.7, 1.3));
     dummy.rotation.set(0, rand() * Math.PI, 0);
     dummy.updateMatrix();
@@ -643,9 +803,9 @@ function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: T
   addWind(stemMat, 0.85, 1.2);
   const stem = new THREE.CylinderGeometry(0.09, 0.16, 3, 5);
   stem.translate(0, 1.5, 0);
-  instanced(stem, stemMat, flowerSpots, (p) => {
+  instanced(stem, stemMat, flowerSpots, (p, i) => {
     dummy.position.set(p.x, terrainHeight(p.x, p.y) - 0.1, p.y);
-    dummy.scale.set(1, rr(0.7, 1.1), 1);
+    dummy.scale.set(1, flowerHeights[i] / 3, 1); // stem top meets its flower head
     dummy.rotation.set(0, 0, 0);
   });
   // bushes: rounded leafy blobs with subtle leaf movement
@@ -658,8 +818,9 @@ function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: T
       && Math.hypot(x - REGION_POS.shadow_citadel.x, z - REGION_POS.shadow_citadel.y) > 76;
   });
   instanced(new THREE.IcosahedronGeometry(2.6, 1), bushMat, bushSpots, (p) => {
-    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 1.7, p.y);
-    dummy.scale.set(rr(0.8, 1.9), rr(0.65, 1.2), rr(0.8, 1.9));
+    const sy = rr(0.65, 1.2);
+    dummy.position.set(p.x, terrainHeight(p.x, p.y) + 2.05 * sy, p.y);
+    dummy.scale.set(rr(0.8, 1.9), sy, rr(0.8, 1.9));
     dummy.rotation.set(0, rand() * Math.PI, 0);
   });
 }
@@ -721,6 +882,68 @@ let windmillBlades: THREE.Group;
     bobbing.push({ obj: lamp, baseY: lamp.position.y, phase: i * 0.7, amp: 0.35, spin: 0.5 });
   }
   crystalCluster(c.x + 30, c.y - 34, 0.9);
+  // Phase 3.1.1 village composition: stone plaza following the terrain,
+  // market stalls, fences and crates so the start area feels inhabited.
+  {
+    const plazaGeo = new THREE.CircleGeometry(27, 44);
+    plazaGeo.rotateX(-Math.PI / 2);
+    const pp = plazaGeo.attributes.position;
+    for (let i = 0; i < pp.count; i++) {
+      pp.setY(i, terrainHeight(pp.getX(i), pp.getZ(i) + 282) + 0.32);
+    }
+    plazaGeo.computeVertexNormals();
+    const plaza = new THREE.Mesh(plazaGeo, MAT.stone);
+    plaza.position.set(0, 0, 282);
+    plaza.receiveShadow = true;
+    scene.add(plaza);
+    const stall = (x: number, z: number, rotY: number, canopyColor: number) => {
+      const st = new THREE.Group();
+      st.position.set(x, terrainHeight(x, z), z); st.rotation.y = rotY;
+      const timberSpecs: BoxSpec[] = [
+        [0.45, 6.4, 0.45, -4.4, 3.2, -2.2], [0.45, 6.4, 0.45, 4.4, 3.2, -2.2],
+        [0.45, 7.6, 0.45, -4.4, 3.8, 2.4], [0.45, 7.6, 0.45, 4.4, 3.8, 2.4],
+        [9.6, 0.5, 5.4, 0, 3.1, 0], [9.6, 2.6, 0.4, 0, 1.5, 2.5],
+      ];
+      st.add(mergedBoxes(timberSpecs, MAT.darkWood));
+      const stripes: BoxSpec[] = [];
+      for (let i = 0; i < 5; i++) stripes.push([2.05, 0.28, 7.2, -4.1 + i * 2.05, 7.55, 0.1, 0.24]);
+      st.add(mergedBoxes(stripes, mat(canopyColor, { roughness: 0.85 })));
+      const goods = [0xff8a5c, 0xffd23f, 0x7dff9a, 0xe86a92];
+      goods.forEach((col, i) => {
+        const pile = new THREE.Mesh(new THREE.SphereGeometry(1.05, 10, 8),
+          mat(col, { flatShading: true }));
+        pile.scale.y = 0.62;
+        pile.position.set(-3.3 + i * 2.2, 3.75, 0.6);
+        pile.castShadow = true;
+        st.add(pile);
+      });
+      st.add(box(2.2, 2.2, 2.2, MAT.wood, -5.8, 1.1, 1.6));
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 0.9, 2.5, 10), MAT.wood);
+      barrel.position.set(5.9, 1.25, 1.2); barrel.castShadow = true; st.add(barrel);
+      scene.add(st);
+    };
+    stall(19, 301, -0.5, 0xa63d2e);
+    stall(-25, 303, 0.45, 0x1f7a7d);
+    stall(27, 259, -2.2, 0xd9a441);
+    // low fences guiding the plaza edge (gap left on the Peak path, north)
+    const fenceSpecs: BoxSpec[] = [];
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2;
+      if (Math.abs(Math.atan2(Math.sin(a + Math.PI / 2), Math.cos(a + Math.PI / 2))) < 0.34) continue;
+      const fx = Math.cos(a) * 30, fz = 282 + Math.sin(a) * 30;
+      const fy = terrainHeight(fx, fz);
+      fenceSpecs.push([0.42, 3.1, 0.42, fx, fy + 1.55, fz]);
+      const a2 = ((i + 1) / 26) * Math.PI * 2;
+      const gx = Math.cos(a2) * 30, gz = 282 + Math.sin(a2) * 30;
+      const gy = terrainHeight(gx, gz);
+      const mx = (fx + gx) / 2, mz = (fz + gz) / 2;
+      const len = Math.hypot(gx - fx, gz - fz);
+      const yaw = -Math.atan2(gz - fz, gx - fx);
+      fenceSpecs.push([len, 0.34, 0.3, mx, (fy + gy) / 2 + 2.45, mz, 0, 0, yaw]);
+      fenceSpecs.push([len, 0.3, 0.26, mx, (fy + gy) / 2 + 1.35, mz, 0, 0, yaw]);
+    }
+    scene.add(mergedBoxes(fenceSpecs, MAT.darkWood));
+  }
   // arched bridge over the river on the Verdant path
   const bridge = new THREE.Group(); bridge.name = 'river-bridge';
   const bx = -78, bz = 222;
@@ -1209,6 +1432,8 @@ const villageColliders: CircleCollider[] = [];
     { x: c.x + 10, z: c.y - 12, radius: 0.9 },   // flags
     { x: c.x - 20, z: c.y + 16, radius: 0.9 },
     { x: 52, z: 330, radius: 6 },                // Ferry Dock
+    { x: 19, z: 301, radius: 6 }, { x: -25, z: 303, radius: 6 },
+    { x: 27, z: 259, radius: 6 },                // market stalls
   );
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2;
@@ -1225,6 +1450,10 @@ const player = new PlayerController({
 scene.add(player.object);
 const touchControls = new TouchControls();
 const followCamera = new FollowCamera(camera, controls);
+followCamera.setOccluders(
+  [...villageColliders.map((c) => ({ x: c.x, z: c.z, radius: c.radius, height: 16 })),
+   ...treeOccluders],
+  terrainHeight);
 let playMode = true;
 let cinematic = false;
 let tourIndex = 0;
@@ -1236,8 +1465,9 @@ function setPlayMode(): void {
   flight = null;
   controls.autoRotate = false;
   controls.enablePan = false;
-  controls.minDistance = 13;
-  controls.maxDistance = 75;
+  controls.minDistance = 10;
+  controls.maxDistance = 60;
+  controls.maxPolarAngle = 1.42;
   touchControls.setEnabled(true);
   followCamera.snapTo(player);
 }
@@ -1245,9 +1475,11 @@ function setWorldMode(): void {
   if (!playMode) return;
   playMode = false;
   touchControls.setEnabled(false);
+  followCamera.clearObstruction();
   controls.enablePan = true;
   controls.minDistance = 35;
   controls.maxDistance = 950;
+  controls.maxPolarAngle = Math.PI * 0.495;
   lastInteract = performance.now();
 }
 
@@ -1452,6 +1684,7 @@ function animate(): void {
   if (tgtR > 520) { controls.target.x *= 520 / tgtR; controls.target.z *= 520 / tgtR; }
   controls.target.y = THREE.MathUtils.clamp(controls.target.y, 4, 270);
   controls.update();
+  if (playMode) followCamera.applyObstruction(dt); // pull in front of trees/houses
   const minCamY = terrainHeight(camera.position.x, camera.position.z) + (playMode ? 3.2 : 7);
   if (camera.position.y < minCamY) camera.position.y = minCamY;
   if (document.body.dataset.playerState !== player.state) {
@@ -1474,6 +1707,7 @@ function animate(): void {
     document.body.dataset.regionCount = String(Object.keys(REGION_POS).length);
     document.body.dataset.animationReady = 'true';
     document.body.dataset.animationPhase = '2.1';
+    document.body.dataset.visualPhase = '3.1.1';
     document.body.dataset.keyShardCount = String(keyShards.length);
     document.body.dataset.particleCount = String(PARTICLE_COUNT);
     document.body.dataset.playerReady = 'true';

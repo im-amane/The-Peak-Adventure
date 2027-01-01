@@ -40,6 +40,20 @@ Sci-fi anime adventure game for Telegram Mini App.
   Player code is modular: `src/player/` (character, animation,
   playerController, touchControls, followCamera).
 
+- **Phase 3.1.1 — visual quality & camera overhaul** (gameplay/story
+  preserved): layered instanced trees/pines with per-tree tint, detailed
+  merged-geometry village houses (gable roofs, timber framing, shutters,
+  flower boxes, foundations), stone plaza + market stalls + fences,
+  terrain meadow/dry patches, sandy river banks, slope rock, path edge
+  blending, richer lighting/fog/water; Arin presentation improved
+  (tapered jacket, fringe/two-tone hair, scarf knot + second tail,
+  backpack detail, knee/shin guards, fingers, larger capped Prism —
+  still a placeholder, see `docs/character-asset-pipeline.md`); camera
+  closer default framing, calmer orbit, analytic obstruction pull-in
+  (houses/trees never hide Arin, user zoom restored); mobile UI compact
+  header + scrollable region row under it in portrait and landscape,
+  polished joystick/jump. No combat/quests/multiplayer added.
+
 ## Develop
 
 ```bash
