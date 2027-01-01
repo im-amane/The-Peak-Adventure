@@ -20,11 +20,13 @@ npm run build    # type-check + production build into dist/
 
 ## Deploy
 
-The production build in `dist/` is committed so the Python deploy server can
-serve it without a Node build step:
+Node service (Belmo auto-detects `package.json` + `start` script). Do NOT use
+a pip/Python build command — the build image has no `pip` (exit code 127):
 
-- Build command: `pip install -r requirements.txt`
-- Start command: `python3 main.py`
-- `main.py` serves `dist/` on `$PORT` (default 8000), standard library only.
+- Install command: `npm install`
+- Build command: `npm run build`
+- Start command: `npm start`
+- `server.js` serves `dist/` on `$PORT` (default 8000), Node standard
+  library only. The committed `dist/` is a fallback; the build refreshes it.
 
 After changing `src/`, run `npm run build` and commit the refreshed `dist/`.
