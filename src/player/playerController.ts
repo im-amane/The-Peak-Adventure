@@ -52,9 +52,15 @@ export class PlayerController {
 
   get object(): THREE.Group { return this.rig.root; }
   get speed(): number { return Math.hypot(this.velocity.x, this.velocity.z); }
+  get dead(): boolean { return this.animator.isDead; }
+  get casting(): boolean { return this.animator.isCasting; }
 
   update(dt: number, controls: TouchControls, camera: THREE.Camera): void {
     const input = controls.input;
+    // mage actions: DEATH toggles fall/revive, CAST raises the staff
+    if (controls.consumeDeath()) controls.setDead(this.animator.toggleDeath());
+    if (controls.consumeCast() && this.grounded) this.animator.triggerCast();
+    const dead = this.animator.isDead;
     // camera-relative desired direction (project camera forward to ground)
     camera.getWorldDirection(this.tmpDir);
     this.tmpDir.y = 0;
@@ -64,11 +70,12 @@ export class PlayerController {
     this.tmpDesired.set(0, 0, 0)
       .addScaledVector(this.tmpDir, input.moveY)
       .addScaledVector(this.tmpRight, input.moveX);
-    const hasInput = input.magnitude > 0.02 && this.tmpDesired.lengthSq() > 0.0001;
+    const hasInput = !dead && input.magnitude > 0.02 && this.tmpDesired.lengthSq() > 0.0001;
     if (hasInput) this.tmpDesired.normalize();
 
     // magnitude maps walk -> run; smooth acceleration / deceleration
     const targetSpeed = !hasInput ? 0
+      : this.animator.isCasting ? WALK_SPEED * 0.35
       : input.magnitude <= 0.65
         ? THREE.MathUtils.lerp(WALK_SPEED * 0.45, WALK_SPEED, input.magnitude / 0.65)
         : THREE.MathUtils.lerp(WALK_SPEED, RUN_SPEED, (input.magnitude - 0.65) / 0.35);
@@ -78,7 +85,7 @@ export class PlayerController {
     if (!hasInput && this.speed < 0.08) { this.velocity.x = 0; this.velocity.z = 0; }
 
     // jump (only from ground) + gravity
-    if (controls.consumeJump() && this.grounded) {
+    if (controls.consumeJump() && this.grounded && !dead) {
       this.verticalVelocity = JUMP_VELOCITY;
       this.grounded = false;
     }

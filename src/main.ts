@@ -10,6 +10,11 @@ import './style.css';
 /**
  * Peak Adventure — Phase 2 + 2.1 world/animation, Phase 3.1 Arin Vale player,
  * Phase 3.1.1 visual quality + camera overhaul (gameplay preserved).
+ * Mage pixel style pass: whole game restyled to the reference mood —
+ * dusk indigo/plum sky, warm amber sun, deep moss terrain, maroon roofs,
+ * violet Resonite glow, gold accents, crisp pixel-grain textures, dark
+ * charcoal-maroon UI. Arin: silver hair, maroon star cape, staff Prism,
+ * cast/death animations. Story canon and gameplay unchanged.
  * Animation direction: stylized real-3D models (no flat sprites for world
  * objects), procedural textures, wind-swayed plants, flowing water,
  * floating particles, pulsing Resonite crystals, idle environmental
@@ -51,12 +56,12 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.02;
 app.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87b8dd);
-scene.fog = new THREE.Fog(0xb4cfe6, 430, 1380);
+scene.background = new THREE.Color(0x2a2438);
+scene.fog = new THREE.Fog(0x4a3d55, 400, 1300);
 
 const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.5, 2600);
 camera.position.set(120, 150, 560);
@@ -78,9 +83,9 @@ controls.screenSpacePanning = false;
 controls.update();
 
 // ---------- lights ----------
-scene.add(new THREE.HemisphereLight(0xd8ecff, 0x55704a, 0.82));
-const sun = new THREE.DirectionalLight(0xffe7bd, 2.25);
-sun.position.set(420, 560, 300);
+scene.add(new THREE.HemisphereLight(0xb8a8d8, 0x33402e, 0.78));
+const sun = new THREE.DirectionalLight(0xffc98a, 2.05);
+sun.position.set(540, 380, 270); // low amber sun: long mage-dusk shadows
 sun.castShadow = true;
 sun.shadow.mapSize.set(LOW_END ? 1024 : 2048, LOW_END ? 1024 : 2048);
 sun.shadow.camera.left = -520; sun.shadow.camera.right = 520;
@@ -90,7 +95,7 @@ sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.9;
 sun.shadow.radius = 3.5;
 scene.add(sun);
-const peakGlow = new THREE.PointLight(0x7fe8ff, 90000, 620, 1.8);
+const peakGlow = new THREE.PointLight(0x9a6bff, 90000, 620, 1.8);
 peakGlow.position.set(0, 235, 0);
 scene.add(peakGlow);
 
@@ -139,17 +144,17 @@ export function terrainHeight(x: number, z: number): number {
 const mat = (color: number, opts: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0.02, ...opts });
 const MAT = {
-  wood: mat(0x8a5a33), darkWood: mat(0x5d3c20), stone: mat(0x9aa0a4), darkStone: mat(0x4c5058),
-  cream: mat(0xf3e3c2), tealRoof: mat(0x1f7a7d), redRoof: mat(0xa63d2e), gold: mat(0xd9a441, { metalness: 0.55, roughness: 0.35 }),
-  trunk: mat(0x6b4423), leaf: mat(0x2e7d3f), leafLight: mat(0x53a84f), pine: mat(0x1f5c46),
-  snow: mat(0xf4f8fc, { roughness: 0.65 }), rock: mat(0x7d8288, { flatShading: true }),
-  basalt: mat(0x35302e, { flatShading: true }), sand: mat(0xd9bd85),
-  crystal: mat(0x63e6ff, { emissive: 0x1b9ec4, emissiveIntensity: 1.15, roughness: 0.2, flatShading: true }),
-  crystalViolet: mat(0xb98cff, { emissive: 0x6d3fd4, emissiveIntensity: 1.1, roughness: 0.2, flatShading: true }),
+  wood: mat(0x7a4e2c), darkWood: mat(0x4e3018), stone: mat(0x8d8578), darkStone: mat(0x453f4a),
+  cream: mat(0xe8d9b8), tealRoof: mat(0x5e2a3e), redRoof: mat(0x7a2e35), gold: mat(0xd9a441, { metalness: 0.55, roughness: 0.35 }),
+  trunk: mat(0x54331c), leaf: mat(0x245c38), leafLight: mat(0x3f7d46), pine: mat(0x173f33),
+  snow: mat(0xe9e4f2, { roughness: 0.65 }), rock: mat(0x6f6a72, { flatShading: true }),
+  basalt: mat(0x2e2830, { flatShading: true }), sand: mat(0xcbb27f),
+  crystal: mat(0xb98cff, { emissive: 0x7a3fe0, emissiveIntensity: 1.2, roughness: 0.2, flatShading: true }),
+  crystalViolet: mat(0x9a6bff, { emissive: 0x5e2cc4, emissiveIntensity: 1.15, roughness: 0.2, flatShading: true }),
   lava: mat(0xff5a1f, { emissive: 0xd63c00, emissiveIntensity: 1.7, roughness: 0.4 }),
-  water: mat(0x1f8fc9, { transparent: true, opacity: 0.86, roughness: 0.08, metalness: 0.18 }),
-  window: mat(0xffd98a, { emissive: 0xffb84d, emissiveIntensity: 1.5 }),
-  shadowWall: mat(0x2c2f3d, { flatShading: true }), ruinStone: mat(0xc9b48c, { flatShading: true }),
+  water: mat(0x27567a, { transparent: true, opacity: 0.86, roughness: 0.08, metalness: 0.18 }),
+  window: mat(0xffd98a, { emissive: 0xffb84d, emissiveIntensity: 1.6 }),
+  shadowWall: mat(0x2c2438, { flatShading: true }), ruinStone: mat(0xbfa77e, { flatShading: true }),
 };
 
 // ---------- procedural canvas textures (no downloads, low-end friendly) ----------
@@ -166,6 +171,7 @@ function canvasTexture(draw: (c: CanvasRenderingContext2D, n: number) => void,
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeatX, repeatY);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = THREE.NearestFilter; // crisp pixel grain, no blur
   tex.anisotropy = 4;
   return tex;
 }
@@ -173,7 +179,8 @@ const speckle = (alpha: number, count = 900) => (c: CanvasRenderingContext2D, n:
   for (let i = 0; i < count; i++) {
     const g = 150 + Math.floor(rand() * 105);
     c.fillStyle = `rgba(${g},${g},${g},${alpha})`;
-    c.fillRect(rand() * n, rand() * n, 1 + rand() * 3, 1 + rand() * 3);
+    const px = 2 + Math.floor(rand() * 3) * 2; // chunky pixel blocks on a grid
+    c.fillRect(Math.floor(rand() * n / 4) * 4, Math.floor(rand() * n / 4) * 4, px, px);
   }
 };
 const plankTex = canvasTexture((c, n) => {
@@ -295,12 +302,12 @@ let heartCanopy: THREE.Mesh | null = null;
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
-  const cGrass = new THREE.Color(0x4f9e4a), cForest = new THREE.Color(0x256b34),
-    cSnow = new THREE.Color(0xeef4fa), cRock = new THREE.Color(0x7a828c),
-    cVolcanic = new THREE.Color(0x45302c), cCrystal = new THREE.Color(0x65548c),
-    cShadow = new THREE.Color(0x394052), cSand = new THREE.Color(0xdcc08a),
-    cVillage = new THREE.Color(0x6db457), cMeadow = new THREE.Color(0x86c65e),
-    cDry = new THREE.Color(0xa9b45e), tmp = new THREE.Color();
+  const cGrass = new THREE.Color(0x3d7a3e), cForest = new THREE.Color(0x1e4d2c),
+    cSnow = new THREE.Color(0xe9e4f2), cRock = new THREE.Color(0x6f6a72),
+    cVolcanic = new THREE.Color(0x3d2a2c), cCrystal = new THREE.Color(0x55447c),
+    cShadow = new THREE.Color(0x352c44), cSand = new THREE.Color(0xcbb27f),
+    cVillage = new THREE.Color(0x4f8a44), cMeadow = new THREE.Color(0x6aa653),
+    cDry = new THREE.Color(0x9a9a55), tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i), h = terrainHeight(x, z);
     pos.setY(i, h);
@@ -340,7 +347,7 @@ let heartCanopy: THREE.Mesh | null = null;
   const skyGeo = new THREE.SphereGeometry(1500, 24, 16);
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color(0x2f6db4) }, mid: { value: new THREE.Color(0x8fc0e6) }, low: { value: new THREE.Color(0xf2d9ae) } },
+    uniforms: { top: { value: new THREE.Color(0x232038) }, mid: { value: new THREE.Color(0x6b5570) }, low: { value: new THREE.Color(0xe8b07a) } },
     vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: `varying vec3 vP; uniform vec3 top; uniform vec3 mid; uniform vec3 low;
       void main(){ float t = clamp(normalize(vP).y, -0.08, 1.0);
@@ -351,7 +358,7 @@ let heartCanopy: THREE.Mesh | null = null;
 }
 const clouds = new THREE.Group();
 {
-  const cloudMat = mat(0xffffff, { transparent: true, opacity: 0.88, roughness: 1 });
+  const cloudMat = mat(0xe8dff0, { transparent: true, opacity: 0.8, roughness: 1 });
   const puff = new THREE.SphereGeometry(1, 10, 8);
   for (let i = 0; i < 26; i++) {
     const cloud = new THREE.Group();
@@ -383,7 +390,7 @@ const peakRings: THREE.Mesh[] = [];
     p.setX(i, x * n); p.setZ(i, z * n);
   }
   coneGeo.computeVertexNormals();
-  const mountain = new THREE.Mesh(coneGeo, mat(0x6f7d8c, { flatShading: true }));
+  const mountain = new THREE.Mesh(coneGeo, mat(0x5c5468, { flatShading: true }));
   mountain.position.y = 128; mountain.castShadow = true; mountain.receiveShadow = true;
   peak.add(mountain);
   const cap = new THREE.Mesh(new THREE.ConeGeometry(58, 118, 36, 4), MAT.snow);
@@ -447,15 +454,15 @@ function ribbon(points: THREE.Vector2[], width: number, material: THREE.Material
   lake.receiveShadow = true;
   scene.add(lake); waterMeshes.push(lake);
   const falls = new THREE.Mesh(new THREE.PlaneGeometry(13, 46),
-    mat(0xbfeaff, { transparent: true, opacity: 0.75, roughness: 0.1, side: THREE.DoubleSide, map: fallsTex }));
+    mat(0xa8c8e8, { transparent: true, opacity: 0.75, roughness: 0.1, side: THREE.DoubleSide, map: fallsTex }));
   falls.position.set(-222, terrainHeight(-222, -38) + 16, -38);
   falls.rotation.y = 0.7;
   scene.add(falls); waterMeshes.push(falls);
 }
 
 // ---------- paths connecting the regions ----------
-const pathMat = mat(0xcbb27f, { roughness: 1, map: dirtTex });
-const pathEdgeMat = mat(0xb7a06e, { roughness: 1, map: dirtTex, transparent: true, opacity: 0.38 });
+const pathMat = mat(0xbfa77e, { roughness: 1, map: dirtTex });
+const pathEdgeMat = mat(0xa68f5e, { roughness: 1, map: dirtTex, transparent: true, opacity: 0.38 });
 function path(a: THREE.Vector2, b: THREE.Vector2, bend = 0.18): void {
   const mid = a.clone().add(b).multiplyScalar(0.5);
   const side = new THREE.Vector2(-(b.y - a.y), b.x - a.x).normalize().multiplyScalar(a.distanceTo(b) * bend);
@@ -624,9 +631,9 @@ function crystalCluster(x: number, z: number, s = 1, material: THREE.Material = 
 function label(text: string, pos: THREE.Vector2, height: number): void {
   const canvas = document.createElement('canvas'); canvas.width = 640; canvas.height = 128;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = 'rgba(8,22,42,0.62)';
+  ctx.fillStyle = 'rgba(24,16,28,0.68)';
   ctx.beginPath(); ctx.roundRect(70, 22, 500, 84, 42); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,233,168,0.8)'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = 'rgba(217,164,65,0.85)'; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = '#fff3cf'; ctx.font = '600 44px Georgia, serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(text, 320, 66);
@@ -691,7 +698,7 @@ function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: T
   });
   const canopyMat = mat(0xffffff, { flatShading: true, map: leafTex });
   addWind(canopyMat, 0.6, 0.75);
-  const canopyGreens = [0x2e7d3f, 0x3f9e4d, 0x53a84f, 0x2a6e46, 0x6db457].map((c) => new THREE.Color(c));
+  const canopyGreens = [0x245c38, 0x2f6e3e, 0x3f7d46, 0x1e4d34, 0x6e2a3e].map((c) => new THREE.Color(c)); // deep greens + one maroon accent
   const canopyLayer = (radius: number, yOff: number, xzOff: number, shrink: number) => {
     const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(radius, 1), canopyMat, treeSpots.length);
     treeXf.forEach(({ p, s: ts, rot }, i) => {
@@ -743,7 +750,7 @@ function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: T
 
 // ---------- animated plants: grass tufts, flowers, river reeds ----------
 {
-  const grassMat = mat(0x4da34e, { flatShading: true });
+  const grassMat = mat(0x3d7a3e, { flatShading: true });
   addWind(grassMat, 1.1, 1.45);
   const blade = new THREE.ConeGeometry(0.6, 3.4, 5);
   blade.translate(0, 1.7, 0);
@@ -767,7 +774,7 @@ function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: T
   const flowerMat = mat(0xffffff, { flatShading: true, emissive: 0x222222 });
   addWind(flowerMat, 0.9, 1.2);
   const flowers = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.85, 0), flowerMat, flowerSpots.length);
-  const flowerColors = [0xff7eb6, 0xffd23f, 0xb98cff, 0xff8a5c, 0xffffff].map((c) => new THREE.Color(c));
+  const flowerColors = [0xd65a8a, 0xd9a441, 0x9a6bff, 0xe07a4a, 0xe8dcc0].map((c) => new THREE.Color(c));
   const flowerHeights = flowerSpots.map(() => rr(2.1, 3.1));
   flowerSpots.forEach((p, i) => {
     dummy.position.set(p.x, terrainHeight(p.x, p.y) + flowerHeights[i], p.y);
@@ -781,7 +788,7 @@ function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: T
   if (flowers.instanceColor) flowers.instanceColor.needsUpdate = true;
   scene.add(flowers);
   // reeds hugging the river banks
-  const reedMat = mat(0x2f8f6e, { flatShading: true });
+  const reedMat = mat(0x256b52, { flatShading: true });
   addWind(reedMat, 1.3, 1.1);
   const reedSpots: THREE.Vector2[] = [];
   for (let i = 0; i < (LOW_END ? 160 : 300); i++) {
@@ -799,7 +806,7 @@ function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: T
     dummy.rotation.set(rr(-0.1, 0.1), rand() * Math.PI, rr(-0.1, 0.1));
   });
   // flower stems bend with the same wind as the heads above them
-  const stemMat = mat(0x2e7d3f, { flatShading: true });
+  const stemMat = mat(0x245c38, { flatShading: true });
   addWind(stemMat, 0.85, 1.2);
   const stem = new THREE.CylinderGeometry(0.09, 0.16, 3, 5);
   stem.translate(0, 1.5, 0);
@@ -809,7 +816,7 @@ function instanced(geo: THREE.BufferGeometry, material: THREE.Material, spots: T
     dummy.rotation.set(0, 0, 0);
   });
   // bushes: rounded leafy blobs with subtle leaf movement
-  const bushMat = mat(0x35794a, { flatShading: true, map: leafTex });
+  const bushMat = mat(0x2a5c3a, { flatShading: true, map: leafTex });
   addWind(bushMat, 0.4, 0.9);
   const bushSpots = scatter(LOW_END ? 180 : 320, (x, z) => {
     const h = terrainHeight(x, z);
@@ -922,8 +929,8 @@ let windmillBlades: THREE.Group;
       barrel.position.set(5.9, 1.25, 1.2); barrel.castShadow = true; st.add(barrel);
       scene.add(st);
     };
-    stall(19, 301, -0.5, 0xa63d2e);
-    stall(-25, 303, 0.45, 0x1f7a7d);
+    stall(19, 301, -0.5, 0x7a2e35);
+    stall(-25, 303, 0.45, 0x5e2a3e);
     stall(27, 259, -2.2, 0xd9a441);
     // low fences guiding the plaza edge (gap left on the Peak path, north)
     const fenceSpecs: BoxSpec[] = [];
@@ -1080,7 +1087,7 @@ const particleSeed = new Float32Array(PARTICLE_COUNT * 2);
 const particleGround = new Float32Array(PARTICLE_COUNT); // precomputed: no per-frame terrain math
 {
   const anchors = [new THREE.Vector2(0, 0), ...Object.values(REGION_POS)];
-  const palette = [0x7fe8ff, 0xb98cff, 0xffd98a, 0x9fe8a8, 0xff9a5c].map((c) => new THREE.Color(c));
+  const palette = [0xb98cff, 0x9a6bff, 0xffd98a, 0xd9a441, 0xe8b07a].map((c) => new THREE.Color(c));
   for (let i = 0; i < PARTICLE_COUNT; i++) {
     const a = anchors[i % anchors.length];
     const x = a.x + rr(-95, 95), z = a.y + rr(-95, 95);
@@ -1118,7 +1125,7 @@ scene.add(particles);
 interface Bird { group: THREE.Group; left: THREE.Mesh; right: THREE.Mesh; radius: number; height: number; speed: number; phase: number }
 const birds: Bird[] = [];
 {
-  const birdMat = mat(0x2c3e57, { side: THREE.DoubleSide, flatShading: true });
+  const birdMat = mat(0x2c2438, { side: THREE.DoubleSide, flatShading: true });
   const wingGeo = new THREE.ConeGeometry(1.1, 6.5, 4);
   wingGeo.rotateZ(Math.PI / 2); wingGeo.scale(1, 0.16, 0.55);
   for (let i = 0; i < (LOW_END ? 6 : 10); i++) {
@@ -1147,11 +1154,11 @@ function addFlag(x: number, z: number, color: number, poleH = 15): void {
   scene.add(flag);
   flags.push({ mesh: flag, base: Float32Array.from(geo.attributes.position.array), phase: rand() * 6 });
 }
-addFlag(REGION_POS.skyreach_village.x + 10, REGION_POS.skyreach_village.y - 12, 0x1f7a7d, 19);
-addFlag(REGION_POS.skyreach_village.x - 20, REGION_POS.skyreach_village.y + 16, 0xa63d2e, 17);
+addFlag(REGION_POS.skyreach_village.x + 10, REGION_POS.skyreach_village.y - 12, 0x6e2436, 19);
+addFlag(REGION_POS.skyreach_village.x - 20, REGION_POS.skyreach_village.y + 16, 0xd9a441, 17);
 addFlag(REGION_POS.ancient_ruins.x + 30, REGION_POS.ancient_ruins.y + 30, 0xd9a441, 18);
 addFlag(REGION_POS.shadow_citadel.x, REGION_POS.shadow_citadel.y + 34, 0x6d3fd4, 20);
-addFlag(REGION_POS.verdant_forest.x + 14, REGION_POS.verdant_forest.y - 18, 0x2e7d3f, 17);
+addFlag(REGION_POS.verdant_forest.x + 14, REGION_POS.verdant_forest.y - 18, 0x245c38, 17);
 
 
 // ---------- Phase 2.1 animation systems ----------
@@ -1707,7 +1714,7 @@ function animate(): void {
     document.body.dataset.regionCount = String(Object.keys(REGION_POS).length);
     document.body.dataset.animationReady = 'true';
     document.body.dataset.animationPhase = '2.1';
-    document.body.dataset.visualPhase = '3.1.1';
+    document.body.dataset.visualPhase = 'mage-pixel';
     document.body.dataset.keyShardCount = String(keyShards.length);
     document.body.dataset.particleCount = String(PARTICLE_COUNT);
     document.body.dataset.playerReady = 'true';

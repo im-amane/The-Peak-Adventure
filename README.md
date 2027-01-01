@@ -74,3 +74,18 @@ a pip/Python build command — the build image has no `pip` (exit code 127):
   library only. The committed `dist/` is a fallback; the build refreshes it.
 
 After changing `src/`, run `npm run build` and commit the refreshed `dist/`.
+
+- **Mage pixel style pass** (gameplay/story preserved): whole game
+  restyled to the user-approved mage reference mood — dusk indigo/plum
+  sky with amber horizon, low warm sun + violet Resonite glow, deep
+  moss terrain, maroon/plum roofs, gold accents, crisp nearest-filter
+  pixel-grain procedural textures, dark charcoal-maroon-gold UI with
+  vignette. Arin is now a silver-haired mage: maroon cape with gold
+  stars and jagged hem, earthy tunic, wooden staff whose curled top
+  holds his violet Prism (still separate from the five Key Shards).
+  New animation states: **cast** (staff raise + thrust, Prism burst;
+  CAST button / C key) and **death** (fall back onto the cape, stays
+  down; DEATH/REVIVE button / X key), alongside idle/walk/run/jump/
+  fall/land. Right arm holds the staff upright while moving. Still an
+  articulated placeholder rig, not a sculpted model. No combat damage,
+  quests or multiplayer added — cast/death are animation states only.
