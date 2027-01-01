@@ -394,6 +394,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- SCREEN-EDGE DANGER VIGNETTE (Low HP Thriller Effect) -->
       <div id="danger-vignette" hidden class="pointer-events-none absolute inset-0 border-[10px] border-dark-secondary-container/70 shadow-[inset_0_0_60px_rgba(204,0,60,0.65)]"></div>
+      <div id="warden-edge-flash" hidden class="pointer-events-none absolute inset-0 border-[12px] border-sky-400/85 shadow-[inset_0_0_72px_rgba(56,189,248,0.65)]"></div>
 
       <!-- MIDDLE HUD: Compact Quest Tracker (Left) + Free 360° Camera & Zoom Pod (Right Edge) -->
       <div class="flex items-center justify-between gap-4 my-auto">
@@ -644,6 +645,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             Replay Ch.2
           </button>
           <button id="btn-ch2-freeroam" type="button" class="min-h-[44px] rounded bg-dark-primary text-dark-on-primary font-label text-label-lg">
+            Free Roam
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAPTER 3 CRYSTAL WARDEN VICTORY MODAL -->
+    <div id="modal-chapter3-victory" hidden class="absolute inset-0 z-40 bg-dark-surface/85 flex items-center justify-center p-gutter-md">
+      <div class="glitch-panel w-full max-w-[460px] rounded-lg bg-dark-surface-container border-2 border-dark-primary p-gutter-lg flex flex-col items-center gap-gutter-md text-center shadow-2xl">
+        <div class="flex items-center gap-gutter-sm text-dark-primary">
+          <span class="material-symbols-outlined text-[34px]" aria-hidden="true">diamond</span>
+          <span class="material-symbols-outlined text-[42px] text-dark-tertiary" aria-hidden="true">workspace_premium</span>
+          <span class="material-symbols-outlined text-[34px]" aria-hidden="true">diamond</span>
+        </div>
+        <h2 class="glitch-title font-display text-headline-lg text-dark-on-surface tracking-wide">Chapter 3 Complete!</h2>
+        <p id="ch3-victory-desc" class="font-body text-body-md text-dark-on-surface-variant text-pretty">
+          You shattered Vaelith, the Crystal Warden, and reclaimed the Crystal Ruins sanctum!
+        </p>
+        <div class="w-full rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex flex-wrap items-center justify-around gap-2 font-mono text-label-sm">
+          <span id="ch3-reward-coins" class="text-dark-tertiary">+450 COINS</span>
+          <span id="ch3-reward-xp" class="text-dark-primary">+350 XP</span>
+          <span id="ch3-reward-gems" class="text-dark-secondary">+200 GEMS</span>
+        </div>
+        <div id="ch3-reward-shard-note" class="w-full rounded bg-dark-surface-container-lowest border border-dark-primary/50 px-3 py-2 font-body text-[12px] text-dark-primary">
+          Warden Crystal Shard added to Bag!
+        </div>
+        <div class="w-full grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+          <button id="btn-ch3-replay" type="button" class="min-h-[44px] rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-lg">
+            Replay Ch. 3
+          </button>
+          <button id="btn-ch3-freeroam" type="button" class="min-h-[44px] rounded bg-dark-primary text-dark-on-primary font-label text-label-lg">
             Free Roam
           </button>
         </div>
@@ -1194,6 +1226,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span id="map-ch2-desc" class="font-body text-[10px] text-dark-on-surface-variant leading-tight">Complete Chapter 1 (Crystal Ruins) to unlock Emberfall Ruins.</span>
               </div>
               <button id="btn-map-ch2-go" type="button" class="px-2.5 py-1.5 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-label text-[10px] shrink-0">
+                Locked
+              </button>
+            </div>
+
+            <!-- Ch. 3 Card (The Crystal Warden) -->
+            <div id="map-ch3-card" class="rounded bg-dark-surface-container-low border border-dark-primary/60 p-2.5 flex items-center justify-between gap-2">
+              <div class="flex flex-col min-w-0">
+                <span id="map-ch3-title" class="font-headline text-[11px] text-dark-primary">Ch. 3 · The Crystal Warden</span>
+                <span id="map-ch3-desc" class="font-body text-[10px] text-dark-on-surface-variant leading-tight">Complete Chapter 2 to unlock</span>
+              </div>
+              <button id="btn-map-ch3-go" type="button" class="px-2.5 py-1.5 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-label text-[10px] shrink-0">
                 Locked
               </button>
             </div>
@@ -2759,6 +2802,91 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       return { group: g, bodyMat: bodyMat, armL: armL, armR: armR, legL: legL, legR: legR, cape: cape, halo: halo };
     }
 
+    // 5B. VAELITH, THE CRYSTAL WARDEN (Chapter 3 Boss — Imposing Crystal Guardian with Exposed Chest Core)
+    function createWardenBossModel() {
+      var g = new THREE.Group();
+      var bodyMat = pbrMat(0x0f2744, 'stone', { roughness: 0.42, metalness: 0.48 });
+      var crystalMat = pbrMat(0x0ea5e9, 'metal', { roughness: 0.2, metalness: 0.78, emissive: 0x0284c7, emissiveIntensity: 0.55 });
+      var coreMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      var eyeMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+
+      var torso = new THREE.Mesh(geo.torso, bodyMat);
+      torso.position.y = 3.0;
+      torso.scale.set(2.85, 2.55, 2.5);
+      addOutline(torso, 1.045);
+
+      var chestCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.66, 0), coreMat);
+      chestCore.position.set(0, 3.3, 0.96);
+      addOutline(chestCore, 1.08);
+
+      var shutterGeo = new THREE.OctahedronGeometry(0.42, 0);
+      var chestShutterL = new THREE.Mesh(shutterGeo, crystalMat);
+      chestShutterL.scale.set(0.7, 1.35, 0.45);
+      chestShutterL.position.set(-0.34, 3.3, 1.18);
+      var chestShutterR = chestShutterL.clone();
+      chestShutterR.position.x = 0.34;
+
+      var legL = new THREE.Group(); legL.position.set(-0.78, 1.7, 0);
+      var lThigh = new THREE.Mesh(geo.thigh, bodyMat); lThigh.scale.set(2.3, 1.7, 2.3); lThigh.position.y = -0.38;
+      var lShin = new THREE.Mesh(geo.calf, crystalMat); lShin.position.y = -1.15; lShin.scale.set(2.2, 1.8, 2.2);
+      addOutline(lThigh, 1.05); addOutline(lShin, 1.05);
+      legL.add(lThigh, lShin);
+      var legR = legL.clone(); legR.position.x = 0.78;
+
+      var head = new THREE.Mesh(geo.head, bodyMat);
+      head.position.set(0, 5.0, 0.14);
+      head.scale.set(1.5, 1.4, 1.5);
+      addOutline(head, 1.05);
+
+      var crownC = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.65, 6), crystalMat);
+      crownC.position.set(0, 5.95, 0.1);
+      addOutline(crownC, 1.06);
+      var crownL = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.3, 6), crystalMat);
+      crownL.position.set(-0.78, 5.75, 0.15); crownL.rotation.z = 0.35;
+      addOutline(crownL, 1.06);
+      var crownR = crownL.clone(); crownR.position.x = 0.78; crownR.rotation.z = -0.35;
+
+      var eyeL = new THREE.Mesh(geo.sclera, eyeMat);
+      eyeL.position.set(-0.36, 4.98, 0.88); eyeL.scale.set(1.35, 0.55, 1);
+      var eyeR = eyeL.clone(); eyeR.position.x = 0.36;
+
+      var armL = new THREE.Group(); armL.position.set(-2.05, 4.0, 0.1);
+      var shL = new THREE.Mesh(new THREE.OctahedronGeometry(0.72, 0), crystalMat);
+      shL.scale.set(1.1, 1.35, 1.0);
+      addOutline(shL, 1.05);
+      var fArmL = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.28, 2.05, 7), bodyMat);
+      fArmL.position.y = -1.05; addOutline(fArmL, 1.06);
+      var fistL = new THREE.Mesh(new THREE.OctahedronGeometry(0.56, 0), crystalMat);
+      fistL.position.y = -2.15; addOutline(fistL, 1.06);
+      armL.add(shL, fArmL, fistL);
+
+      var armR = new THREE.Group(); armR.position.set(2.05, 4.0, 0.1);
+      var shR = shL.clone();
+      var fArmR = fArmL.clone();
+      var fistR = fistL.clone();
+      var crystalLance = new THREE.Mesh(new THREE.ConeGeometry(0.28, 2.4, 6), crystalMat);
+      crystalLance.position.set(0, -2.55, 0.55);
+      crystalLance.rotation.x = Math.PI * 0.42;
+      addOutline(crystalLance, 1.06);
+      armR.add(shR, fArmR, fistR, crystalLance);
+
+      var halo = new THREE.Group();
+      halo.position.set(0, 4.05, -1.55);
+      for (var whi = 0; whi < 6; whi++) {
+        var wang = (Math.PI * 2 * whi) / 6;
+        var whb = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), coreMat);
+        whb.position.set(Math.cos(wang) * 3.3, Math.sin(wang) * 3.3, 0);
+        halo.add(whb);
+      }
+
+      g.add(torso, chestCore, chestShutterL, chestShutterR, legL, legR, head, crownC, crownL, crownR, eyeL, eyeR, armL, armR, halo);
+      return {
+        group: g, bodyMat: bodyMat, crystalMat: crystalMat, coreMat: coreMat,
+        chestCore: chestCore, chestShutterL: chestShutterL, chestShutterR: chestShutterR,
+        armL: armL, armR: armR, legL: legL, legR: legR, halo: halo
+      };
+    }
+
     // 6. SCULPTED VILLAGE COTTAGE / GUILD HALL (Zero Boxes — Beveled Extrusions, Arched Door, Flower Planters, Smoke Chimney)
     var houseBaseGeo = roundedExtrudeGeo(10.8, 0.65, 7.4, 0.45, 0.08);
     var houseStep1Geo = roundedExtrudeGeo(2.8, 0.28, 1.1, 0.25, 0.04);
@@ -3066,6 +3194,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       createNPCModel: createNPCModel,
       createMonsterModel: createMonsterModel,
       createBossModel: createBossModel,
+      createWardenBossModel: createWardenBossModel,
       createHouseModel: createHouseModel,
       createTreeModel: createTreeModel,
       createMountainModel: createMountainModel,
@@ -3409,6 +3538,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function syncUnlockSystem() {
         var lvNow = getPlayerLv();
         var allOpen = lvNow >= 8;
+        if (lvNow >= 4 && typeof wardenQuest !== 'undefined' && wardenQuest.pendingShard && typeof addItemToBag === 'function') {
+          wardenQuest.pendingShard = false;
+          addItemToBag('warden_shard', 1, true);
+          if (typeof showDiscovery === 'function') showDiscovery('Bag Unlocked! Received Warden Crystal Shard!');
+        }
         var menuBadge = document.getElementById('menu-unlock-badge');
         var menuBar = document.getElementById('menu-unlock-bar');
         var menuDesc = document.getElementById('menu-unlock-desc');
@@ -3865,11 +3999,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         },
         {
           id: 'Ch. 03',
-          title: 'Ch. 03 · Crossing the Crystal River',
-          speaker: 'SORA (MEMORY ECHO)',
-          dialogue: '"Hold fast across the wooden bridge—the forest slimes and moss golems guard the eastern road to the ruins."',
-          obj: 'Objective: Cross the river bridge & defeat a roaming monster.',
-          reward: 'Reward: 120 CRYS · +15% Aura',
+          title: 'CH.03 · The Crystal Warden',
+          speaker: 'ELDER HANA · CRYSTAL SANCTUM',
+          dialogue: '"An ancient crystal guardian has awakened inside the Crystal Ruins. Enter its sanctum and shatter Vaelith\'s core!"',
+          obj: 'Objective: Reach the Crystal Ruins Arena and defeat Vaelith.',
+          reward: 'Reward: 450 Coins · 350 XP · Warden Crystal Shard',
           done: false
         },
         {
@@ -3906,14 +4040,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       function renderStoryModal() {
         var ch = storyChapters[activeChapter];
+        var ch3Locked = activeChapter === 2 && typeof isChapter2Complete === 'function' && !isChapter2Complete();
+        var ch3Cleared = activeChapter === 2 && typeof wardenQuest !== 'undefined' && !!wardenQuest.bossDefeated;
+        if (activeChapter === 2) ch.done = ch3Cleared;
         document.getElementById('story-ch-title').textContent = ch.title;
         document.getElementById('story-ch-speaker').textContent = ch.speaker;
         document.getElementById('story-ch-dialogue').textContent = ch.dialogue;
-        document.getElementById('story-ch-obj').textContent = ch.obj;
+        document.getElementById('story-ch-obj').textContent = ch3Locked ? 'Complete Chapter 2 to unlock' : ch.obj;
         document.getElementById('story-ch-reward').textContent = ch.reward;
-        document.getElementById('story-ch-status').textContent = ch.done ? 'CLEARED' : 'ACTIVE';
+        document.getElementById('story-ch-status').textContent = ch3Locked ? 'LOCKED' : (ch.done ? 'CLEARED' : 'ACTIVE');
         var actBtn = document.getElementById('btn-story-action');
-        if (activeChapter === 4 && !ch.done) {
+        if (activeChapter === 2) {
+          actBtn.textContent = ch3Locked ? 'Locked' : (ch3Cleared ? 'Replay Ch. 3' : 'Play Chapter 3');
+        } else if (activeChapter === 4 && !ch.done) {
           actBtn.textContent = 'Enter Boss Finale';
         } else if (ch.done && activeChapter < 4) {
           actBtn.textContent = 'Next Chapter';
@@ -3928,7 +4067,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         storyChapters.forEach(function (item, i) {
           var b = document.createElement('button');
           b.type = 'button';
-          b.textContent = item.id + (item.done ? ' ✓' : '');
+          var isCh3LockTab = i === 2 && typeof isChapter2Complete === 'function' && !isChapter2Complete();
+          b.textContent = item.id + (item.done ? ' ✓' : (isCh3LockTab ? ' 🔒' : ''));
           b.className = i === activeChapter
             ? 'py-gutter-xs px-gutter-xs rounded-sm bg-dark-surface-container-high border border-dark-tertiary text-dark-tertiary font-mono text-label-sm'
             : (item.done
@@ -3945,6 +4085,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       document.getElementById('btn-story-action').addEventListener('click', function () {
         var ch = storyChapters[activeChapter];
+        if (activeChapter === 2) {
+          if (typeof isChapter2Complete === 'function' && !isChapter2Complete()) {
+            showDiscovery('Complete Chapter 2 to unlock Chapter 3!');
+            return;
+          }
+          document.getElementById('modal-quest').setAttribute('hidden', '');
+          if (typeof startChapter3Warden === 'function') startChapter3Warden();
+          return;
+        }
         if (activeChapter === 4 && !ch.done) {
           document.getElementById('modal-quest').setAttribute('hidden', '');
           document.getElementById('boss-combo-badge').textContent = 'CRYSTAL: ' + heroLook.crystalName.toUpperCase();
@@ -4671,6 +4820,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           id: 'mega_potion', name: 'Hyper Elixir', type: 'potion', price: 45, heal: 100,
           color: '#38bdf8', bonus: '+100 HP', desc: 'Full-spectrum neural tonic restoring 100 HP.',
           svg: '<svg viewBox="0 0 32 32" class="w-7 h-7"><rect x="11" y="3" width="10" height="4" rx="1" fill="#fbbf24"/><path d="M12 7h8l5 8v10a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V15l5-8z" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.5"/><circle cx="15" cy="18" r="3" fill="#e0f2fe" opacity="0.7"/></svg>'
+        },
+        warden_shard: {
+          id: 'warden_shard', name: 'Warden Crystal Shard', type: 'potion', price: 120, heal: 80,
+          color: '#38bdf8', bonus: '+80 HP · Relic', desc: 'Radiant prism core dropped by Vaelith, the Crystal Warden. Restores 80 HP when used.',
+          svg: '<svg viewBox="0 0 32 32" class="w-7 h-7"><polygon points="16,2 25,11 21,28 11,28 7,11" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/><polygon points="16,6 21,12 16,24 11,12" fill="#e0f2fe" opacity="0.65"/></svg>'
         },
         iron_blade: {
           id: 'iron_blade', name: 'Iron Katana', type: 'weapon', price: 0, atk: 6,
@@ -5639,8 +5793,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         dashVx: 0, dashVy: 0, dashTimer: 0
       };
       function isChapter1Complete() {
-        return !!(ruinsQuest.bossDefeated || ruinsQuest.chestOpened);
+        return typeof ruinsQuest !== 'undefined' && !!(ruinsQuest.bossDefeated || ruinsQuest.chestOpened);
       }
+      function isChapter2Complete() {
+        return typeof emberQuest !== 'undefined' && !!(emberQuest.bossDefeated || emberQuest.chestOpened);
+      }
+
+      // Chapter 3: The Crystal Warden State
+      var WARDEN_ARENA = { x: 1320, y: 260, r: 165 };
+      var wardenQuest = {
+        active: false,
+        introDone: false,
+        reachedArena: false,
+        bossDefeated: false,
+        completedCount: 0,
+        pendingShard: false
+      };
+      var wardenBoss = {
+        active: false,
+        name: 'VAELITH, THE CRYSTAL WARDEN',
+        x: 1320, y: 235, r: 28,
+        hp: 30, maxHp: 30, phase: 1, hitFlash: 0,
+        atkState: 'idle', // 'idle' | 'slam_windup' | 'core_exposed' | 'spike_windup' | 'beam_windup' | 'beam_sweep'
+        atkTimer: 85,
+        slamX: 1320, slamY: 260, slamR: 74,
+        coreExposedTimer: 0,
+        spikeTimer: 140,
+        summonTimer: 160,
+        beamTimer: 150,
+        beamAngle: 0,
+        beamSpeed: 0.045,
+        shatterTimer: 0
+      };
+      var wardenSpikes = []; // { x, y, r, state: 'telegraph'|'erupt', timer }
+      var wardenMinions = []; // capped at 3 crystal shard minions
+      var wardenEdgeFlashTimer = 0;
 
       // Local Single-Player Guild Hall State (Unlocks LV 8)
       var guildState = {
@@ -5702,6 +5889,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             crystals: ruinsCrystals.map(function (c) { return c.collected; }),
             emberQuest: emberQuest,
             braziers: emberBraziers.map(function (b) { return b.lit; }),
+            wardenQuest: wardenQuest,
             guildState: guildState,
             duelStats: typeof duelStats !== 'undefined' ? duelStats : { wins: 0, losses: 0 },
             screenShakeEnabled: screenShakeEnabled,
@@ -5799,6 +5987,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             emberBraziers.forEach(function (b, i) { b.lit = !!data.braziers[i]; });
             emberQuest.braziersLit = emberBraziers.filter(function (b) { return b.lit; }).length;
           }
+          if (data.wardenQuest) {
+            Object.assign(wardenQuest, data.wardenQuest);
+            wardenQuest.active = false;
+          }
           if (data.guildState) {
             Object.assign(guildState, data.guildState);
             if (!guildState.quests) guildState.quests = { kills: 0, crystals: 0, braziers: 0 };
@@ -5873,8 +6065,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         player.kby = 0;
         playerStats.hp = playerStats.maxHp;
         player.invuln = 75;
-        player.x = ruinsQuest.crystalsCollected >= 3 ? 760 : 240;
-        player.y = 400;
+        if (wardenBoss.active) {
+          player.x = WARDEN_ARENA.x;
+          player.y = WARDEN_ARENA.y + 95;
+          spawnWardenBoss();
+        } else {
+          player.x = ruinsQuest.crystalsCollected >= 3 ? 760 : 240;
+          player.y = 400;
+        }
         bossProjectiles = [];
         document.getElementById('modal-gameover').hidden = true;
         updateHpHud();
@@ -5931,6 +6129,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             return { x: 2290, y: 405, label: 'EMBER CHEST', desc: 'Open Ember Chest', color: '#fbbf24' };
           }
         }
+        // Chapter 3: The Crystal Warden objectives once Chapter 2 is complete
+        if (isChapter2Complete() && (wardenQuest.active || !wardenQuest.bossDefeated)) {
+          if (wardenBoss.active) {
+            return { x: wardenBoss.x, y: wardenBoss.y, label: 'VAELITH', desc: 'Defeat Vaelith', color: '#38bdf8' };
+          }
+          if (!wardenQuest.reachedArena) {
+            return { x: WARDEN_ARENA.x, y: WARDEN_ARENA.y, label: 'CRYSTAL ARENA', desc: 'Reach the Crystal Ruins', color: '#38bdf8' };
+          }
+        }
         return null;
       }
 
@@ -5942,7 +6149,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var qtObj = document.getElementById('qt-active-obj');
         if (!obj) {
           if (pill) pill.hidden = true;
-          if (qtObj) qtObj.textContent = emberQuest.chestOpened ? 'OBJ: All Chapters Clear!' : 'OBJ: Chapter 1 Complete!';
+          if (qtObj) qtObj.textContent = wardenQuest.bossDefeated ? 'OBJ: All Chapters Clear!' : (emberQuest.chestOpened ? 'OBJ: Chapter 2 Complete!' : 'OBJ: Chapter 1 Complete!');
           return;
         }
         if (pill) pill.hidden = false;
@@ -5958,7 +6165,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       function updateQuestTracker() {
-        var inCh2 = isChapter1Complete() && (!ruinsQuest.chestSpawned || ruinsQuest.chestOpened);
+        var inCh3 = isChapter2Complete() && (!emberQuest.chestSpawned || emberQuest.chestOpened) && (wardenQuest.active || !wardenQuest.bossDefeated);
+        var inCh2 = !inCh3 && isChapter1Complete() && (!ruinsQuest.chestSpawned || ruinsQuest.chestOpened);
         var titleEl = document.getElementById('qt-chapter-title');
         var s1 = document.getElementById('qt-step-1');
         var s2 = document.getElementById('qt-step-2');
@@ -5968,7 +6176,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var s3Lbl = document.getElementById('qt-step-3-label');
         var qp = document.getElementById('qt-progress');
 
-        if (inCh2) {
+        if (inCh3) {
+          var done3 = (wardenQuest.reachedArena ? 1 : 0) + (wardenQuest.bossDefeated ? 1 : 0) + (wardenQuest.completedCount > 0 ? 1 : 0);
+          if (titleEl) { titleEl.textContent = 'CH.3 · CRYSTAL WARDEN'; titleEl.className = 'font-mono font-bold text-[10px] text-dark-primary tracking-wider'; }
+          if (qp) qp.textContent = done3 + '/3';
+          if (s1Lbl) s1Lbl.textContent = 'Reach the Crystal Ruins';
+          if (cl) cl.textContent = 'Defeat Vaelith';
+          if (s3Lbl) s3Lbl.textContent = 'Claim the Warden Crystal';
+          if (s1) {
+            s1.querySelector('.material-symbols-outlined').textContent = wardenQuest.reachedArena ? 'check_circle' : 'radio_button_unchecked';
+            s1.className = 'flex items-center gap-1.5 font-body text-[12px] ' + (wardenQuest.reachedArena ? 'text-dark-primary line-through opacity-75' : 'text-dark-on-surface');
+          }
+          if (s2) {
+            s2.querySelector('.material-symbols-outlined').textContent = wardenQuest.bossDefeated ? 'check_circle' : 'radio_button_unchecked';
+            s2.className = 'flex items-center gap-1.5 font-body text-[12px] ' + (wardenQuest.bossDefeated ? 'text-dark-primary line-through opacity-75' : (wardenQuest.reachedArena ? 'text-dark-on-surface' : 'text-dark-on-surface-variant'));
+          }
+          if (s3) {
+            var ch3Done = wardenQuest.completedCount > 0;
+            s3.querySelector('.material-symbols-outlined').textContent = ch3Done ? 'check_circle' : 'radio_button_unchecked';
+            s3.className = 'flex items-center gap-1.5 font-body text-[12px] ' + (ch3Done ? 'text-dark-primary line-through opacity-75' : (wardenQuest.bossDefeated ? 'text-dark-tertiary' : 'text-dark-on-surface-variant'));
+          }
+        } else if (inCh2) {
           var done2 = (emberQuest.talkedToRen ? 1 : 0) + (emberQuest.braziersLit >= 3 ? 1 : 0) + (emberQuest.bossDefeated ? 1 : 0);
           if (titleEl) { titleEl.textContent = 'CH.2 · EMBERFALL RUINS'; titleEl.className = 'font-mono font-bold text-[10px] text-dark-secondary tracking-wider'; }
           if (qp) qp.textContent = done2 + '/3';
@@ -6010,10 +6238,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           }
         }
         if (typeof syncMapCh2Card === 'function') syncMapCh2Card();
+        if (typeof syncMapCh3Card === 'function') syncMapCh3Card();
         updateObjectiveArrowHud();
       }
 
-      // Elder Hana & Scout Ren Anime Typewriter Dialogue
+      // Elder Hana, Scout Ren & Chapter 3 Crystal Warden Anime Typewriter Dialogue
       var elderLines = [
         'A Red Moon has risen over the Crystal Ruins! Shadow monsters are awakening in the mist.',
         'Head east across the bridge, gather the Fire, Water, and Storm Crystals, and defeat the Shadow Guardian!'
@@ -6021,6 +6250,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var renLines = [
         'You broke the Crystal Ruins seal! Beyond this gate lie the Emberfall Ruins — scorched by the Ember Wraith.',
         'Light all 3 Ember Braziers scattered through the ruins to draw out the Ember Wraith and claim its treasure!'
+      ];
+      var wardenIntroLines = [
+        'Hero, the ancient seal beneath the Crystal Ruins is fracturing! Vaelith, the Crystal Warden, has awakened to purge all trespassers.',
+        'Mortals who shatter the ruins shall be entombed in living crystal. Step into my sanctum and face judgment!'
       ];
       var activeDialogLines = elderLines;
       var dialogueMode = 'elder';
@@ -6030,7 +6263,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function openNpcDialogue(mode) {
         if (elderDialogOpen || !startScreen.hasAttribute('hidden') || !loadingScreen.hasAttribute('hidden') || isPaused) return;
         dialogueMode = mode || 'elder';
-        activeDialogLines = dialogueMode === 'ren' ? renLines : elderLines;
+        activeDialogLines = dialogueMode === 'ren' ? renLines : (dialogueMode === 'warden_intro' ? wardenIntroLines : elderLines);
         var spk = document.getElementById('elder-dialogue-speaker');
         var ava = document.getElementById('elder-dialogue-avatar');
         if (spk) spk.textContent = dialogueMode === 'ren' ? 'SCOUT REN' : 'ELDER HANA';
@@ -6047,8 +6280,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var el = document.getElementById('elder-dialogue-text');
         var step = document.getElementById('elder-dialogue-step');
         var btn = document.getElementById('btn-elder-next');
+        var spk = document.getElementById('elder-dialogue-speaker');
+        var ava = document.getElementById('elder-dialogue-avatar');
+        if (dialogueMode === 'warden_intro') {
+          if (spk) spk.textContent = elderIdx === 0 ? 'ELDER HANA' : 'VAELITH · CRYSTAL WARDEN';
+          if (ava) ava.textContent = elderIdx === 0 ? 'face' : 'diamond';
+        }
         if (step) step.textContent = (elderIdx + 1) + ' / ' + activeDialogLines.length;
-        if (btn) btn.textContent = elderIdx === activeDialogLines.length - 1 ? 'Accept Quest' : 'Next';
+        if (btn) btn.textContent = elderIdx === activeDialogLines.length - 1 ? (dialogueMode === 'warden_intro' ? 'Start Fight' : 'Accept Quest') : 'Next';
         var i = 0;
         el.textContent = '';
         elderTypeTimer = setInterval(function () {
@@ -6061,7 +6300,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         clearInterval(elderTypeTimer);
         elderDialogOpen = false;
         document.getElementById('elder-dialogue').hidden = true;
-        if (dialogueMode === 'ren') {
+        if (dialogueMode === 'warden_intro') {
+          wardenQuest.introDone = true;
+          spawnWardenBoss();
+          updateQuestTracker();
+          saveGameProgress();
+        } else if (dialogueMode === 'ren') {
           if (!emberQuest.talkedToRen) {
             emberQuest.talkedToRen = true;
             registerComboAndXp(60, 60);
@@ -6243,6 +6487,167 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       }
 
+      function spawnWardenBoss() {
+        wardenQuest.active = true;
+        wardenQuest.reachedArena = true;
+        wardenBoss.active = true;
+        wardenBoss.x = WARDEN_ARENA.x;
+        wardenBoss.y = WARDEN_ARENA.y - 30;
+        wardenBoss.hp = wardenBoss.maxHp;
+        wardenBoss.phase = 1;
+        wardenBoss.hitFlash = 0;
+        wardenBoss.atkState = 'idle';
+        wardenBoss.atkTimer = 75;
+        wardenBoss.coreExposedTimer = 0;
+        wardenBoss.spikeTimer = 135;
+        wardenBoss.summonTimer = 150;
+        wardenBoss.beamTimer = 140;
+        wardenBoss.shatterTimer = 0;
+        wardenSpikes = [];
+        wardenMinions = [];
+        wardenEdgeFlashTimer = 0;
+        var flashEl = document.getElementById('warden-edge-flash');
+        if (flashEl) flashEl.hidden = true;
+        bossProjectiles = [];
+        var bar = document.getElementById('ruins-boss-bar');
+        var fill = document.getElementById('ruins-boss-hp-fill');
+        var ph = document.getElementById('ruins-boss-phase');
+        var bn = document.getElementById('ruins-boss-name');
+        if (bn) bn.textContent = 'VAELITH, THE CRYSTAL WARDEN';
+        if (bar) bar.hidden = false;
+        if (fill) fill.style.width = '100%';
+        if (ph) ph.textContent = 'PHASE 1';
+        showThrillerBanner('VAELITH, THE CRYSTAL WARDEN');
+        updateQuestTracker();
+      }
+
+      function startChapter3Warden() {
+        if (!isChapter2Complete()) {
+          showDiscovery('Complete Chapter 2 to unlock Chapter 3!');
+          return;
+        }
+        if (!startScreen.hasAttribute('hidden')) {
+          startBgm();
+          enterLiveWorld(selectedGameMode);
+        }
+        wardenQuest.active = true;
+        wardenQuest.reachedArena = true;
+        player.x = WARDEN_ARENA.x;
+        player.y = WARDEN_ARENA.y + 92;
+        playerStats.hp = playerStats.maxHp;
+        updateHpHud();
+        updateQuestTracker();
+        openNpcDialogue('warden_intro');
+      }
+
+      function completeWardenVictory() {
+        wardenBoss.active = false;
+        wardenSpikes = [];
+        wardenMinions = [];
+        wardenEdgeFlashTimer = 0;
+        var flashEl = document.getElementById('warden-edge-flash');
+        if (flashEl) flashEl.hidden = true;
+        var bar = document.getElementById('ruins-boss-bar');
+        if (bar) bar.hidden = true;
+        var isReplay = wardenQuest.completedCount >= 1;
+        wardenQuest.bossDefeated = true;
+        wardenQuest.completedCount += 1;
+        wardenQuest.active = false;
+        if (storyChapters[2]) storyChapters[2].done = true;
+
+        var rCoins = isReplay ? 150 : 450;
+        var rXp = isReplay ? 120 : 350;
+        var rGems = isReplay ? 60 : 200;
+        coins += rCoins;
+        stars += rGems;
+        registerComboAndXp(rXp, 0);
+        syncCurrencyUI();
+
+        var bagUnlocked = getPlayerLv() >= 4 || isAllUnlocked();
+        var shardNoteEl = document.getElementById('ch3-reward-shard-note');
+        if (!isReplay) {
+          if (bagUnlocked) {
+            addItemToBag('warden_shard', 1, true);
+            if (shardNoteEl) shardNoteEl.textContent = 'Warden Crystal Shard added to Bag!';
+          } else {
+            wardenQuest.pendingShard = true;
+            if (shardNoteEl) shardNoteEl.textContent = 'Pending Bag Reward: Warden Crystal Shard (unlocks at LV 4)';
+          }
+        } else {
+          if (shardNoteEl) shardNoteEl.textContent = 'Replay Clear Bonus! (Warden Crystal Shard already earned)';
+        }
+
+        var cEl = document.getElementById('ch3-reward-coins');
+        var xEl = document.getElementById('ch3-reward-xp');
+        var gEl = document.getElementById('ch3-reward-gems');
+        var dEl = document.getElementById('ch3-victory-desc');
+        if (cEl) cEl.textContent = '+' + rCoins + ' COINS';
+        if (xEl) xEl.textContent = '+' + rXp + ' XP';
+        if (gEl) gEl.textContent = '+' + rGems + ' GEMS';
+        if (dEl) dEl.textContent = isReplay
+          ? 'You defeated Vaelith again! Replay rewards have been added to your account.'
+          : 'You shattered Vaelith, the Crystal Warden, and reclaimed the Crystal Ruins sanctum!';
+
+        // Lightweight capped victory confetti crystals
+        var confCount = isLiteActive() ? 8 : 16;
+        for (var ci = 0; ci < confCount; ci++) {
+          var cAng = (Math.PI * 2 * ci) / confCount;
+          spawnParticle({
+            x: wardenBoss.x, y: wardenBoss.y - 24,
+            vx: Math.cos(cAng) * (2.5 + Math.random() * 3.5),
+            vy: Math.sin(cAng) * (2.0 + Math.random() * 2.5) - 2.2,
+            life: 32, type: 'crystal'
+          });
+        }
+        playSfx('coin');
+        showThrillerBanner('VAELITH SHATTERED!');
+        document.getElementById('modal-chapter3-victory').hidden = false;
+        updateQuestTracker();
+        if (typeof renderStoryModal === 'function') renderStoryModal();
+        saveGameProgress();
+      }
+
+      function resetWardenChapter() {
+        document.getElementById('modal-chapter3-victory').hidden = true;
+        startChapter3Warden();
+      }
+      var btnCh3Replay = document.getElementById('btn-ch3-replay');
+      if (btnCh3Replay) btnCh3Replay.addEventListener('click', resetWardenChapter);
+      var btnCh3Free = document.getElementById('btn-ch3-freeroam');
+      if (btnCh3Free) btnCh3Free.addEventListener('click', function () {
+        document.getElementById('modal-chapter3-victory').hidden = true;
+        updateQuestTracker();
+      });
+
+      function syncMapCh3Card() {
+        var open = isChapter2Complete();
+        var desc = document.getElementById('map-ch3-desc');
+        var btn = document.getElementById('btn-map-ch3-go');
+        if (desc) {
+          desc.textContent = open
+            ? (wardenQuest.bossDefeated ? 'Cleared! Replay Vaelith for bonus rewards.' : 'Unlocked! Challenge Vaelith in the Crystal Ruins Arena.')
+            : 'Complete Chapter 2 to unlock';
+        }
+        if (btn) {
+          btn.textContent = open ? (wardenQuest.bossDefeated ? 'Replay Ch. 3' : 'Fight Boss') : 'Locked';
+          btn.className = open
+            ? 'px-3 py-1.5 rounded-sm bg-dark-primary text-dark-on-primary font-label font-semibold text-label-sm shrink-0'
+            : 'px-3 py-1.5 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm shrink-0';
+        }
+      }
+      var btnMapCh3Go = document.getElementById('btn-map-ch3-go');
+      if (btnMapCh3Go) {
+        btnMapCh3Go.addEventListener('click', function () {
+          playSfx('tap');
+          if (!isChapter2Complete()) {
+            showDiscovery('Complete Chapter 2 to unlock Chapter 3!');
+            return;
+          }
+          document.getElementById('modal-map').setAttribute('hidden', '');
+          startChapter3Warden();
+        });
+      }
+
       // Interactive World Map (LV 3): Zone Discovery, Pan/Zoom, Pins & Fast Travel
       var visitedZones = { sakura_village: true, crystal_ruins: false, emberfall_ruins: false };
       var selectedMapPinId = 'sakura_plaza';
@@ -6256,6 +6661,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         { id: 'starlight_shop', type: 'shop', zone: 'sakura_village', mx: 132, my: 285, wx: 340, wy: 440, title: 'Starlight Merchant', desc: 'Outfits, potions, crystals, and gear upgrades.' },
         { id: 'shrine_gate', type: 'safe', zone: 'crystal_ruins', mx: 305, my: 245, wx: 820, wy: 400, title: 'Eastern Shrine Gate', desc: 'Safe fast-travel beacon at the entrance of Crystal Ruins & Duel Arena.' },
         { id: 'shadow_guardian', type: 'boss', zone: 'crystal_ruins', mx: 445, my: 235, wx: 1320, wy: 400, title: 'Shadow Guardian (Boss)', desc: '2-phase Rift boss guarding the Crystal Ruins core.' },
+        { id: 'crystal_warden', type: 'boss', zone: 'crystal_ruins', mx: 475, my: 185, wx: 1320, wy: 260, title: 'Vaelith · Crystal Warden (Ch. 3)', desc: 'Chapter 3 boss inside the Crystal Ruins Arena. Complete Chapter 2 to unlock.' },
         { id: 'ember_outpost', type: 'safe', zone: 'emberfall_ruins', mx: 565, my: 245, wx: 1720, wy: 400, title: 'Emberfall Outpost', desc: 'Safe forward camp at Emberfall Gate (requires Chapter 1 clear).' },
         { id: 'scout_ren', type: 'quest', zone: 'emberfall_ruins', mx: 595, my: 285, wx: 1820, wy: 430, title: 'Scout Ren · Ch. 2 Quest', desc: 'Track the 3 Ember Braziers and breach the Emberfall Rift.' },
         { id: 'ember_wraith', type: 'boss', zone: 'emberfall_ruins', mx: 685, my: 240, wx: 2250, wy: 400, title: 'Ember Wraith (Boss)', desc: 'Scorching Chapter 2 boss deep inside Emberfall Ruins.' },
@@ -6318,21 +6724,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var isFog = pin.type === 'fog';
         var isDisc = !isFog && !!visitedZones[pin.zone];
         var ch2Locked = pin.zone === 'emberfall_ruins' && !isChapter1Complete();
+        var ch3Locked = pin.id === 'crystal_warden' && !isChapter2Complete();
 
         var typeLabels = { safe: 'SAFE POINT', quest: 'QUEST', shop: 'SHOP', boss: 'BOSS', fog: 'COMING SOON' };
         if (badgeEl) badgeEl.textContent = typeLabels[pin.type] || 'MARKER';
         if (statusEl) {
-          statusEl.textContent = isFog ? 'FOGGED' : (ch2Locked ? 'CH.1 REQUIRED' : (isDisc ? 'DISCOVERED' : 'UNDISCOVERED'));
-          statusEl.className = 'font-mono text-[9px] ' + (isFog ? 'text-slate-400' : (isDisc && !ch2Locked ? 'text-emerald-400' : 'text-dark-tertiary'));
+          statusEl.textContent = isFog ? 'FOGGED' : (ch3Locked ? 'CH.2 REQUIRED' : (ch2Locked ? 'CH.1 REQUIRED' : (isDisc ? 'DISCOVERED' : 'UNDISCOVERED')));
+          statusEl.className = 'font-mono text-[9px] ' + (isFog ? 'text-slate-400' : (isDisc && !ch2Locked && !ch3Locked ? 'text-emerald-400' : 'text-dark-tertiary'));
         }
         if (titleEl) titleEl.textContent = pin.title;
         if (descEl) descEl.textContent = pin.desc;
 
         if (btnFt) {
-          var canTravel = pin.type === 'safe' && isDisc && !ch2Locked;
+          var isWardenPin = pin.id === 'crystal_warden';
+          var canTravel = (pin.type === 'safe' && isDisc && !ch2Locked) || (isWardenPin && !ch3Locked);
           btnFt.disabled = !canTravel;
           if (isFog) {
             btnFt.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock</span><span>Coming Soon</span>';
+          } else if (ch3Locked) {
+            btnFt.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock</span><span>Complete Chapter 2</span>';
+          } else if (isWardenPin) {
+            btnFt.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">swords</span><span>Challenge Ch. 3</span>';
           } else if (ch2Locked) {
             btnFt.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock</span><span>Clear Ch. 1 First</span>';
           } else if (pin.type !== 'safe') {
@@ -6410,7 +6822,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (btnFastTravel) {
         btnFastTravel.addEventListener('click', function () {
           var pin = WORLD_MAP_PINS.find(function (p) { return p.id === selectedMapPinId; });
-          if (!pin || pin.type !== 'safe' || !visitedZones[pin.zone]) return;
+          if (!pin) return;
+          if (pin.id === 'crystal_warden') {
+            if (!isChapter2Complete()) {
+              showDiscovery('Complete Chapter 2 (Emberfall Ruins) to unlock Vaelith!');
+              return;
+            }
+            playSfx('coin');
+            document.getElementById('modal-map').setAttribute('hidden', '');
+            if (!startScreen.hasAttribute('hidden')) {
+              startBgm();
+              enterLiveWorld(selectedGameMode);
+            }
+            startChapter3Warden();
+            return;
+          }
+          if (pin.type !== 'safe' || !visitedZones[pin.zone]) return;
           if (pin.zone === 'emberfall_ruins' && !isChapter1Complete()) {
             showDiscovery('Complete Chapter 1 (Crystal Ruins) to unlock Emberfall Ruins!');
             return;
@@ -6752,6 +7179,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (k === 'shift' && player.dashCd <= 0 && (getPlayerLv() >= 2)) {
           player.dashTimer = 11;
           player.dashCd = 38;
+          player.invuln = Math.max(player.invuln, 18);
         }
       });
       window.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
@@ -6791,6 +7219,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (player.dashCd <= 0) {
           player.dashTimer = 11;
           player.dashCd = 38;
+          player.invuln = Math.max(player.invuln, 18);
           for (var p = 0; p < 5; p++) {
             spawnParticle({ x: player.x, y: player.y - 18, vx: -player.facing * (1.5 + Math.random() * 2), vy: (Math.random() - 0.5) * 1.5, life: 16, type: 'plasma' });
           }
@@ -7784,6 +8213,220 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             showDiscovery('Chapter 2 Complete: Emberfall Ruins Cleared! +180 Gems!');
             document.getElementById('modal-chapter2-victory').hidden = false;
           }
+
+          if (isChapter2Complete() && !wardenQuest.bossDefeated && !wardenBoss.active && !wardenQuest.active && !wardenQuest.introDone && !elderDialogOpen && Math.hypot(player.x - WARDEN_ARENA.x, player.y - WARDEN_ARENA.y) < 115) {
+            openNpcDialogue('warden_intro');
+          }
+
+          if (wardenBoss.active) {
+            if (wardenBoss.hitFlash > 0) wardenBoss.hitFlash--;
+            var wEdgeEl = document.getElementById('warden-edge-flash');
+            // Sealed Crystal Gate boundary
+            var pdx = player.x - WARDEN_ARENA.x, pdy = player.y - WARDEN_ARENA.y;
+            var pArenaDist = Math.hypot(pdx, pdy) || 1;
+            if (pArenaDist > WARDEN_ARENA.r - 12) {
+              player.x = WARDEN_ARENA.x + (pdx / pArenaDist) * (WARDEN_ARENA.r - 12);
+              player.y = WARDEN_ARENA.y + (pdy / pArenaDist) * (WARDEN_ARENA.r - 12);
+            }
+
+            var wdx = player.x - wardenBoss.x, wdy = player.y - wardenBoss.y;
+            var wd = Math.hypot(wdx, wdy) || 1;
+            var wMoveSpd = wardenBoss.phase === 3 ? 1.55 : (wardenBoss.phase === 2 ? 1.25 : 0.95);
+
+            if (wardenBoss.atkState === 'idle') {
+              if (wd > 46) {
+                wardenBoss.x += (wdx / wd) * wMoveSpd * dt;
+                wardenBoss.y += (wdy / wd) * wMoveSpd * dt;
+              }
+              wardenBoss.atkTimer -= dt;
+              if (wardenBoss.atkTimer <= 0) {
+                wardenBoss.atkState = 'slam_windup';
+                wardenBoss.atkTimer = wardenBoss.phase === 3 ? 38 : 48;
+                wardenBoss.slamX = player.x;
+                wardenBoss.slamY = player.y;
+                wardenBoss.slamR = 74;
+                addFloatingText(wardenBoss.x, wardenBoss.y - 54, 'CRYSTAL SLAM!', '#f43f5e');
+              }
+            } else if (wardenBoss.atkState === 'slam_windup') {
+              wardenBoss.atkTimer -= dt;
+              if (wardenBoss.atkTimer <= 0) {
+                var slamDist = Math.hypot(player.x - wardenBoss.slamX, player.y - wardenBoss.slamY);
+                if (slamDist < wardenBoss.slamR && player.z < 18) {
+                  damagePlayer(wardenBoss.phase === 3 ? 26 : 20, wardenBoss.slamX, wardenBoss.slamY);
+                }
+                if (screenShakeEnabled && !isLiteActive()) shakeTimer = 10;
+                for (var sk = 0; sk < (isLiteActive() ? 5 : 10); sk++) {
+                  spawnParticle({ x: wardenBoss.slamX, y: wardenBoss.slamY, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 6, life: 22, type: 'plasma' });
+                }
+                wardenBoss.atkState = 'core_exposed';
+                wardenBoss.coreExposedTimer = 110;
+                addFloatingText(wardenBoss.x, wardenBoss.y - 56, 'CORE EXPOSED!', '#fde047');
+              }
+            } else if (wardenBoss.atkState === 'core_exposed') {
+              wardenBoss.coreExposedTimer -= dt;
+              if (wardenBoss.coreExposedTimer <= 0) {
+                wardenBoss.coreExposedTimer = 0;
+                wardenBoss.atkState = 'idle';
+                wardenBoss.atkTimer = wardenBoss.phase === 3 ? 52 : 76;
+              }
+            } else if (wardenBoss.atkState === 'beam_windup') {
+              wardenBoss.atkTimer -= dt;
+              if (wEdgeEl) wEdgeEl.hidden = false;
+              if (wardenBoss.atkTimer <= 0) {
+                wardenBoss.atkState = 'beam_sweep';
+                wardenBoss.atkTimer = 80;
+                addFloatingText(wardenBoss.x, wardenBoss.y - 58, 'PRISM BEAM!', '#38bdf8');
+              }
+            } else if (wardenBoss.atkState === 'beam_sweep') {
+              wardenBoss.beamAngle += wardenBoss.beamSpeed * dt;
+              wardenBoss.atkTimer -= dt;
+              if (wEdgeEl) wEdgeEl.hidden = false;
+              var bxDir = Math.cos(wardenBoss.beamAngle), byDir = Math.sin(wardenBoss.beamAngle);
+              var proj = (player.x - wardenBoss.x) * bxDir + (player.y - wardenBoss.y) * byDir;
+              if (proj > 0 && proj < 175) {
+                var perp = Math.abs((player.x - wardenBoss.x) * (-byDir) + (player.y - wardenBoss.y) * bxDir);
+                if (perp < 18 && player.z < 16 && player.dashTimer <= 0) {
+                  damagePlayer(22, wardenBoss.x, wardenBoss.y);
+                }
+              }
+              if (wardenBoss.atkTimer <= 0) {
+                if (wEdgeEl) wEdgeEl.hidden = true;
+                wardenBoss.atkState = 'idle';
+                wardenBoss.atkTimer = 55;
+              }
+            }
+
+            if (wardenBoss.atkState !== 'beam_windup' && wardenBoss.atkState !== 'beam_sweep' && wEdgeEl && !wEdgeEl.hidden) {
+              wEdgeEl.hidden = true;
+            }
+
+            // Phase 2+: Crystal Spike Rows
+            if (wardenBoss.phase >= 2) {
+              wardenBoss.spikeTimer -= dt;
+              if (wardenBoss.spikeTimer <= 0) {
+                wardenBoss.spikeTimer = wardenBoss.phase === 3 ? 125 : 165;
+                var spAng = Math.atan2(wdy, wdx);
+                for (var si = 1; si <= 4; si++) {
+                  var sx = wardenBoss.x + Math.cos(spAng) * (si * 36);
+                  var sy = wardenBoss.y + Math.sin(spAng) * (si * 36);
+                  if (Math.hypot(sx - WARDEN_ARENA.x, sy - WARDEN_ARENA.y) < WARDEN_ARENA.r - 10) {
+                    wardenSpikes.push({ x: sx, y: sy, r: 24, state: 'telegraph', timer: 42 });
+                  }
+                }
+              }
+              // Phase 2+: Summon up to 3 Crystal Shard Minions
+              wardenBoss.summonTimer -= dt;
+              if (wardenBoss.summonTimer <= 0) {
+                wardenBoss.summonTimer = 210;
+                if (wardenMinions.length < 3) {
+                  var mAng = Math.random() * Math.PI * 2;
+                  wardenMinions.push({
+                    x: wardenBoss.x + Math.cos(mAng) * 58,
+                    y: wardenBoss.y + Math.sin(mAng) * 58,
+                    r: 16, hp: 2, maxHp: 2, hitFlash: 0
+                  });
+                }
+              }
+            }
+
+            // Phase 3: Trigger Rotating Crystal Beam Sweep
+            if (wardenBoss.phase >= 3 && (wardenBoss.atkState === 'idle' || wardenBoss.atkState === 'core_exposed')) {
+              wardenBoss.beamTimer -= dt;
+              if (wardenBoss.beamTimer <= 0) {
+                wardenBoss.beamTimer = 175;
+                wardenBoss.atkState = 'beam_windup';
+                wardenBoss.atkTimer = 45;
+                wardenBoss.coreExposedTimer = 0;
+                wardenBoss.beamAngle = Math.atan2(wdy, wdx) - 0.8;
+                addFloatingText(wardenBoss.x, wardenBoss.y - 60, 'BEAM INCOMING!', '#f43f5e');
+              }
+            }
+
+            // Update Crystal Spikes
+            wardenSpikes = wardenSpikes.filter(function (sp) {
+              sp.timer -= dt;
+              if (sp.state === 'telegraph' && sp.timer <= 0) {
+                sp.state = 'erupt';
+                sp.timer = 26;
+                if (Math.hypot(player.x - sp.x, player.y - sp.y) < sp.r + 8 && player.z < 16) {
+                  damagePlayer(16, sp.x, sp.y);
+                }
+              }
+              return sp.timer > 0;
+            });
+
+            // Update Crystal Shard Minions
+            wardenMinions = wardenMinions.filter(function (wm) {
+              if (wm.hitFlash > 0) wm.hitFlash--;
+              var mdx = player.x - wm.x, mdy = player.y - wm.y;
+              var md = Math.hypot(mdx, mdy) || 1;
+              wm.x += (mdx / md) * 1.4 * dt;
+              wm.y += (mdy / md) * 1.4 * dt;
+              if (md < 26) damagePlayer(10, wm.x, wm.y);
+              var mHit = (player.attackTimer === 14 || player.skillBurst === 20) && md < 64;
+              bullets.forEach(function (b) {
+                if (b.life > 0 && Math.hypot(b.x - wm.x, b.y - wm.y) < wm.r + 14) { b.life = 0; mHit = true; }
+              });
+              if (mHit) {
+                wm.hp -= 1;
+                wm.hitFlash = 6;
+                if (wm.hp <= 0) {
+                  registerComboAndXp(15, 10);
+                  addFloatingText(wm.x, wm.y - 24, 'SHARD SHATTERED!', '#38bdf8');
+                  return false;
+                }
+              }
+              return true;
+            });
+
+            // Player Damage to Vaelith
+            var wMelee = (player.attackTimer === 14 || player.skillBurst === 20) && wd < 82;
+            var wBullet = false;
+            bullets.forEach(function (b) {
+              if (b.life > 0 && Math.hypot(b.x - wardenBoss.x, b.y - (wardenBoss.y - 24)) < wardenBoss.r + 18) { b.life = 0; wBullet = true; }
+            });
+            if (wMelee || wBullet) {
+              var wAtkMult = stNow.atk / 20;
+              var wCoreMult = wardenBoss.coreExposedTimer > 0 ? 1.8 : 1.0;
+              var wDmg = (player.skillBurst === 20 ? 2 : 1) * wAtkMult * wCoreMult;
+              var wDisp = Math.round((player.skillBurst === 20 ? 52 : 26) * wAtkMult * wCoreMult);
+              wardenBoss.hp = Math.max(0, wardenBoss.hp - wDmg);
+              wardenBoss.hitFlash = 8;
+              if (wMelee) hitStopTimer = 3;
+              addFloatingText(
+                wardenBoss.x,
+                wardenBoss.y - 46,
+                wardenBoss.coreExposedTimer > 0 ? '-' + wDisp + ' CORE HIT!' : '-' + wDisp,
+                wardenBoss.coreExposedTimer > 0 ? '#fde047' : '#38bdf8'
+              );
+              registerComboAndXp(18);
+              var wFill = document.getElementById('ruins-boss-hp-fill');
+              if (wFill) wFill.style.width = Math.round((wardenBoss.hp / wardenBoss.maxHp) * 100) + '%';
+
+              if (wardenBoss.phase === 1 && wardenBoss.hp <= wardenBoss.maxHp * 0.66 && wardenBoss.hp > 0) {
+                wardenBoss.phase = 2;
+                var wPh2 = document.getElementById('ruins-boss-phase');
+                if (wPh2) wPh2.textContent = 'PHASE 2 · CRYSTAL ERUPTION';
+                showThrillerBanner('Phase 2 · Crystal Eruption!');
+                addFloatingText(wardenBoss.x, wardenBoss.y - 64, 'PHASE 2 · ERUPTION!', '#38bdf8');
+                if (screenShakeEnabled && !isLiteActive()) shakeTimer = 14;
+                hitStopTimer = 4;
+              } else if (wardenBoss.phase === 2 && wardenBoss.hp <= wardenBoss.maxHp * 0.33 && wardenBoss.hp > 0) {
+                wardenBoss.phase = 3;
+                var wPh3 = document.getElementById('ruins-boss-phase');
+                if (wPh3) wPh3.textContent = 'PHASE 3 · PRISM OVERDRIVE';
+                showThrillerBanner('Phase 3 · Prism Overdrive!');
+                addFloatingText(wardenBoss.x, wardenBoss.y - 64, 'PHASE 3 · OVERDRIVE!', '#f43f5e');
+                if (screenShakeEnabled && !isLiteActive()) shakeTimer = 16;
+                hitStopTimer = 5;
+              }
+
+              if (wardenBoss.hp <= 0) {
+                if (wEdgeEl) wEdgeEl.hidden = true;
+                completeWardenVictory();
+              }
+            }
+          }
         }
 
         // World Treasure Chests
@@ -8624,6 +9267,105 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       emberBoss3D.visible = false;
       scene.add(emberBoss3D);
 
+      // Chapter 3: Crystal Warden Arena, 6 Pulsing Pillars, Sealed Gate & Vaelith 3D Rig
+      var wardenArenaGroup = new THREE.Group();
+      wardenArenaGroup.position.set(to3DX(WARDEN_ARENA.x), 0.05, to3DZ(WARDEN_ARENA.y));
+      var wArenaRing = new THREE.Mesh(
+        new THREE.RingGeometry(12.6, 13.4, 36),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+      );
+      wArenaRing.rotation.x = -Math.PI / 2;
+      var wArenaInner = new THREE.Mesh(
+        new THREE.RingGeometry(6.0, 6.35, 32),
+        new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
+      );
+      wArenaInner.rotation.x = -Math.PI / 2;
+      wardenArenaGroup.add(wArenaRing, wArenaInner);
+
+      var wardenPillarMats = [];
+      var wPillarGeo = new THREE.CylinderGeometry(0.55, 0.85, 5.2, 6);
+      var wPillarTipGeo = new THREE.OctahedronGeometry(0.95, 0);
+      for (var wpi = 0; wpi < 6; wpi++) {
+        var wpAng = (Math.PI * 2 * wpi) / 6;
+        var wpMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.35 });
+        wardenPillarMats.push(wpMat);
+        var wpCol = new THREE.Mesh(wPillarGeo, wpMat);
+        wpCol.position.set(Math.cos(wpAng) * 13.2, 2.6, Math.sin(wpAng) * 13.2);
+        var wpTip = new THREE.Mesh(wPillarTipGeo, wpMat);
+        wpTip.position.set(Math.cos(wpAng) * 13.2, 5.9, Math.sin(wpAng) * 13.2);
+        wardenArenaGroup.add(wpCol, wpTip);
+      }
+
+      var wardenGateSeal = new THREE.Group();
+      var wGateMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, side: THREE.DoubleSide });
+      var wGateGeo = new THREE.PlaneGeometry(13.8, 3.2);
+      for (var wgi = 0; wgi < 6; wgi++) {
+        var wgAng = (Math.PI * 2 * wgi) / 6 + Math.PI / 6;
+        var wgWall = new THREE.Mesh(wGateGeo, wGateMat);
+        wgWall.position.set(Math.cos(wgAng) * 13.1, 1.6, Math.sin(wgAng) * 13.1);
+        wgWall.rotation.y = -wgAng + Math.PI / 2;
+        wardenGateSeal.add(wgWall);
+      }
+      wardenGateSeal.visible = false;
+      wardenArenaGroup.add(wardenGateSeal);
+      scene.add(wardenArenaGroup);
+      registerCull(wardenArenaGroup, to3DX(WARDEN_ARENA.x), to3DZ(WARDEN_ARENA.y), 'ruins', 15, 7);
+
+      var wardenBossRig = AM.createWardenBossModel();
+      var wardenBoss3D = wardenBossRig.group;
+      wardenBoss3D.visible = false;
+      scene.add(wardenBoss3D);
+
+      var wardenSlamRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.4, 5.92, 32),
+        new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+      );
+      wardenSlamRing.rotation.x = -Math.PI / 2;
+      wardenSlamRing.visible = false;
+      scene.add(wardenSlamRing);
+
+      var wSpikeRingGeo = new THREE.RingGeometry(0.25, 1.92, 18);
+      var wSpikeRingMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.52, side: THREE.DoubleSide });
+      var wSpikeConeGeo = new THREE.ConeGeometry(1.1, 3.6, 5);
+      var wSpikeConeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.65, roughness: 0.2 });
+      var wardenSpikePool = [];
+      for (var wski = 0; wski < 8; wski++) {
+        var wsRing = new THREE.Mesh(wSpikeRingGeo, wSpikeRingMat);
+        wsRing.rotation.x = -Math.PI / 2;
+        wsRing.visible = false;
+        var wsCone = new THREE.Mesh(wSpikeConeGeo, wSpikeConeMat);
+        wsCone.visible = false;
+        scene.add(wsRing, wsCone);
+        wardenSpikePool.push({ ring: wsRing, cone: wsCone });
+      }
+
+      var wMinionGeo = new THREE.OctahedronGeometry(1.05, 0);
+      var wardenMinionPool = [];
+      for (var wmi = 0; wmi < 3; wmi++) {
+        var wmMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x0284c7, emissiveIntensity: 0.6, roughness: 0.2 });
+        var wmMesh = new THREE.Mesh(wMinionGeo, wmMat);
+        wmMesh.visible = false;
+        scene.add(wmMesh);
+        wardenMinionPool.push({ mesh: wmMesh, mat: wmMat });
+      }
+
+      var wardenBeamGroup = new THREE.Group();
+      var wBeamWarn = new THREE.Mesh(
+        new THREE.PlaneGeometry(14.0, 0.85),
+        new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+      );
+      wBeamWarn.rotation.x = -Math.PI / 2;
+      wBeamWarn.position.set(7.0, 0.08, 0);
+      var wBeamRay = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.42, 14.0, 8),
+        new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.88 })
+      );
+      wBeamRay.rotation.z = Math.PI / 2;
+      wBeamRay.position.set(7.0, 1.35, 0);
+      wardenBeamGroup.add(wBeamWarn, wBeamRay);
+      wardenBeamGroup.visible = false;
+      scene.add(wardenBeamGroup);
+
       var emberChest3D = make3DChest(1.7, 1.25, 1.25, 0xf97316);
       emberChest3D.position.set(to3DX(2290), 0, to3DZ(405));
       emberChest3D.visible = false;
@@ -8839,6 +9581,43 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ctx2d.fillStyle = emberBoss.hitFlash > 0 ? '#ffffff' : (emberBoss.phase === 2 ? '#dc2626' : '#9a3412');
           ctx2d.fillRect(ebx - 22, eby - 54, 44, 54);
           ctx2d.fillStyle = '#fde047'; ctx2d.fillRect(ebx - 11, eby - 38, 22, 6);
+        }
+        if (wardenBoss.active) {
+          if (wardenBoss.atkState === 'slam_windup') {
+            ctx2d.strokeStyle = 'rgba(244,63,94,0.85)';
+            ctx2d.lineWidth = 3;
+            ctx2d.beginPath();
+            ctx2d.ellipse(Math.round(wardenBoss.slamX - camX), wardenBoss.slamY, wardenBoss.slamR, wardenBoss.slamR * 0.45, 0, 0, Math.PI * 2);
+            ctx2d.stroke();
+          }
+          wardenSpikes.forEach(function (sp) {
+            var spx = Math.round(sp.x - camX);
+            if (sp.state === 'telegraph') {
+              ctx2d.strokeStyle = '#f43f5e';
+              ctx2d.beginPath(); ctx2d.ellipse(spx, sp.y, sp.r, sp.r * 0.45, 0, 0, Math.PI * 2); ctx2d.stroke();
+            } else {
+              ctx2d.fillStyle = '#38bdf8';
+              ctx2d.fillRect(spx - 8, sp.y - 34, 16, 34);
+            }
+          });
+          wardenMinions.forEach(function (wm) {
+            var wmx2 = Math.round(wm.x - camX);
+            ctx2d.fillStyle = wm.hitFlash > 0 ? '#ffffff' : '#7dd3fc';
+            ctx2d.fillRect(wmx2 - 10, wm.y - 24, 20, 20);
+          });
+          if (wardenBoss.atkState === 'beam_windup' || wardenBoss.atkState === 'beam_sweep') {
+            ctx2d.strokeStyle = wardenBoss.atkState === 'beam_windup' ? 'rgba(244,63,94,0.75)' : '#7dd3fc';
+            ctx2d.lineWidth = wardenBoss.atkState === 'beam_windup' ? 3 : 8;
+            ctx2d.beginPath();
+            ctx2d.moveTo(Math.round(wardenBoss.x - camX), wardenBoss.y - 22);
+            ctx2d.lineTo(Math.round(wardenBoss.x + Math.cos(wardenBoss.beamAngle) * 175 - camX), wardenBoss.y - 22 + Math.sin(wardenBoss.beamAngle) * 175);
+            ctx2d.stroke();
+          }
+          var wbx = Math.round(wardenBoss.x - camX), wby = wardenBoss.y;
+          ctx2d.fillStyle = wardenBoss.hitFlash > 0 ? '#ffffff' : (wardenBoss.phase === 3 ? '#1e1b4b' : '#0f172a');
+          ctx2d.fillRect(wbx - 26, wby - 62, 52, 62);
+          ctx2d.fillStyle = wardenBoss.coreExposedTimer > 0 ? '#fde047' : '#38bdf8';
+          ctx2d.fillRect(wbx - 10, wby - 38, 20, 12);
         }
 
         // Pixel Pet Companion (Unlocked at LV 6+)
@@ -9527,6 +10306,82 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
         emberChest3D.visible = emberQuest.chestSpawned;
         emberChest3D.material.color.set(emberQuest.chestOpened ? '#475569' : '#f97316');
+
+        // Sync Chapter 3: Crystal Warden Arena Pillars, Sealed Gate, Vaelith Rig, Telegraphs, Spikes, Minions & Beam
+        wardenGateSeal.visible = wardenBoss.active;
+        if (wardenArenaGroup.visible) {
+          var wHpRatio = wardenBoss.active ? (wardenBoss.hp / wardenBoss.maxHp) : 1;
+          var wPillarCol = wardenBoss.active ? (wHpRatio <= 0.33 ? 0xf43f5e : (wHpRatio <= 0.66 ? 0x818cf8 : 0x38bdf8)) : 0x38bdf8;
+          var wPulse = wardenBoss.active ? (0.55 + Math.sin(nowMs / (wardenBoss.phase === 3 ? 110 : 220)) * 0.35) : 0.4;
+          wardenPillarMats.forEach(function (pm) {
+            pm.color.setHex(wPillarCol);
+            pm.emissive.setHex(wPillarCol);
+            pm.emissiveIntensity = wPulse;
+          });
+        }
+        wardenBoss3D.visible = wardenBoss.active;
+        if (wardenBoss.active) {
+          wardenBoss3D.position.set(to3DX(wardenBoss.x), Math.sin(nowMs / 210) * 0.28, to3DZ(wardenBoss.y));
+          wardenBoss3D.rotation.y = Math.atan2(player.x - wardenBoss.x, player.y - wardenBoss.y);
+          wardenBossRig.bodyMat.color.set(wardenBoss.hitFlash > 0 ? '#ffffff' : (wardenBoss.phase === 3 ? '#1e1b4b' : '#0f172a'));
+          wardenBossRig.crystalMat.color.set(wardenBoss.hitFlash > 0 ? '#ffffff' : (wardenBoss.phase === 3 ? '#f43f5e' : '#38bdf8'));
+          var coreOpen = wardenBoss.coreExposedTimer > 0;
+          wardenBossRig.coreMat.color.set(coreOpen ? '#fde047' : '#38bdf8');
+          wardenBossRig.coreMat.emissive.set(coreOpen ? '#f59e0b' : '#0284c7');
+          wardenBossRig.coreMat.emissiveIntensity = coreOpen ? (1.15 + Math.sin(nowMs / 75) * 0.35) : 0.65;
+          wardenBossRig.chestShutterL.position.x = coreOpen ? -0.95 : -0.45;
+          wardenBossRig.chestShutterR.position.x = coreOpen ? 0.95 : 0.45;
+          if (wardenBoss.atkState === 'slam_windup') {
+            wardenBossRig.armL.rotation.x = -2.3;
+            wardenBossRig.armR.rotation.x = -2.3;
+          } else if (wardenBoss.atkState === 'beam_windup' || wardenBoss.atkState === 'beam_sweep') {
+            wardenBossRig.armL.rotation.x = -1.4;
+            wardenBossRig.armR.rotation.x = -1.4;
+          } else {
+            wardenBossRig.armL.rotation.x = Math.sin(nowMs / 240) * 0.45;
+            wardenBossRig.armR.rotation.x = -Math.sin(nowMs / 240) * 0.45;
+          }
+          wardenBossRig.legL.rotation.x = Math.sin(nowMs / 210) * 0.35;
+          wardenBossRig.legR.rotation.x = -Math.sin(nowMs / 210) * 0.35;
+          wardenBossRig.halo.rotation.z = nowMs / (wardenBoss.phase === 3 ? 220 : 420);
+        }
+        wardenSlamRing.visible = wardenBoss.active && wardenBoss.atkState === 'slam_windup';
+        if (wardenSlamRing.visible) {
+          wardenSlamRing.position.set(to3DX(wardenBoss.slamX), 0.12, to3DZ(wardenBoss.slamY));
+          var slamPulse = 0.92 + Math.sin(nowMs / 65) * 0.08;
+          wardenSlamRing.scale.set(slamPulse, slamPulse, 1);
+        }
+        wardenSpikePool.forEach(function (slot, idx) {
+          var sp = wardenBoss.active ? wardenSpikes[idx] : null;
+          if (!sp) {
+            slot.ring.visible = false;
+            slot.cone.visible = false;
+            return;
+          }
+          var sx3 = to3DX(sp.x), sz3 = to3DZ(sp.y);
+          slot.ring.visible = sp.state === 'telegraph';
+          slot.ring.position.set(sx3, 0.12, sz3);
+          slot.cone.visible = sp.state === 'erupt';
+          slot.cone.position.set(sx3, 1.7, sz3);
+        });
+        wardenMinionPool.forEach(function (slot, idx) {
+          var wm = wardenBoss.active ? wardenMinions[idx] : null;
+          if (!wm) {
+            slot.mesh.visible = false;
+            return;
+          }
+          slot.mesh.visible = true;
+          slot.mesh.position.set(to3DX(wm.x), 1.45 + Math.sin(nowMs / 160 + idx) * 0.25, to3DZ(wm.y));
+          slot.mesh.rotation.y += 0.06;
+          slot.mat.color.setHex(wm.hitFlash > 0 ? 0xffffff : 0x7dd3fc);
+        });
+        wardenBeamGroup.visible = wardenBoss.active && (wardenBoss.atkState === 'beam_windup' || wardenBoss.atkState === 'beam_sweep');
+        if (wardenBeamGroup.visible) {
+          wardenBeamGroup.position.set(to3DX(wardenBoss.x), 0.1, to3DZ(wardenBoss.y));
+          wardenBeamGroup.rotation.y = -wardenBoss.beamAngle;
+          wardenBeamGroup.children[0].visible = wardenBoss.atkState === 'beam_windup';
+          wardenBeamGroup.children[1].visible = wardenBoss.atkState === 'beam_sweep';
+        }
 
         renderer.render(scene, camera);
 
